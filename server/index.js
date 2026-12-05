@@ -6,6 +6,9 @@ const TOTAL = 48, LIMIT = 15 * 60e3, GRACE = 60e3, COUNT = 3000;
 const API = process.env.IMG_API || 'https://commons.wikimedia.org/w/api.php';
 let players = [], phase = 'lobby', round = 0, img = null, seed = 0, startsAt = 0, endsAt = 0, winner = null, reason = null, timer = null;
 const seen = [];
+// chỉ nhận kết nối từ trang game (chặn web lạ dùng ké server)
+const ALLOW = (process.env.ALLOW_ORIGINS || 'https://baolazio-sketch.github.io').split(',').map(x => x.trim());
+const okOrigin = o => ALLOW.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '');
 const BAD_CAT = /featured|quality|valued|picture of the day|pictures|potd|cc-|license|gfdl|self-published|taken with|uploaded|photographs by|photos by|images by|files |media |pages |wiki|pd-|created with|supported by|lossless|with coordinates|location|camera|lens|exif|panorama|stitched|edited|retouched|^\d{4}$/i;
 
 const strip = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -60,11 +63,13 @@ function remove(p) {
 
 export function createServer(port = process.env.PORT || 2567) {
   const server = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"ok":true}'); });
-  const wss = new WebSocketServer({ server, maxPayload: 1024 });
+  const wss = new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({ origin }) => okOrigin(origin) });
   wss.on('connection', ws => {
-    let me = null;
+    let me = null, t0 = Date.now(), n = 0;
     ws.on('error', () => {});
     ws.on('message', raw => {
+      if (Date.now() - t0 > 1000) { t0 = Date.now(); n = 0; }
+      if (++n > 20) return ws.close(); // gửi dồn dập: ngắt
       let m; try { m = JSON.parse(raw); } catch { return; }
       if (m?.t === 'join' && !me) {
         const id = String(m.id || '').slice(0, 40);
