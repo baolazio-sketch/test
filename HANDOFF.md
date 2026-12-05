@@ -28,7 +28,7 @@
 
 ## Bảo mật (v2.1)
 - Không cookie, không tài khoản, không mật khẩu, không thông tin cá nhân. localStorage chỉ giữ ván đang chơi, id ảnh đã xem, 5 kỷ lục; sessionStorage giữ 1 mã ngẫu nhiên cho online.
-- Trang có Content-Security-Policy: chỉ tải ảnh từ upload.wikimedia.org, chỉ gọi API commons.wikimedia.org và server wss; không gửi referrer.
+- Trang có Content-Security-Policy: chỉ tải ảnh từ *.wikimedia.org (ảnh thu nhỏ nằm ở thumb.wikimedia.org), chỉ gọi API commons.wikimedia.org và server wss; không gửi referrer.
 - Server chỉ nhận kết nối từ https://baolazio-sketch.github.io (và localhost khi test); thêm trang khác bằng biến môi trường ALLOW_ORIGINS. Gửi quá 20 tin/giây là bị ngắt. Tin tối đa 1 KB.
 - Tham số ?server= chỉ nhận dạng ws:// hoặc wss://.
 - Mọi chữ lấy từ Wikimedia đều được lọc HTML trước khi hiện.
