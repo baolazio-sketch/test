@@ -4,8 +4,9 @@ import { WebSocketServer } from 'ws';
 
 const TOTAL = 48, LIMIT = 15 * 60e3, GRACE = 60e3, COUNT = 3000;
 const API = process.env.IMG_API || 'https://commons.wikimedia.org/w/api.php';
-let players = [], phase = 'lobby', round = 0, img = null, seed = 0, startsAt = 0, endsAt = 0, winner = null, timer = null;
+let players = [], phase = 'lobby', round = 0, img = null, seed = 0, startsAt = 0, endsAt = 0, winner = null, reason = null, timer = null;
 const seen = [];
+const BAD_CAT = /featured|quality|valued|picture of the day|pictures|potd|cc-|license|gfdl|self-published|taken with|uploaded|photographs by|photos by|images by|files |media |pages |wiki|pd-|created with|supported by|lossless|with coordinates|location|camera|lens|exif|panorama|stitched|edited|retouched|^\d{4}$/i;
 
 const strip = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 async function pickImage() {
@@ -21,7 +22,7 @@ async function pickImage() {
     return {
       url: i.thumburl, page: i.descriptionurl, name: pg.title.replace(/^File:|\.\w+$/g, ''),
       author: strip(x.Artist?.value).slice(0, 80) || 'Không rõ', license: strip(x.LicenseShortName?.value),
-      topic: cats.split('|').find(c => !/featured|quality|pictures|CC-|license|self|GFDL/i.test(c)) || '',
+      topic: cats.split('|').map(c => c.replace(/_/g, ' ').trim()).find(c => c && c.length < 60 && !BAD_CAT.test(c)) || '',
       desc: words.slice(0, 30).join(' ') + (words.length > 30 ? '…' : '')
     };
   }
@@ -31,19 +32,19 @@ function broadcast() {
   for (const me of players) {
     if (me.ws.readyState !== 1) continue;
     me.ws.send(JSON.stringify({
-      t: 'state', phase, round, img, seed, startsAt, endsAt, now: Date.now(),
+      t: 'state', phase, reason, round, img, seed, startsAt, endsAt, now: Date.now(),
       winner: winner === null ? null : winner === 'draw' ? 'draw' : winner === me.id ? 'you' : 'other',
       players: players.map(p => ({ you: p === me, ready: p.ready, pct: p.pct, online: p.ws.readyState === 1 }))
     }));
   }
 }
-function end(w) { clearTimeout(timer); phase = 'over'; winner = w; players.forEach(p => p.ready = false); broadcast(); }
+function end(w, why) { clearTimeout(timer); phase = 'over'; winner = w; reason = why; players.forEach(p => p.ready = false); broadcast(); }
 function timeUp() {
   const [a, b] = [...players].sort((x, y) => y.pct - x.pct);
-  end(!a || (b && a.pct === b.pct) ? 'draw' : a.id);
+  end(!a || (b && a.pct === b.pct) ? 'draw' : a.id, 'time');
 }
 async function start() {
-  phase = 'loading'; winner = null; broadcast();
+  phase = 'loading'; winner = null; reason = null; broadcast();
   try { img = await pickImage(); } catch (e) { console.error(e.message); phase = 'lobby'; players.forEach(p => p.ready = false); return broadcast(); }
   if (players.length < 2) { phase = 'lobby'; return broadcast(); }
   round = Date.now(); seed = Math.random() * 1e9 | 0; startsAt = Date.now() + COUNT; endsAt = startsAt + LIMIT;
@@ -52,7 +53,7 @@ async function start() {
 }
 function remove(p) {
   players = players.filter(x => x !== p);
-  if (phase === 'play' && players.length === 1) return end(players[0].id);
+  if (phase === 'play' && players.length === 1) return end(players[0].id, 'left');
   if (phase !== 'loading') { phase = 'lobby'; players.forEach(x => x.ready = false); clearTimeout(timer); }
   broadcast();
 }
@@ -81,7 +82,7 @@ export function createServer(port = process.env.PORT || 2567) {
         players.length === 2 && players.every(p => p.ready) ? start() : broadcast();
       } else if (m.t === 'pct' && phase === 'play' && Date.now() >= startsAt) {
         me.pct = Math.max(0, Math.min(TOTAL, m.v | 0));
-        me.pct === TOTAL ? end(me.id) : broadcast();
+        me.pct === TOTAL ? end(me.id, 'full') : broadcast();
       }
     });
     ws.on('close', () => {
