@@ -1,51 +1,38 @@
-# HANDOFF: Game xếp hình (2026-12-06, giờ VN)
+# HANDOFF: Game xếp hình (cập nhật 2026-12-06 01:15, giờ VN)
 
 ## Trạng thái
-- Mới chốt yêu cầu. CHƯA viết code. CHỈ build khi chủ repo nhắn "build".
-- Đẩy code qua trình duyệt có sẵn của app Claude trên PC.
-- Chủ repo không phải dev: giải thích bằng tiếng Việt đơn giản.
+- Đã build. Link: https://baolazio-sketch.github.io/test/ (Pages: main, root).
+- File: index.html (toàn bộ game), server/index.js (online, thư viện ws), server/package.json.
+- Chơi đơn: đã chạy thử tự động nhiều cỡ màn; link thật tải được ảnh Wikimedia.
+- Online: đã thử 2 người trên server chạy nội bộ. CHƯA có server thật; hằng SERVER trong index.html đang trống.
+- CHƯA thử cảm giác kéo thả trên iPhone thật.
+- Chủ repo không phải dev: giải thích bằng tiếng Việt đơn giản. Đẩy code qua trình duyệt có sẵn của app Claude trên PC.
 
-## Phạm vi
-- Không public. Làm ở repo thử này, duyệt xong mới đưa vào Game-giai-tri (hub/games-registry.js).
-- Không sửa game cũ, không đụng server bóng chuyền. Không thống kê, không màn nhập mã.
-- Làm trọn chơi đơn và online rồi mới giao.
+## Khác so với yêu cầu ban đầu
+- Online dùng ws thay Colyseus; server chọn ảnh và phân thắng thua, còn cắt mảnh và chấm nối ở máy người chơi (không chống gian lận).
+- Online chưa lọc ảnh mảng trơn.
+- Chưa có chụm 2 ngón phóng to bàn ghép.
 
-## Luật chơi
+## Lỗi đã biết, cần sửa
+- "Chủ đề" có thể hiện tên máy ảnh (vd "Taken with Canon EOS 6D"). Cần lọc thêm Taken with|Files|Uploaded ở cả index.html và server.
+- Tải ảnh lần đầu có thể mất khoảng 10 giây (API Wikimedia).
+
+## Tạo server online (Render, gói Free)
+1. New > Web Service > repo test.
+2. Root Directory: server. Build: npm install. Start: npm start. Region: Singapore.
+3. Lấy URL, sửa trong index.html: const SERVER = 'wss://TEN-SERVICE.onrender.com';
+4. Không đụng service bóng chuyền.
+
+## Yêu cầu đã chốt
 - 7x7 = 49 mảnh có khớp, không xoay, 48 mối nối. Không xem mẫu, không gợi ý.
-- Đếm ngược 15 phút, luôn hiện.
-- Ghép đúng: khung xanh dương neon quanh cụm, lóe nhẹ rồi giữ viền mảnh.
-- Trạng thái: "Đã nối x/48 · còn y cụm · z%".
-- Ảnh ngẫu nhiên mỗi ván từ ảnh chọn lọc Wikimedia Commons; hạn chế lặp; loại ảnh mảng trơn lớn.
-
-## Chơi 1 mình (không cần server)
-- Nút "Đổi ảnh": hỏi lại nếu đang ghép dở, reset 15:00, đếm số lần đổi.
-
-## Online 1v1
-- Tối đa 2 người, 1 phòng cố định, 1 link. Cùng ảnh, cùng kiểu xáo; thanh % hai bên.
-- "Sẵn sàng", đếm 3-2-1, "Đấu lại". Người thứ ba thấy "Phòng đầy".
-- Đạt 100% trước thắng; hết giờ thì % cao hơn thắng. Mất kết nối: 60 giây vào lại.
-- Server chọn ảnh, cắt mảnh, chấm đúng sai (Colyseus; server thử riêng trên Render).
-- PC nhà làm server: để sau (Tailscale Funnel).
-
-## F5 / lưu ván
-- Không cookie. Lưu vài KB ở trình duyệt: link ảnh, vị trí mảnh, giờ kết thúc, số lần đổi.
-- Chỉ 1 ván, xong thì xóa. F5 không reset đồng hồ. Online: server giữ trong bộ nhớ tạm.
-
-## Giao diện
-- Nền xanh đậm, font rõ, bàn ghép vuông, khay xếp theo ô (lấy mảnh ra thì ô để trống).
-- Màn dọc: đồng hồ/nút, thanh %, bàn, khay vuốt ngang. Cạnh bàn = min(rộng - 16, 56% cao).
-- PC: trạng thái trái, bàn giữa, khay phải.
-- Kéo thả mượt; mảnh đang kéo phóng nhẹ, nổi trên ngón tay; gần đúng tự hút.
-- Mobile: chặn cuộn/zoom trang; khay vuốt ngang, bàn chụm để phóng.
-
-## Bảng kết quả
-- Hoàn thành: thời gian. Thua hoặc hết giờ: "Bạn đã dừng bước" kèm %.
-- Số lần đổi ảnh, ảnh đầy đủ, tên, tác giả, link gốc.
-- Chủ đề + tóm tắt 2-3 dòng, tối đa 30 chữ; chỉ có tiếng Anh thì giữ, không dịch.
-- Nút "Chơi ván mới". Thông tin ảnh chỉ hiện sau khi kết thúc.
-
-## Quy ước
-- Sau mỗi bước, cập nhật file này và đẩy cùng code.
+- Đếm ngược 15 phút. Ghép đúng: khung xanh dương neon.
+- Chơi đơn: nút "Đổi ảnh" reset đồng hồ, đếm số lần.
+- Online: tối đa 2 người, 1 phòng, thanh % hai bên, 60 giây vào lại.
+- F5 chơi tiếp, không cookie. Không public, không thống kê.
+- Kết thúc: thời gian, số lần đổi, ảnh, link gốc, chủ đề, tóm tắt tối đa 30 chữ (tiếng Anh giữ nguyên). Thua: "Bạn đã dừng bước".
+- Duyệt xong mới đưa vào Game-giai-tri (hub/games-registry.js). Không sửa game cũ.
 
 ## Tiếp theo
-- Chờ "build": chơi đơn, rồi online, rồi thử trên iPhone và laptop.
+1. Chủ repo chơi thử trên iPhone và laptop, góp ý.
+2. Sửa lỗi đã biết.
+3. Tạo server Render, điền SERVER, thử online.
