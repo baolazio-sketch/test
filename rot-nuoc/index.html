@@ -281,12 +281,15 @@ function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.im
 const topRun = s => { const c = s[s.length - 1]; let n = 1; while (n < s.length && s[s.length - 1 - n] === c) n++; return n; };
 const isDone = s => s.length === CAP && s.every(c => c === s[0]);
 const allDone = t => t.every(s => !s.length || isDone(s));
+let solveCapped = false;
 function solvable(t0) {
+  solveCapped = false;
   const seen = new Set(); let nodes = 0;
   const dfs = (a, depth) => {
     if (allDone(a)) return true;
     const k = a.map(x => x.join('')).sort().join('|');
-    if (seen.has(k) || ++nodes > NODECAP || depth > 300) return false;
+    if (seen.has(k)) return false;
+    if (++nodes > NODECAP || depth > 300) { solveCapped = true; return false; }
     seen.add(k);
     const mv = [];
     for (let i = 0; i < a.length; i++) {
@@ -484,17 +487,15 @@ function drawTube(g, i, px, py, ang, tm) {
     if (Math.abs(ang) < .5) { const cs = Math.cos(ang), sn = Math.sin(ang); t.bub.forEach(b => { const x = px + cs * b.x + sn * b.y, y = py + sn * b.x - cs * b.y; g.beginPath(); g.arc(x, y, b.r, 0, 6.28); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); g.lineWidth = .8; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); }); }
     { g.save(); g.translate(px, py); g.rotate(ang);
       const cy = g.createLinearGradient(-w / 2, 0, w / 2, 0);
-      cy.addColorStop(0, 'rgba(0,0,0,.62)'); cy.addColorStop(.12, 'rgba(0,0,0,.18)'); cy.addColorStop(.24, 'rgba(255,255,255,.42)'); cy.addColorStop(.36, 'rgba(255,255,255,.06)'); cy.addColorStop(.7, 'rgba(0,0,0,.12)'); cy.addColorStop(.9, 'rgba(0,0,0,.45)'); cy.addColorStop(1, 'rgba(0,0,0,.7)');
+      cy.addColorStop(0, 'rgba(0,0,0,.62)'); cy.addColorStop(.12, 'rgba(0,0,0,.18)'); cy.addColorStop(.26, 'rgba(255,255,255,.2)'); cy.addColorStop(.45, 'rgba(255,255,255,.03)'); cy.addColorStop(.7, 'rgba(0,0,0,.12)'); cy.addColorStop(.9, 'rgba(0,0,0,.45)'); cy.addColorStop(1, 'rgba(0,0,0,.7)');
       g.fillStyle = cy; g.fillRect(-w / 2 - 2, -H - 4, w + 4, H + 8);
-      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(w * .26, -H * .96, w * .06, H * .9); g.restore(); }
+      g.restore(); }
     g.restore();
   }
   // viền kính + ánh sáng
   g.save(); g.translate(px, py); g.rotate(ang);
   g.lineWidth = 2 * sc + .6; g.strokeStyle = done ? '#8dffc0' : 'rgba(205,212,225,.6)';
   g.beginPath(); sh.outer.forEach(([x, y], k) => k ? g.lineTo(x, -y) : g.moveTo(x, -y)); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.34)'; rr(g, -w / 2 + w * .13, -H * .9, w * .1, H * .62, w * .05); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.14)'; rr(g, w / 2 - w * .2, -H * .8, w * .05, H * .4, w * .025); g.fill();
   { const lg = g.createLinearGradient(0, -H - 3 * sc, 0, -H + 3 * sc); lg.addColorStop(0, '#5b6070'); lg.addColorStop(1, '#0a0b10'); g.fillStyle = lg; rr(g, -w * .55, -H - 3 * sc, w * 1.1, 5 * sc + 2, 3 * sc + 1); g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.3)'; g.stroke(); }
   if (done) { g.save(); g.shadowColor = '#22ff7a'; g.shadowBlur = 12; g.fillStyle = '#0e7a4a'; rr(g, -w * .56, -H - 10 * sc, w * 1.12, 12 * sc, 4 * sc); g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#8dffc0'; g.stroke(); g.restore(); g.fillStyle = '#eafff3'; g.beginPath(); g.arc(0, -H - 4 * sc, Math.max(1.5, 1.8 * sc), 0, 6.28); g.fill(); }
   g.restore();
@@ -555,7 +556,7 @@ function step(dt, tm) {
     if (pa.t >= pa.tA && pa.t <= Tb + .05) { T[pa.i].agit = Math.max(T[pa.i].agit, .8); T[pa.j].agit = Math.max(T[pa.j].agit, 1); }
     if (pa.t >= pa.tA && pa.t < Tb + .08 && pa.land) for (let n = 0; n < 2; n++) parts.push({ x: pa.land[0] + (Math.random() - .5) * L.tw * .3, y: pa.land[1], vx: (Math.random() - .5) * L.tw * 3, vy: -L.tw * (1.5 + Math.random() * 2.5), life: .4, c: COL[pa.c], r: L.tw * (.025 + Math.random() * .035) });
     if (pa.t >= Tb && !pa.committed) commit();
-    if (pa.t >= Tb + pa.tC) { const w = pa.win; pa = null; if (w) { finishWin(); } else if (pend >= 0) { const p = pend; pend = -1; tap(p); } }
+    if (pa.t >= Tb + pa.tC) { const w = pa.win; pa = null; if (w) { finishWin(); } else if (checkStuck()) { pend = -1; } else if (pend >= 0) { const p = pend; pend = -1; tap(p); } }
   }
   parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += L.tw * 14 * dt; p.life -= dt; });
   parts = parts.filter(p => p.life > 0);
@@ -564,7 +565,7 @@ function draw(tm) {
   const g = cv.getContext('2d'); g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); g.clearRect(0, 0, L.W, L.FH);
   if (!G || atHome) return;
   // đế bình
-  L.slots.forEach(s => { rr(g, s.x - L.tw * .62, s.y + L.base * .1, L.tw * 1.24, L.base, L.base * .45); const bg = g.createLinearGradient(0, s.y, 0, s.y + L.base * 1.1); bg.addColorStop(0, '#3a3f4d'); bg.addColorStop(.35, '#14161d'); bg.addColorStop(1, '#000'); g.fillStyle = bg; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke(); });
+  L.slots.forEach((s, i) => { rr(g, s.x - L.tw * .62, s.y + L.base * .1, L.tw * 1.24, L.base, L.base * .45); const dn = isDone(G.tubes[i]) && !(pa && !pa.done && (i === pa.i || i === pa.j) && !pa.committed); if (dn) { const pu = .75 + .25 * Math.sin(tm * 3 + i); g.save(); g.shadowColor = '#22ff7a'; g.shadowBlur = 22 * pu; g.fillStyle = '#12a863'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#8dffc0'; g.stroke(); g.restore(); return; } const bg = g.createLinearGradient(0, s.y, 0, s.y + L.base * 1.1); bg.addColorStop(0, '#3a3f4d'); bg.addColorStop(.35, '#14161d'); bg.addColorStop(1, '#000'); g.fillStyle = bg; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke(); });
   const order = [...Array(NT).keys()].filter(i => !(pa && !pa.done && i === pa.i)); if (pa && !pa.done) order.push(pa.i);
   let pose = null; if (pa && !pa.done) { pose = pourPose(); pa.land = null; }
   order.forEach(i => {
@@ -618,6 +619,12 @@ function finishWin() { sfx.win(); finish('win'); }
 function restart() {
   if (!G || G.over) return;
   G.tubes = G.init.map(s => s.slice()); G.steps = 0; G.restarts++; reset(); save(); hud(); report();
+}
+
+function checkStuck() {
+  if (!G || G.over) return false;
+  if (solvable(G.tubes) || solveCapped) return false;
+  sfx.bad(); sel = -1; stuckModal(); return true;
 }
 
 /* ---------- Bảng số liệu ---------- */
@@ -710,6 +717,12 @@ function fwFrame(ts) {
   fwP.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy = p.vy * .985 + 150 * dt; p.life -= dt; g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 8; g.beginPath(); g.arc(p.x, p.y, 2.4, 0, 6.28); g.fill(); });
   g.globalAlpha = 1; fwP = fwP.filter(p => p.life > 0);
   if (ts < fwEnd || fwP.length || fwR.length) requestAnimationFrame(fwFrame); else { fwOn = false; g.clearRect(0, 0, fwc.width, fwc.height); }
+}
+function stuckModal() {
+  const on = G.mode === 'online';
+  modal('<h2 class="d3">Hết đường đi!</h2><p class="mut">Bàn này không còn cách rót để hoàn thành. Làm lại từ đầu ván để thử cách khác (đồng hồ vẫn chạy) hoặc chịu thua.</p>',
+    [['↻ Làm lại', () => { close(); restart(); }, true],
+     ['🏳 Chịu thua', () => { if (on) { leave(); finish('lose', 'Bàn không còn đường đi, bạn đã chịu thua.', [['Về màn hình chính', () => { G = null; home(); }, true]]); } else finish('lose', 'Bàn không còn đường đi.'); }, false, 'ghost2']]);
 }
 function begin() {
   reset(); atHome = false; $('home').style.display = 'none'; app.classList.add('on'); layout(); tick();
