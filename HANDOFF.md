@@ -1,7 +1,7 @@
 # HANDOFF: Game xếp hình (cập nhật 2026-12-06 03:00, giờ VN)
 
-## Trạng thái: phiên bản v2.1 (06/12/2026)
-- Link: https://baolazio-sketch.github.io/test/ (Pages: main, root). Menu và Hướng dẫn hiện dòng "Phiên bản v2.1 · cập nhật 06/12/2026" để biết đã lên bản mới chưa.
+## Trạng thái: phiên bản v2.2 (06/12/2026)
+- Link: https://baolazio-sketch.github.io/test/ (Pages: main, root). Menu và Hướng dẫn hiện dòng "Phiên bản v2.2 · cập nhật 06/12/2026" để biết đã lên bản mới chưa.
 - File: index.html (toàn bộ game), server/index.js (online, thư viện ws), server/package.json.
 - v2.0 = bản cập nhật lớn: bố cục mới theo ảnh mẫu, đồng hồ và thanh % có màu, popup kết thúc 2 phần (trạng thái trên, thống kê dưới).
 - v2.1: màn hình chính mới (nút Chơi 1 mình, Online, Cách chơi, Kỷ lục, Âm thanh, "← Sảnh game"), màn chờ tải có thanh chạy + capybara + cách chơi nhanh.
@@ -9,7 +9,9 @@
 - Kéo mảnh theo mọi hướng; khay cuộn bằng nút ◀ ▶ hoặc vuốt khoảng trống. Cầm mảnh: viền xanh neon. Ghép đúng: viền xanh lá. Bàn ghép có chấm giữa mỗi ô trống.
 - Tải ảnh nhanh hơn: ảnh 960px, tải ngầm sẵn đúng 1 ảnh kế tiếp (chỉ trong bộ nhớ, không lưu xuống máy).
 - Nút "← Sảnh game": hằng HUB trong index.html, để trống = hiện thông báo; khi đưa vào Game-giai-tri thì điền đường dẫn trang sảnh.
-- Online: đã thử 2 người trên server chạy nội bộ. CHƯA có server thật; hằng SERVER trong index.html đang để trống.
+- Online: server thật trên Render, service "xep-hinh-test" (gói Free $0, Singapore), địa chỉ wss://xep-hinh-test.onrender.com, đã điền vào hằng SERVER trong index.html. Đã thử thật 2 tab: vào phòng, sẵn sàng, cùng ảnh, % đối thủ cập nhật, thắng/thua đúng, người thứ 3 thấy "Phòng đầy".
+- Render: Root Directory server, Build npm install, Start npm start, tự deploy khi có commit đổi thư mục server/. Service bóng chuyền "Game-giai-tri-1" để nguyên.
+- Gói Free: ngủ sau 15 phút không ai chơi, lần đầu vào mất khoảng 1 phút để thức (game có báo). 750 giờ chạy/tháng dùng chung cho cả tài khoản, server ngủ thì không tính giờ.
 - CHƯA thử cảm giác kéo thả trên iPhone thật.
 - Chủ repo không phải dev: giải thích bằng tiếng Việt đơn giản. Đẩy code qua trình duyệt có sẵn của app Claude trên PC.
 
@@ -26,9 +28,15 @@
 - v2.1 thêm kiểm: kéo ngang lên bàn, chặn lệch hình, khớp hình sai ảnh không dính, nút cuộn, CSP thật không chặn game, server chặn trang lạ.
 - Test bằng Playwright với API Wikimedia giả; bộ lọc chủ đề trên dữ liệu Wikimedia thật mới chỉ thử trên giả.
 
+## v2.2
+- Sửa lỗi: về màn hình chính khi đang chơi thì mảnh ghép vẫn hiện và bị nút đè (mảnh có visibility riêng; màn hình chính trong suốt). Giờ màn hình chính phủ kín, mảnh ẩn theo khung game.
+- Menu ☰ trong game: Chơi tiếp, Cách chơi, Về màn hình chính (giữ ván, chỉ chơi 1 mình), Chịu thua (hiện bảng kết quả thua), Thoát game (bỏ ván, xóa lưu). Online: chịu thua/thoát = rời phòng.
+- Font: tiêu đề và số dùng VT323 (8-bit, đủ dấu tiếng Việt) có bóng 3D; chữ nhỏ dùng Inter 700/800. Tải từ cdn.jsdelivr.net bản ghim @fontsource 5.3.0, chỉ tải phần latin/latin-ext/vietnamese. Các font 8-bit khác (Pixelify Sans, Jersey 10, Tiny5, Sixtyfour) thiếu chữ có dấu như ế, ộ, ư nên không dùng.
+- Mở lại link: ván chưa xong thì vào tiếp; ván đã thua/thắng/thoát thì đã xóa lưu, về màn hình chính.
+
 ## Bảo mật (v2.1)
 - Không cookie, không tài khoản, không mật khẩu, không thông tin cá nhân. localStorage chỉ giữ ván đang chơi, id ảnh đã xem, 5 kỷ lục; sessionStorage giữ 1 mã ngẫu nhiên cho online.
-- Trang có Content-Security-Policy: chỉ tải ảnh từ *.wikimedia.org (ảnh thu nhỏ nằm ở thumb.wikimedia.org), chỉ gọi API commons.wikimedia.org và server wss; không gửi referrer.
+- Trang có Content-Security-Policy: font chỉ từ cdn.jsdelivr.net; chỉ tải ảnh từ *.wikimedia.org (ảnh thu nhỏ nằm ở thumb.wikimedia.org), chỉ gọi API commons.wikimedia.org và server wss; không gửi referrer.
 - Server chỉ nhận kết nối từ https://baolazio-sketch.github.io (và localhost khi test); thêm trang khác bằng biến môi trường ALLOW_ORIGINS. Gửi quá 20 tin/giây là bị ngắt. Tin tối đa 1 KB.
 - Tham số ?server= chỉ nhận dạng ws:// hoặc wss://.
 - Mọi chữ lấy từ Wikimedia đều được lọc HTML trước khi hiện.
@@ -43,7 +51,7 @@
 - Tải ảnh lần đầu có thể mất khoảng 10 giây (API Wikimedia).
 - Server miễn phí Render ngủ sau 15 phút rảnh; lần đầu thức mất khoảng 1 phút.
 
-## Tạo server online (Render, gói Free)
+## Tạo lại server online nếu cần (Render, gói Free)
 1. New > Web Service > repo test.
 2. Root Directory: server. Build: npm install. Start: npm start. Region: Singapore.
 3. Lấy URL, sửa trong index.html: const SERVER = 'wss://TEN-SERVICE.onrender.com';
@@ -61,9 +69,10 @@
 ## Lịch sử phiên bản
 - v1.0 (06/12/2026): bản đầu, chơi đơn và online cơ bản.
 - v2.0 (06/12/2026): bố cục mới, đồng hồ/thanh màu, popup kết thúc mới, kỷ lục 5 ván tốt nhất, lọc chủ đề máy ảnh, lý do kết thúc online.
+- v2.2 (06/12/2026): sửa lỗi màn hình chính lộ game, nút Chịu thua / Thoát game, font 8-bit VT323 3D + Inter đậm.
 - v2.1 (06/12/2026): màn hình chính, màn chờ tải capybara, luật khớp hình, kéo mọi hướng + nút cuộn khay, viền neon/xanh lá, chấm ô bàn, tải sẵn 1 ảnh, bảo mật (CSP, chặn origin lạ, giới hạn tin).
 
 ## Tiếp theo
 1. Chủ repo chơi thử trên iPhone và laptop, góp ý.
-2. Tạo server Render, điền SERVER, thử online.
+2. Chơi online thật với bạn, góp ý.
 3. Sửa lỗi đã biết, duyệt xong mới đưa vào Game-giai-tri (điền HUB).
