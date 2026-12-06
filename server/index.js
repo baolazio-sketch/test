@@ -1,10 +1,12 @@
-// Server online 1 vs 1: 1 phòng cố định, tối đa 2 người, giữ ván trong bộ nhớ tạm
+// Server online 1 vs 1: mỗi game 1 phòng cố định (xep = Xếp hình, rot = Rót nước), tối đa 2 người, giữ ván trong bộ nhớ tạm
 import http from 'node:http';
 import { WebSocketServer } from 'ws';
 
-const TOTAL = 48, LIMIT = 15 * 60e3, GRACE = 60e3, COUNT = 3000;
+const LIMIT = 15 * 60e3, GRACE = 60e3, COUNT = 3000;
 const API = process.env.IMG_API || 'https://commons.wikimedia.org/w/api.php';
-let players = [], phase = 'lobby', round = 0, img = null, seed = 0, startsAt = 0, endsAt = 0, winner = null, reason = null, timer = null;
+const CFG = { xep: { total: 48, img: true }, rot: { total: 8, img: false } };
+const newRoom = game => ({ game, total: CFG[game].total, img: null, players: [], phase: 'lobby', round: 0, seed: 0, startsAt: 0, endsAt: 0, winner: null, reason: null, timer: null });
+const rooms = { xep: newRoom('xep'), rot: newRoom('rot') };
 const seen = [];
 // chỉ nhận kết nối từ trang game (chặn web lạ dùng ké server)
 const ALLOW = (process.env.ALLOW_ORIGINS || 'https://baolazio-sketch.github.io').split(',').map(x => x.trim());
@@ -31,41 +33,44 @@ async function pickImage() {
   }
   throw new Error('no image');
 }
-function broadcast() {
+function broadcast(R) {
+  const { players, phase, reason, round, img, seed, startsAt, endsAt, winner } = R;
   for (const me of players) {
     if (me.ws.readyState !== 1) continue;
     me.ws.send(JSON.stringify({
-      t: 'state', phase, reason, round, img, seed, startsAt, endsAt, now: Date.now(),
+      t: 'state', game: R.game, phase, reason, round, img, seed, startsAt, endsAt, now: Date.now(),
       winner: winner === null ? null : winner === 'draw' ? 'draw' : winner === me.id ? 'you' : 'other',
       players: players.map(p => ({ you: p === me, ready: p.ready, pct: p.pct, online: p.ws.readyState === 1 }))
     }));
   }
 }
-function end(w, why) { clearTimeout(timer); phase = 'over'; winner = w; reason = why; players.forEach(p => p.ready = false); broadcast(); }
-function timeUp() {
-  const [a, b] = [...players].sort((x, y) => y.pct - x.pct);
-  end(!a || (b && a.pct === b.pct) ? 'draw' : a.id, 'time');
+function end(R, w, why) { clearTimeout(R.timer); R.phase = 'over'; R.winner = w; R.reason = why; R.players.forEach(p => p.ready = false); broadcast(R); }
+function timeUp(R) {
+  const [a, b] = [...R.players].sort((x, y) => y.pct - x.pct);
+  end(R, !a || (b && a.pct === b.pct) ? 'draw' : a.id, 'time');
 }
-async function start() {
-  phase = 'loading'; winner = null; reason = null; broadcast();
-  try { img = await pickImage(); } catch (e) { console.error(e.message); phase = 'lobby'; players.forEach(p => p.ready = false); return broadcast(); }
-  if (players.length < 2) { phase = 'lobby'; return broadcast(); }
-  round = Date.now(); seed = Math.random() * 1e9 | 0; startsAt = Date.now() + COUNT; endsAt = startsAt + LIMIT;
-  players.forEach(p => { p.pct = 0; p.ready = false; });
-  phase = 'play'; clearTimeout(timer); timer = setTimeout(timeUp, endsAt - Date.now()); broadcast();
+async function start(R) {
+  R.phase = 'loading'; R.winner = null; R.reason = null; broadcast(R);
+  if (CFG[R.game].img) {
+    try { R.img = await pickImage(); } catch (e) { console.error(e.message); R.phase = 'lobby'; R.players.forEach(p => p.ready = false); return broadcast(R); }
+  }
+  if (R.players.length < 2) { R.phase = 'lobby'; return broadcast(R); }
+  R.round = Date.now(); R.seed = Math.random() * 1e9 | 0; R.startsAt = Date.now() + COUNT; R.endsAt = R.startsAt + LIMIT;
+  R.players.forEach(p => { p.pct = 0; p.ready = false; });
+  R.phase = 'play'; clearTimeout(R.timer); R.timer = setTimeout(() => timeUp(R), R.endsAt - Date.now()); broadcast(R);
 }
-function remove(p) {
-  players = players.filter(x => x !== p);
-  if (phase === 'play' && players.length === 1) return end(players[0].id, 'left');
-  if (phase !== 'loading') { phase = 'lobby'; players.forEach(x => x.ready = false); clearTimeout(timer); }
-  broadcast();
+function remove(R, p) {
+  R.players = R.players.filter(x => x !== p);
+  if (R.phase === 'play' && R.players.length === 1) return end(R, R.players[0].id, 'left');
+  if (R.phase !== 'loading') { R.phase = 'lobby'; R.players.forEach(x => x.ready = false); clearTimeout(R.timer); }
+  broadcast(R);
 }
 
 export function createServer(port = process.env.PORT || 2567) {
   const server = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"ok":true}'); });
   const wss = new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({ origin }) => okOrigin(origin) });
   wss.on('connection', ws => {
-    let me = null, t0 = Date.now(), n = 0;
+    let me = null, R = null, t0 = Date.now(), n = 0;
     ws.on('error', () => {});
     ws.on('message', raw => {
       if (Date.now() - t0 > 1000) { t0 = Date.now(); n = 0; }
@@ -73,26 +78,27 @@ export function createServer(port = process.env.PORT || 2567) {
       let m; try { m = JSON.parse(raw); } catch { return; }
       if (m?.t === 'join' && !me) {
         const id = String(m.id || '').slice(0, 40);
-        me = players.find(p => p.id === id);
+        R = rooms[m.game === 'rot' ? 'rot' : 'xep'];
+        me = R.players.find(p => p.id === id);
         if (me) { clearTimeout(me.drop); me.ws = ws; }
-        else if (players.length >= 2) return ws.send('{"t":"full"}');
-        else players.push(me = { id, ws, ready: false, pct: 0 });
-        return broadcast();
+        else if (R.players.length >= 2) return ws.send('{"t":"full"}');
+        else R.players.push(me = { id, ws, ready: false, pct: 0 });
+        return broadcast(R);
       }
-      if (!me || !players.includes(me) || me.ws !== ws) return;
-      if (m.t === 'leave') remove(me);
-      else if (m.t === 'ready' && (phase === 'lobby' || phase === 'over')) {
-        if (phase === 'over') phase = 'lobby';
+      if (!me || !R.players.includes(me) || me.ws !== ws) return;
+      if (m.t === 'leave') remove(R, me);
+      else if (m.t === 'ready' && (R.phase === 'lobby' || R.phase === 'over')) {
+        if (R.phase === 'over') R.phase = 'lobby';
         me.ready = true;
-        players.length === 2 && players.every(p => p.ready) ? start() : broadcast();
-      } else if (m.t === 'pct' && phase === 'play' && Date.now() >= startsAt) {
-        me.pct = Math.max(0, Math.min(TOTAL, m.v | 0));
-        me.pct === TOTAL ? end(me.id, 'full') : broadcast();
+        R.players.length === 2 && R.players.every(p => p.ready) ? start(R) : broadcast(R);
+      } else if (m.t === 'pct' && R.phase === 'play' && Date.now() >= R.startsAt) {
+        me.pct = Math.max(0, Math.min(R.total, m.v | 0));
+        me.pct === R.total ? end(R, me.id, 'full') : broadcast(R);
       }
     });
     ws.on('close', () => {
-      if (!me || me.ws !== ws || !players.includes(me)) return;
-      const p = me; p.drop = setTimeout(() => remove(p), GRACE); broadcast();
+      if (!me || me.ws !== ws || !R.players.includes(me)) return;
+      const p = me; p.drop = setTimeout(() => remove(R, p), GRACE); broadcast(R);
     });
   });
   server.listen(port);
