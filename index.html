@@ -5,12 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://*.wikimedia.org data: blob:; connect-src https://commons.wikimedia.org wss: ws://localhost:* ws://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src https://cdn.jsdelivr.net; img-src https://*.wikimedia.org data: blob:; connect-src https://commons.wikimedia.org wss: ws://localhost:* ws://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <title>Xếp hình</title>
 <style>
-:root{--bg:#081426;--line:#23467a;--cyan:#22d3ee;--green:#22c55e;--yellow:#facc15;--red:#f43f5e;--gold:#fbbf24;--text:#e6efff;--mut:#91a9d1}
+@font-face{font-family:'VT323';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'VT323';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'VT323';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Inter';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--pix:'VT323',ui-monospace,monospace;--ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--bg:#081426;--line:#23467a;--cyan:#22d3ee;--green:#22c55e;--yellow:#facc15;--red:#f43f5e;--gold:#fbbf24;--text:#e6efff;--mut:#91a9d1}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:radial-gradient(ellipse at 50% -10%,#163a6b 0%,var(--bg) 62%) fixed;color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:radial-gradient(ellipse at 50% -10%,#163a6b 0%,var(--bg) 62%) fixed;color:var(--text);font:700 14px/1.45 var(--ui)}
 #app{position:fixed;inset:0;touch-action:none;visibility:hidden}
 #app.on{visibility:visible}
 .abs{position:absolute}
@@ -30,17 +39,17 @@ canvas.p.bad{filter:drop-shadow(0 0 10px #f43f5e) drop-shadow(0 0 4px #f43f5e)}
 #top{display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:30}
 #tl{display:flex;align-items:center;gap:10px;min-width:0}
 #tl b{font-size:17px;white-space:nowrap}
-.badge{font:800 12px system-ui,sans-serif;letter-spacing:.5px;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#0e7490,#22d3ee);color:#041322;white-space:nowrap}
+.badge{font:800 12px var(--ui);letter-spacing:.5px;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#0e7490,#22d3ee);color:#041322;white-space:nowrap}
 #pill{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 16px 6px;border-radius:999px;border:1.5px solid var(--cyan);background:#0a1a32;box-shadow:0 0 14px #22d3ee44;color:var(--cyan);flex:none}
 .m-wide #pill{position:absolute;left:50%;transform:translateX(-50%)}
-#time{font:800 22px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px}
+#time{font:800 22px/1 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:1px}
 .tbar{width:72px;height:4px;border-radius:2px;background:#ffffff1c;overflow:hidden}
 .tbar i{display:block;height:100%;width:100%;background:currentColor;transition:width .25s linear}
 #pill.warn{color:var(--yellow);border-color:var(--yellow);box-shadow:0 0 14px #facc1544}
 #pill.danger{color:var(--red);border-color:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 22px #f43f5e99}}
 #tr{display:flex;gap:6px;flex:none}
-button{font:700 14px system-ui,sans-serif;color:var(--text);background:#13305a;border:1px solid #2f5f9c;border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+button{font:700 14px var(--ui);color:var(--text);background:#13305a;border:1px solid #2f5f9c;border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap}
 button:active{transform:scale(.96)}
 button.main{background:linear-gradient(180deg,#0ea5e9,#0284c7);border-color:#38bdf8;box-shadow:0 0 14px #0ea5e966}
 button.ghost{background:#0f2445}
@@ -48,12 +57,12 @@ button.ghost{background:#0f2445}
 /* cột trái */
 #side{display:flex;flex-direction:column;gap:10px;overflow:auto;scrollbar-width:thin;z-index:30}
 .card{background:#0e2140e6;border:1px solid #234a80;border-radius:14px;padding:12px 13px;flex:none}
-.card h4{font:800 13px system-ui,sans-serif;letter-spacing:.6px;margin-bottom:6px}
+.card h4{font:800 13px var(--ui);letter-spacing:.6px;margin-bottom:6px}
 .mut{color:var(--mut);font-size:12.5px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .tile{background:#091a33;border:1px solid #1f3f6d;border-radius:10px;padding:6px 9px;min-width:0}
 .tile small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b{display:block;font:800 21px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile b{display:block;font:800 21px/1.15 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rrow{position:relative;display:flex;align-items:center;gap:8px;padding:7px 10px;margin-top:6px;border-radius:9px;background:#0a1a32;border:1px solid #1f3f6d;overflow:hidden}
 .rrow i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .7s ease;opacity:.55}
 .rrow>*:not(i){position:relative}
@@ -86,14 +95,14 @@ button.ghost{background:#0f2445}
 #modal{position:fixed;inset:0;background:#040b18cc;display:none;align-items:center;justify-content:center;z-index:100;padding:14px;touch-action:pan-y;backdrop-filter:blur(3px)}
 #card{background:#10264a;border:1px solid #2f5f9c;border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 20px 60px #000a}
 #card.res{background:none;border:none;box-shadow:none;padding:0;max-width:480px;gap:12px}
-#card h2{font:800 22px system-ui,sans-serif}
-#card .logo{font:900 28px system-ui,sans-serif;letter-spacing:1px;background:linear-gradient(90deg,#22d3ee,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#card h2{font:800 22px var(--ui)}
+#card .logo{font:900 28px var(--ui);letter-spacing:1px;background:linear-gradient(90deg,#22d3ee,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ver{font-style:italic;font-weight:300;font-size:12px;color:var(--mut);letter-spacing:.3px}
 #card ul{text-align:left;padding-left:18px;color:var(--mut)}
 #card li{margin:4px 0}
 .rtop{background:#0f2445;border:1.5px solid;border-radius:16px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.rtop .b2{font:800 12px system-ui,sans-serif;letter-spacing:1px;padding:4px 12px;border-radius:999px}
-.rtop h2{font:900 26px system-ui,sans-serif!important;letter-spacing:.5px}
+.rtop .b2{font:800 12px var(--ui);letter-spacing:1px;padding:4px 12px;border-radius:999px}
+.rtop h2{font:900 26px var(--ui)!important;letter-spacing:.5px}
 .rtop p{color:#c7d5ee;font-size:14px}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
 .btns button{padding:9px 18px;font-size:15px;border-radius:999px}
@@ -103,15 +112,15 @@ button.ghost{background:#0f2445}
 .k-c{border-color:#22d3ee;box-shadow:0 0 26px #22d3ee44}.k-c .b2{background:#06303b;color:#a5f3fc;border:1px solid #22d3ee}
 .rcard{background:#0f2445;border:1px solid #2a568f;border-radius:16px;padding:14px;text-align:left}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rhead b{font:800 14px system-ui,sans-serif;letter-spacing:.5px}
-.tag{font:800 11px system-ui,sans-serif;padding:4px 10px;border-radius:999px;background:#06303b;color:#a5f3fc;border:1px solid #22d3ee}
+.rhead b{font:800 14px var(--ui);letter-spacing:.5px}
+.tag{font:800 11px var(--ui);padding:4px 10px;border-radius:999px;background:#06303b;color:#a5f3fc;border:1px solid #22d3ee}
 .t4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:420px){.t4{grid-template-columns:1fr 1fr}}
-.sub{margin:12px 0 2px;font:800 12px system-ui,sans-serif;color:var(--mut);letter-spacing:.5px}
+.sub{margin:12px 0 2px;font:800 12px var(--ui);color:var(--mut);letter-spacing:.5px}
 .pic{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .pic img{width:100%;max-height:30vh;object-fit:contain;border-radius:10px;background:#091a33}
 .pic .nm2{font-weight:800}
-.chip{display:inline-block;font:700 11.5px system-ui,sans-serif;padding:2px 9px;border-radius:999px;background:#13305a;color:#a5f3fc;border:1px solid #2f5f9c;margin-right:6px}
+.chip{display:inline-block;font:700 11.5px var(--ui);padding:2px 9px;border-radius:999px;background:#13305a;color:#a5f3fc;border:1px solid #2f5f9c;margin-right:6px}
 .pic p{color:#c7d5ee;font-size:13.5px}
 .pic a{color:var(--cyan);font-weight:700;text-decoration:none}
 /* màn hình chính */
@@ -122,10 +131,10 @@ button.ghost{background:#0f2445}
 .pz{display:grid;grid-template-columns:repeat(3,40px);gap:3px;margin:6px 0 2px;filter:drop-shadow(0 0 16px #22d3ee55)}
 .pz i{width:40px;height:40px;border-radius:7px;background:linear-gradient(135deg,#0ea5e9,#22d3ee 30%,#22c55e 60%,#facc15);background-size:126px 126px;animation:fly 6s ease-in-out infinite both}
 @keyframes fly{0%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}12%{opacity:1}38%,82%{transform:none;opacity:1;box-shadow:0 0 0 1.5px #22c55e,0 0 10px #22c55e88}94%,100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-.hlogo{font:900 40px/1 system-ui,sans-serif;letter-spacing:2px;background:linear-gradient(90deg,#22d3ee,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hlogo{font:900 40px/1 var(--ui);letter-spacing:2px;background:linear-gradient(90deg,#22d3ee,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag2{color:#c7d5ee;font-size:15px;max-width:340px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.chips span{font:700 12.5px system-ui,sans-serif;padding:5px 11px;border-radius:999px;background:#0e2140;border:1px solid #234a80}
+.chips span{font:700 12.5px var(--ui);padding:5px 11px;border-radius:999px;background:#0e2140;border:1px solid #234a80}
 .hrec{color:var(--gold);font-weight:700;font-size:14px}
 .hbtns{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:4px}
 button.big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;font-size:17px;border-radius:14px}
@@ -151,13 +160,34 @@ button.gold{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#4ad
 .tipbox b{color:var(--green)}
 .tipbox ol{padding-left:18px;margin-top:4px;color:#c7d5ee;font-size:13.5px}
 .tipbox li{margin:3px 0}
+/* chữ 8-bit kiểu 3D */
+.px{font-family:var(--pix)!important;font-weight:400!important;letter-spacing:1px;line-height:1}
+.d3{--c:#22d3ee;--s1:#0e7490;--s2:#0c4a6e;--s3:#082f49;color:var(--c);text-shadow:1px 1px 0 var(--s1),2px 2px 0 var(--s1),3px 3px 0 var(--s2),4px 4px 0 var(--s2),5px 5px 0 var(--s3),6px 7px 10px #000a,0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.hlogo{font:400 76px/0.9 var(--pix)!important;letter-spacing:5px!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;margin-top:4px}
+.hlogo span{display:inline-block;animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%,70%,100%{transform:none}80%{transform:translateY(-6px)}}
+#card h2{font:400 34px/1 var(--pix)!important;letter-spacing:1px}
+.rtop h2{font:400 46px/1 var(--pix)!important;letter-spacing:2px!important}
+.k-r h2{--c:#fb7185;--s1:#9f1239;--s2:#6b0f2a;--s3:#3b0d1a}
+.k-g h2{--c:#4ade80;--s1:#15803d;--s2:#0f5a2c;--s3:#0b3b1f}
+.k-y h2{--c:#fde047;--s1:#b45309;--s2:#7c3a06;--s3:#3d2a05}
+.k-c h2{--c:#67e8f9;--s1:#0e7490;--s2:#0c4a6e;--s3:#06303b}
+.card h4,.rhead b,.sub{font:400 21px/1 var(--pix)!important;letter-spacing:1.5px!important}
+#time{font:400 34px/0.9 var(--pix)!important;letter-spacing:2px!important}
+.tile b{font:400 31px/1.05 var(--pix)!important;letter-spacing:1px}
+#tl b{font:400 26px/1 var(--pix);letter-spacing:1.5px}
+.cd{font:400 120px/1 var(--pix)}
+button.warn{background:linear-gradient(180deg,#be123c,#9f1239);border-color:#fb7185}
+button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
+/* màn hình chính phủ kín, không để lộ game phía sau */
+#home{background:radial-gradient(ellipse at 50% -10%,#163a6b 0%,var(--bg) 62%)}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="box" id="panel"></div>
   <div id="top" class="ui abs">
-    <div id="tl"><span id="badge" class="badge">CHƠI ĐƠN</span><b>Xếp hình</b></div>
+    <div id="tl"><span id="badge" class="badge">CHƠI ĐƠN</span><b class="d3">XẾP HÌNH</b></div>
     <div id="pill"><span id="time">15:00</span><div class="tbar"><i id="tbar"></i></div></div>
     <div id="tr"><button id="bNew">Đổi ảnh</button><button id="bSound" aria-label="Âm thanh">🔊</button><button id="bHelp" aria-label="Hướng dẫn">?</button><button id="bMenu" aria-label="Menu">☰</button></div>
   </div>
@@ -188,7 +218,7 @@ button.gold{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#4ad
 <div id="home"><div class="hwrap">
   <div class="htop"><button id="hHub" class="ghost">← Sảnh game</button><button id="hSound" class="ghost" aria-label="Âm thanh">🔊</button></div>
   <div class="pz" id="pz"></div>
-  <div class="hlogo">XẾP HÌNH</div>
+  <div class="hlogo d3"><span>XẾP</span> <span style="animation-delay:.25s">HÌNH</span></div>
   <p class="tag2">Bức ảnh bị cắt thành 49 mảnh. Ghép lại trước khi hết 15 phút!</p>
   <div class="chips"><span>🧩 7×7 mảnh</span><span>⏱ 15 phút</span><span>🖼 Ảnh mới mỗi ván</span><span>⚔️ Đấu 1 vs 1</span></div>
   <div class="hrec" id="hRec"></div>
@@ -202,7 +232,7 @@ button.gold{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#4ad
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v2.1', VDATE = '06/12/2026';
+const VERSION = 'v2.2', VDATE = '06/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -306,7 +336,7 @@ const CAPY = `<svg viewBox="0 0 64 42" aria-hidden="true">
 <ellipse cx="60" cy="17" rx="1.6" ry="1.1" fill="#3b2412"/><circle cx="47" cy="6" r="4" fill="#fb923c"/><rect x="46.5" y="1" width="1.4" height="2.5" fill="#16a34a"/>
 </svg>`;
 function loading(step, p) {
-  if (!$('ldF')) modal(`<div class="ld"><h2>Đang chuẩn bị ván mới</h2>
+  if (!$('ldF')) modal(`<div class="ld"><h2 class="d3">Đang chuẩn bị ván mới</h2>
     <div class="track"><div class="fillb" id="ldF"></div><div class="capy" id="ldC">${CAPY}</div></div>
     <div class="ldstep" id="ldS"></div>
     <div class="tipbox"><b>Cách chơi nhanh</b><ol><li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li><li>Lồi khớp lõm, đúng chỗ là tự dính, hiện viền xanh lá.</li><li>Ghép đủ 48 mối nối trước khi hết 15 phút.</li></ol></div></div>`);
@@ -465,7 +495,7 @@ function place(i) {
     const k = size / U, left = x - M * k, a = Math.max(0, (L.tx + L.e0 - left) / k), b = Math.max(0, (left + S * k - (L.tx + L.tw - L.e0)) / k);
     if (a >= S - 1 || b >= S - 1) hide = true; else if (a || b) clip = `inset(0 ${b}px 0 ${a}px)`;
   }
-  el.style.clipPath = clip; el.style.visibility = hide ? 'hidden' : 'visible';
+  el.style.clipPath = clip; el.style.visibility = hide ? 'hidden' : '';
 }
 const clearFx = () => fx.getContext('2d').clearRect(0, 0, fx.width, fx.height);
 // viền xanh lá quanh cụm ghép đúng + chấm ô trống trên bàn và trong khay
@@ -537,7 +567,7 @@ function startDrag() {
   const [x, y, s] = spot(i);
   drag.gx = p ? (drag.x0 - x) / s : .5; drag.gy = p ? (drag.y0 - y) / s : .5;
   drag.lift = drag.touch ? Math.min(L.cell * .9, 60) : 0;
-  drag.ids.forEach(k => { els[k].classList.add('drag'); els[k].style.visibility = 'visible'; els[k].style.clipPath = ''; });
+  drag.ids.forEach(k => { els[k].classList.add('drag'); els[k].style.visibility = ''; els[k].style.clipPath = ''; });
   outline();
 }
 function moveDrag(cx, cy) {
@@ -687,11 +717,11 @@ setInterval(tick, 250);
 function modal(html, buttons = [], res) {
   const card = $('card'); card.className = res ? 'res' : ''; card.innerHTML = html;
   const box = card.querySelector('.btns') || card;
-  buttons.forEach(([label, fn, main]) => { const b = document.createElement('button'); b.textContent = label; b.className = main ? 'main' : 'ghost'; b.onclick = fn; box.appendChild(b); });
+  buttons.forEach(([label, fn, main, cls]) => { const b = document.createElement('button'); b.textContent = label; b.className = cls || (main ? 'main' : 'ghost'); b.onclick = fn; box.appendChild(b); });
   $('modal').style.display = 'flex'; card.scrollTop = 0; fill(card);
 }
 const close = () => $('modal').style.display = 'none';
-function finish(kind, sub) {
+function finish(kind, sub, btns) {
   if (!G || G.over) return;
   if (drag) cancelDrag();
   G.over = true;
@@ -701,7 +731,7 @@ function finish(kind, sub) {
   const K = { win: on ? ['CHIẾN THẮNG', 'y', 'BẠN THẮNG!'] : ['HOÀN THÀNH', 'g', 'HOÀN THÀNH!'], lose: ['BỊ LOẠI', 'r', 'BẠN ĐÃ DỪNG BƯỚC!'], draw: ['HÒA', 'c', 'HÒA!'] }[kind];
   if (!sub) sub = kind === 'win' ? 'Bạn đã ghép xong bức ảnh.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong 15 phút.';
   const link = /^https:\/\//.test(m.page || '') ? m.page : '';
-  const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2>${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
+  const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2 class="d3">${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
   <div class="rcard"><div class="rhead"><b>THỐNG KÊ VÁN</b><span class="tag">KẾT THÚC VÁN</span></div>
     <div class="tiles t4">${tile('Thời gian', fmt(used), 'var(--green)')}${tile('Tiến độ', p + '%', 'var(--cyan)')}${tile('Mối nối', j + '/' + JOINS, 'var(--yellow)')}${on ? tile('Đối thủ', (opp ? pct(opp.pct) : 0) + '%', 'var(--red)') : tile('Đổi ảnh', G.swaps + ' lần', 'var(--red)')}</div>
     <div class="rrow" style="margin-top:10px"><i data-w="${p}" style="background:${p === 100 ? GREEN : CYAN}"></i><span class="nm">Tiến độ ghép</span><b>${p}%</b></div>
@@ -712,8 +742,8 @@ function finish(kind, sub) {
       ${m.desc ? `<p>${esc(m.desc)}</p>` : ''}
       ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Xem ảnh gốc ↗</a>` : ''}</div>
   </div>`;
-  modal(html, on ? [['Đấu lại', () => { send({ t: 'ready' }); waiting('Đang chờ đối thủ...'); }, true], ['Rời phòng', () => { leave(); G = null; home(); }]]
-    : [['Chơi ván mới', () => solo(0), true], ['Màn hình chính', home]], true);
+  modal(html, btns || (on ? [['Đấu lại', () => { send({ t: 'ready' }); waiting('Đang chờ đối thủ...'); }, true], ['Rời phòng', () => { leave(); G = null; home(); }]]
+    : [['Chơi ván mới', () => solo(0), true], ['Màn hình chính', home]]), true);
 }
 async function solo(swaps) {
   leave(); busy = true; opp = null; close(); loading('Đang tìm ảnh ngẫu nhiên...', 8);
@@ -723,7 +753,7 @@ async function solo(swaps) {
     G = newGame(meta, Math.random() * 1e9 | 0, { swaps }); build(img); save();
     loading('Xong! Bắt đầu nào', 100); await new Promise(r => setTimeout(r, 250)); close();
     setTimeout(prefetch, 3000);
-  } catch (e) { modal('<h2>Không tải được ảnh</h2><p class="mut">Kiểm tra mạng rồi thử lại.</p>', [['Thử lại', () => solo(swaps), true], ['Màn hình chính', home]]); }
+  } catch (e) { modal('<h2 class="d3">Không tải được ảnh</h2><p class="mut">Kiểm tra mạng rồi thử lại.</p>', [['Thử lại', () => solo(swaps), true], ['Màn hình chính', home]]); }
   busy = false;
 }
 const verLine = `<div class="ver">Phiên bản ${VERSION} · cập nhật ${VDATE}</div>`;
@@ -740,20 +770,28 @@ function home() {
 function resume() { atHome = false; $('home').style.display = 'none'; app.classList.add('on'); layout(); tick(); }
 // bỏ ván đang dở thì hỏi trước
 function dropFirst(fn) {
-  if (G && !G.over && G.mode === 'solo' && G.pos.some(Boolean)) modal('<h2>Bỏ ván đang chơi?</h2><p class="mut">Ván đang ghép dở sẽ mất.</p>', [['Bỏ, chơi mới', fn, true], ['Thôi', close]]);
+  if (G && !G.over && G.mode === 'solo' && G.pos.some(Boolean)) modal('<h2 class="d3">Bỏ ván đang chơi?</h2><p class="mut">Ván đang ghép dở sẽ mất.</p>', [['Bỏ, chơi mới', fn, true], ['Thôi', close]]);
   else fn();
 }
 function gmenu() {
-  const on = G && G.mode === 'online';
-  modal(`<h2>Tạm dừng</h2><p class="mut">Đồng hồ vẫn chạy khi mở menu.</p>`, [
-    ['Chơi tiếp', close, true], ['Cách chơi', help],
-    ['Về màn hình chính', on ? () => modal('<h2>Rời phòng đấu?</h2><p class="mut">Rời phòng khi đang đấu là xử thua.</p>', [['Ở lại', close, true], ['Rời phòng', () => { leave(); G = null; home(); }]]) : home]
+  if (!G || G.over) return home();
+  const on = G.mode === 'online';
+  const ask = (title, text, label, fn) => modal(`<h2 class="d3">${title}</h2><p class="mut">${text}</p>`, [[label, fn, false, 'warn'], ['Chơi tiếp', close, true]]);
+  const giveUp = () => ask('Chịu thua?', on ? 'Bạn sẽ rời phòng và đối thủ thắng.' : 'Ván này tính là thua, xem thống kê rồi chơi ván mới.', '🏳 Chịu thua', () => {
+    if (on) { leave(); finish('lose', 'Bạn đã chịu thua.', [['Về màn hình chính', () => { G = null; home(); }, true]]); }
+    else finish('lose', 'Bạn đã chịu thua.');
+  });
+  const quit = () => ask('Thoát game?', on ? 'Bạn sẽ rời phòng đấu (tính là thua).' : 'Ván đang chơi sẽ bị bỏ, không lưu lại.', 'Thoát game', () => { if (on) leave(); G = null; store(KEY, null); home(); });
+  modal(`<h2 class="d3">Tạm dừng</h2><p class="mut">Đồng hồ vẫn chạy khi mở menu.</p>`, [
+    ['▶ Chơi tiếp', close, true], ['📖 Cách chơi', help],
+    ...(on ? [] : [['🏠 Về màn hình chính (giữ ván)', home]]),
+    ['🏳 Chịu thua', giveUp, false, 'ghost2'], ['🚪 Thoát game', quit, false, 'ghost2']
   ]);
   $('card').insertAdjacentHTML('beforeend', verLine);
 }
 function toggleSound() { sound = !sound; $('bSound').textContent = $('hSound').textContent = sound ? '🔊' : '🔇'; }
 function help() {
-  modal(`<h2>Hướng dẫn</h2><ul>
+  modal(`<h2 class="d3">Hướng dẫn</h2><ul>
     <li>Chạm vào mảnh rồi kéo theo hướng bất kỳ lên bàn ghép. Mảnh đang cầm có viền xanh neon.</li>
     <li>Hai mảnh đúng cạnh nhau tự dính, hiện viền xanh lá. Chỉ đặt sát nhau được khi khớp hình (lồi vào lõm).</li>
     <li>Khay nhiều mảnh: bấm ◀ ▶ hoặc vuốt vào khoảng trống để cuộn.</li>
@@ -761,7 +799,8 @@ function help() {
     <li>Có 15 phút. Ghép đủ ${JOINS} mối nối là hoàn thành.</li>
     <li>Chơi 1 mình: nút "Đổi ảnh" đổi sang ảnh khác, đồng hồ về 15:00.</li>
     <li>Online: 2 người cùng một ảnh, ai ghép xong trước thắng. Hết giờ thì ai nhiều % hơn thắng.</li>
-    <li>Lỡ tải lại trang (F5) vẫn chơi tiếp được.</li></ul>`, [['Đóng', close, true]]);
+    <li>Lỡ tải lại trang (F5) hay đóng rồi mở lại link vẫn chơi tiếp được. Ván đã kết thúc thì về màn hình chính.</li>
+    <li>Nút ☰: tạm dừng, về màn hình chính (giữ ván), chịu thua hoặc thoát game.</li></ul>`, [['Đóng', close, true]]);
   $('card').insertAdjacentHTML('beforeend', verLine);
 }
 $('bMenu').onclick = gmenu;
@@ -769,16 +808,16 @@ $('hCont').onclick = resume;
 $('hSolo').onclick = () => dropFirst(() => solo(0));
 $('hOnline').onclick = () => dropFirst(() => { G = null; opp = null; store(KEY, null); join(); });
 $('hHelp').onclick = help;
-$('hBest').onclick = () => modal('<h2>🏆 Kỷ lục của bạn</h2><p class="mut">5 ván chơi 1 mình nhanh nhất, lưu trên máy này.</p><div style="text-align:left">' + bestRows(-1) + '</div>', [['Đóng', close, true]]);
+$('hBest').onclick = () => modal('<h2 class="d3">🏆 Kỷ lục của bạn</h2><p class="mut">5 ván chơi 1 mình nhanh nhất, lưu trên máy này.</p><div style="text-align:left">' + bestRows(-1) + '</div>', [['Đóng', close, true]]);
 $('hSound').onclick = toggleSound;
-$('hHub').onclick = () => HUB ? location.href = HUB : modal('<h2>Sảnh game</h2><p class="mut">Nút này sẽ đưa về trang chọn game khi game được đưa vào bộ Game giải trí.</p>', [['Đóng', close, true]]);
+$('hHub').onclick = () => HUB ? location.href = HUB : modal('<h2 class="d3">Sảnh game</h2><p class="mut">Nút này sẽ đưa về trang chọn game khi game được đưa vào bộ Game giải trí.</p>', [['Đóng', close, true]]);
 $('pz').innerHTML = [...Array(9)].map((_, k) => { const a = Math.random() * 6.28, d = 28 + Math.random() * 26; return `<i style="--x:${Math.cos(a) * d | 0}px;--y:${Math.sin(a) * d | 0}px;--r:${(Math.random() * 80 - 40) | 0}deg;background-position:${-(k % 3) * 43}px ${-(k / 3 | 0) * 43}px;animation-delay:${k * .12}s"></i>`; }).join('');
 $('bHelp').onclick = help;
 $('bSound').onclick = toggleSound;
 $('bNew').onclick = () => {
   if (busy || !G) return;
   const go = () => solo(G.swaps + (G.over ? 0 : 1));
-  G.pos.some(Boolean) && !G.over ? modal('<h2>Đổi ảnh khác?</h2><p class="mut">Bàn đang ghép sẽ mất, đồng hồ về 15:00.</p>', [['Đổi ảnh', go, true], ['Ghép tiếp', close]]) : go();
+  G.pos.some(Boolean) && !G.over ? modal('<h2 class="d3">Đổi ảnh khác?</h2><p class="mut">Bàn đang ghép sẽ mất, đồng hồ về 15:00.</p>', [['Đổi ảnh', go, true], ['Ghép tiếp', close]]) : go();
 };
 ['gesturestart', 'contextmenu', 'dragstart'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 
@@ -789,14 +828,14 @@ const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
 const report = () => { if (G && G.mode === 'online') send({ t: 'pct', v: joined() }); };
 function remember(on) { try { on ? sessionStorage.setItem(KEY + '_on', '1') : sessionStorage.removeItem(KEY + '_on'); } catch (e) {} }
 function leave() { remember(false); if (ws) { const w = ws; ws = null; w.readyState === 1 && w.send('{"t":"leave"}'); w.close(); } online = null; }
-function waiting(text) { modal(`<h2>${text}</h2>`, [['Thoát', () => { leave(); G = null; home(); }]]); }
+function waiting(text) { modal(`<h2 class="d3">${text}</h2>`, [['Thoát', () => { leave(); G = null; home(); }]]); }
 function join() {
-  if (!serverUrl()) return modal('<h2>Chưa có server online</h2><p class="mut">Cần tạo server trên Render trước (xem HANDOFF.md).</p>', [['Về màn hình chính', home, true]]);
+  if (!serverUrl()) return modal('<h2 class="d3">Chưa có server online</h2><p class="mut">Cần tạo server trên Render trước (xem HANDOFF.md).</p>', [['Về màn hình chính', home, true]]);
   leave(); remember(true); waiting('Đang kết nối server...<br><small class="mut">Server miễn phí có thể mất khoảng 1 phút để thức.</small>');
   const w = ws = new WebSocket(serverUrl());
   w.onopen = () => send({ t: 'join', id: pid() });
   w.onmessage = e => onState(JSON.parse(e.data));
-  w.onclose = () => { if (ws !== w) return; ws = null; modal('<h2>Mất kết nối</h2>', [['Vào lại', join, true], ['Màn hình chính', () => { remember(false); G = null; home(); }]]); };
+  w.onclose = () => { if (ws !== w) return; ws = null; modal('<h2 class="d3">Mất kết nối</h2>', [['Vào lại', join, true], ['Màn hình chính', () => { remember(false); G = null; home(); }]]); };
 }
 const REASON = {
   full: { win: 'Bạn hoàn thành trước đối thủ.', lose: 'Đối thủ đã hoàn thành trước bạn.' },
@@ -804,7 +843,7 @@ const REASON = {
   left: { win: 'Đối thủ đã rời phòng.', lose: 'Bạn đã rời phòng.' }
 };
 async function onState(s) {
-  if (s.t === 'full') { leave(); return modal('<h2>Phòng đầy</h2><p class="mut">Phòng chỉ cho 2 người.</p>', [['Về màn hình chính', home, true]]); }
+  if (s.t === 'full') { leave(); return modal('<h2 class="d3">Phòng đầy</h2><p class="mut">Phòng chỉ cho 2 người.</p>', [['Về màn hình chính', home, true]]); }
   if (s.t !== 'state') return;
   online = s; skew = s.now - Date.now();
   const me = s.players.find(p => p.you), op = s.players.find(p => !p.you);
@@ -812,21 +851,21 @@ async function onState(s) {
   hud();
   if (s.phase === 'lobby') {
     if (G && G.over && !me.ready) return; // giữ bảng kết quả cho tới khi bấm Đấu lại
-    if (!me.ready) modal(`<h2>Phòng đấu</h2><p class="mut">${op ? 'Đối thủ đã vào' + (op.ready ? ' và đã sẵn sàng' : '') : 'Gửi link trang này cho bạn của bạn'}</p>`, [['Sẵn sàng', () => send({ t: 'ready' }), true], ['Thoát', () => { leave(); G = null; home(); }]]);
+    if (!me.ready) modal(`<h2 class="d3">Phòng đấu</h2><p class="mut">${op ? 'Đối thủ đã vào' + (op.ready ? ' và đã sẵn sàng' : '') : 'Gửi link trang này cho bạn của bạn'}</p>`, [['Sẵn sàng', () => send({ t: 'ready' }), true], ['Thoát', () => { leave(); G = null; home(); }]]);
     else waiting('Đã sẵn sàng, đang chờ đối thủ...');
   } else if (s.phase === 'play' || s.phase === 'over') {
     if (!G || G.round !== s.round) {
       if (busy) return;
       busy = true;
       loading('Đang tải ảnh của ván đấu...', 55);
-      let img; try { img = await loadImg(s.img.url); loading('Đang cắt 49 mảnh ghép...', 92); } catch (e) { busy = false; leave(); return modal('<h2>Không tải được ảnh</h2>', [['Màn hình chính', home, true]]); }
+      let img; try { img = await loadImg(s.img.url); loading('Đang cắt 49 mảnh ghép...', 92); } catch (e) { busy = false; leave(); return modal('<h2 class="d3">Không tải được ảnh</h2>', [['Màn hình chính', home, true]]); }
       const old = JSON.parse(store(KEY) || 'null');
       G = old && old.round === s.round ? old : newGame(s.img, s.seed, { mode: 'online', round: s.round });
       G.end = s.endsAt; busy = false; build(img); close(); report(); save();
       s = online;
     }
     const left = s.startsAt - s.now;
-    if (s.phase === 'play' && left > 0) { busy = true; let n = Math.ceil(left / 1000); const t = () => { if (n > 0) { modal(`<div class="logo" style="font-size:56px">${n--}</div>`); setTimeout(t, 1000); } else { busy = false; close(); } }; t(); }
+    if (s.phase === 'play' && left > 0) { busy = true; let n = Math.ceil(left / 1000); const t = () => { if (n > 0) { modal(`<div class="cd d3">${n--}</div>`); setTimeout(t, 1000); } else { busy = false; close(); } }; t(); }
     if (s.phase === 'over' && !G.over) {
       const kind = s.winner === 'draw' ? 'draw' : s.winner === 'you' ? 'win' : 'lose';
       finish(kind, (REASON[s.reason] || {})[kind]);
