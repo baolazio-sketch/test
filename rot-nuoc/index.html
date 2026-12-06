@@ -271,7 +271,7 @@ button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v1.2', VDATE = '06/12/2026';
+const VERSION = 'v1.3', VDATE = '06/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Server online dùng chung với Xếp hình (mỗi game một phòng riêng). Có thể thử bằng ?server=
@@ -573,7 +573,7 @@ function step(dt, tm) {
     if (pa.t >= pa.tA && pa.t <= Tb + .05) { T[pa.i].agit = Math.max(T[pa.i].agit, .8); T[pa.j].agit = Math.max(T[pa.j].agit, 1); }
     if (pa.t >= pa.tA && pa.t < Tb + .08 && pa.land) for (let n = 0; n < 2; n++) parts.push({ x: pa.land[0] + (Math.random() - .5) * L.tw * .3, y: pa.land[1], vx: (Math.random() - .5) * L.tw * 3, vy: -L.tw * (1.5 + Math.random() * 2.5), life: .4, c: COL[pa.c], r: L.tw * (.025 + Math.random() * .035) });
     if (pa.t >= Tb && !pa.committed) commit();
-    if (pa.t >= Tb + pa.tC) { const w = pa.win; pa = null; if (w) { finishWin(); } else if (checkStuck()) { pend = -1; } else if (pend >= 0) { const p = pend; pend = -1; tap(p); } }
+    if (pa.t >= Tb + pa.tC) { const w = pa.win; pa = null; if (w) { finishWin(); } else if (pend >= 0) { const p = pend; pend = -1; tap(p); } }
   }
   parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += L.tw * 14 * dt; p.life -= dt; });
   parts = parts.filter(p => p.life > 0);
