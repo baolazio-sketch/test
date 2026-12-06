@@ -271,14 +271,14 @@ button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v1.1', VDATE = '06/12/2026';
+const VERSION = 'v1.2', VDATE = '06/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Server online dùng chung với Xếp hình (mỗi game một phòng riêng). Có thể thử bằng ?server=
 const SERVER = 'wss://xep-hinh-test.onrender.com';
 let NC = 8, NT = 10;
 const CAP = 4, LIMIT = 15 * 60e3, KEY = 'rotnuoc_test_v1', NODECAP = 40000;
-const COL = ['#ff3b5c', '#ff9f1c', '#ffe600', '#2bff88', '#00e5ff', '#3b6bff', '#b04dff', '#ff4fd8', '#b5ff1f', '#f4f4f5', '#b4691f', '#0fb5a0', '#a31535', '#9ca3af'];
+const COL = ['#ff3b5c', '#ff9f1c', '#ffe600', '#00c853', '#00e5ff', '#3b6bff', '#8a3ffc', '#ff8fd8', '#b5ff1f', '#f4f4f5', '#b4691f', '#0fb5a0', '#a31535', '#9ca3af'];
 // Độ khó: càng nhiều màu càng nhiều bình, luôn 2 bình trống. Màn khó/siêu khó chọn bàn "rối" nhất trong vài bàn đã giải được.
 const DIFF = { de: { n: 'Dễ', nc: 8, pick: 1 }, vua: { n: 'Vừa', nc: 10, pick: 2 }, kho: { n: 'Khó', nc: 12, pick: 4 }, sieu: { n: 'Siêu khó', nc: 14, pick: 8 } };
 let curDiff = 'de';
@@ -405,12 +405,13 @@ function layout(anim) {
   put($('board'), [m.bx, m.by, m.bw, m.bh]);
   Object.assign(L, { mode: m.mode, bx: m.bx, by: m.by, bw: m.bw, bh: m.bh });
   // chọn số cột x hàng cho bình to nhất, gom gọn giữa bàn
-  const PX = 1.55, PY = 3.55;
+  const wide = m.bw >= 560; // màn rộng: bình to hơn và cách xa nhau hơn
+  const PX = wide ? 1.9 : 1.55, PY = wide ? 3.9 : 3.55, WMAX = wide ? 120 : 72;
   let best = null;
   // luôn xếp 2 hàng; màn nhỏ (điện thoại) được phép 3 hàng để bình không bị bé
   for (const rows of m.bw < 560 ? [2, 3] : [2]) {
     const cols = Math.ceil(NT / rows);
-    const w = Math.min(m.bw / (cols * PX), m.bh / (rows * PY), 72);
+    const w = Math.min(m.bw / (cols * PX), m.bh / (rows * PY), WMAX);
     if (!best || w > best.w) best = { cols, rows, w };
   }
   const w = Math.max(18, best.w), Ht = w * 2.75, cw = w * PX, ch = w * PY;
