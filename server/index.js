@@ -4,12 +4,16 @@ import { WebSocketServer } from 'ws';
 
 const LIMIT = 15 * 60e3, GRACE = 60e3, COUNT = 3000;
 const API = process.env.IMG_API || 'https://commons.wikimedia.org/w/api.php';
-const CFG = { xep: { total: 48, img: true }, rot: { total: 8, img: false } };
+// minMs: thời gian nhanh nhất có thể xong ván. Tiến độ người chơi báo lên chỉ được tính dần theo thời gian (chống gửi số giả để thắng ngay)
+const CFG = { xep: { total: 48, img: true, minMs: 45e3 }, rot: { total: 8, img: false, minMs: 15e3 } };
+const IDLE = 5 * 60e3, MAX_PER_IP = 4, NEW_PER_MIN = 30;
+const ipConn = new Map(), ipNew = new Map();
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 const newRoom = game => ({ game, total: CFG[game].total, img: null, players: [], phase: 'lobby', round: 0, seed: 0, startsAt: 0, endsAt: 0, winner: null, reason: null, timer: null });
 const rooms = { xep: newRoom('xep'), rot: newRoom('rot') };
 const seen = [];
 // chỉ nhận kết nối từ trang game (chặn web lạ dùng ké server)
-const ALLOW = (process.env.ALLOW_ORIGINS || 'https://baolazio-sketch.github.io,https://gamelinkting.baolazio.workers.dev,https://gamelinkting.pages.dev').split(',').map(x => x.trim());
+const ALLOW = (process.env.ALLOW_ORIGINS || 'https://baolazio-sketch.github.io,https://gamelinkting.pages.dev').split(',').map(x => x.trim());
 const okOrigin = o => ALLOW.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '');
 const BAD_CAT = /featured|quality|valued|picture of the day|pictures|potd|cc-|license|gfdl|self-published|taken with|uploaded|photographs by|photos by|images by|files |media |pages |wiki|\bpd\b|created with|supported by|lossless|with coordinates|location|camera|lens|exif|panorama|stitched|edited|retouched|^\d{4}$/i;
 
@@ -44,7 +48,17 @@ function broadcast(R) {
     }));
   }
 }
-function end(R, w, why) { clearTimeout(R.timer); R.phase = 'over'; R.winner = w; R.reason = why; R.players.forEach(p => p.ready = false); broadcast(R); }
+// tính tiến độ: không vượt quá mức có thể đạt được theo thời gian đã chơi
+function apply(R) {
+  if (R.phase !== 'play') return;
+  const cap = Math.floor((Date.now() - R.startsAt) / (CFG[R.game].minMs / R.total));
+  let changed = false;
+  for (const p of R.players) { const v = Math.max(0, Math.min(p.rep || 0, cap)); if (v !== p.pct) { p.pct = v; changed = true; } }
+  const w = R.players.find(p => p.pct === R.total);
+  if (w) return end(R, w.id, 'full');
+  if (changed) broadcast(R);
+}
+function end(R, w, why) { clearTimeout(R.timer); clearInterval(R.tick); R.phase = 'over'; R.winner = w; R.reason = why; R.players.forEach(p => p.ready = false); broadcast(R); }
 function timeUp(R) {
   const [a, b] = [...R.players].sort((x, y) => y.pct - x.pct);
   end(R, !a || (b && a.pct === b.pct) ? 'draw' : a.id, 'time');
@@ -56,26 +70,39 @@ async function start(R) {
   }
   if (R.players.length < 2) { R.phase = 'lobby'; return broadcast(R); }
   R.round = Date.now(); R.seed = Math.random() * 1e9 | 0; R.startsAt = Date.now() + COUNT; R.endsAt = R.startsAt + LIMIT;
-  R.players.forEach(p => { p.pct = 0; p.ready = false; });
-  R.phase = 'play'; clearTimeout(R.timer); R.timer = setTimeout(() => timeUp(R), R.endsAt - Date.now()); broadcast(R);
+  R.players.forEach(p => { p.pct = 0; p.rep = 0; p.ready = false; });
+  R.phase = 'play'; clearTimeout(R.timer); R.timer = setTimeout(() => timeUp(R), R.endsAt - Date.now()); clearInterval(R.tick); R.tick = setInterval(() => apply(R), 1000); broadcast(R);
 }
 function remove(R, p) {
   R.players = R.players.filter(x => x !== p);
   if (R.phase === 'play' && R.players.length === 1) return end(R, R.players[0].id, 'left');
-  if (R.phase !== 'loading') { R.phase = 'lobby'; R.players.forEach(x => x.ready = false); clearTimeout(R.timer); }
+  if (R.phase !== 'loading') { R.phase = 'lobby'; R.players.forEach(x => x.ready = false); clearTimeout(R.timer); clearInterval(R.tick); }
   broadcast(R);
 }
 
 export function createServer(port = process.env.PORT || 2567) {
   const server = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"ok":true}'); });
-  const wss = new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({ origin }) => okOrigin(origin) });
-  wss.on('connection', ws => {
-    let me = null, R = null, t0 = Date.now(), n = 0;
+  const wss = new WebSocketServer({ server, maxPayload: 1024, verifyClient: ({ origin, req }) => {
+    if (!okOrigin(origin)) return false;
+    // giới hạn theo IP: tối đa 4 kết nối cùng lúc, 30 kết nối mới mỗi phút
+    const ip = ipOf(req), now = Date.now(), hist = (ipNew.get(ip) || []).filter(t => now - t < 60e3);
+    if ((ipConn.get(ip) || 0) >= MAX_PER_IP || hist.length >= NEW_PER_MIN) return false;
+    hist.push(now); ipNew.set(ip, hist); return true;
+  } });
+  wss.on('connection', (ws, req) => {
+    let me = null, R = null, t0 = Date.now(), n = 0, last = Date.now();
+    const ip = ipOf(req); ipConn.set(ip, (ipConn.get(ip) || 0) + 1);
+    // vào rồi mà không tham gia phòng trong 10 giây, hoặc treo ở sảnh quá 5 phút: ngắt để không giữ chỗ
+    const idle = setInterval(() => {
+      if (!me && Date.now() - last > 10e3) return ws.close();
+      if (me && R && R.phase !== 'play' && Date.now() - last > IDLE) { remove(R, me); ws.close(); }
+    }, 5e3);
     ws.on('error', () => {});
     ws.on('message', raw => {
       if (Date.now() - t0 > 1000) { t0 = Date.now(); n = 0; }
       if (++n > 20) return ws.close(); // gửi dồn dập: ngắt
       let m; try { m = JSON.parse(raw); } catch { return; }
+      last = Date.now();
       if (m?.t === 'join' && !me) {
         const id = String(m.id || '').slice(0, 40);
         R = rooms[m.game === 'rot' ? 'rot' : 'xep'];
@@ -92,11 +119,13 @@ export function createServer(port = process.env.PORT || 2567) {
         me.ready = true;
         R.players.length === 2 && R.players.every(p => p.ready) ? start(R) : broadcast(R);
       } else if (m.t === 'pct' && R.phase === 'play' && Date.now() >= R.startsAt) {
-        me.pct = Math.max(0, Math.min(R.total, m.v | 0));
-        me.pct === R.total ? end(R, me.id, 'full') : broadcast(R);
+        me.rep = Math.max(0, Math.min(R.total, m.v | 0));
+        apply(R);
       }
     });
     ws.on('close', () => {
+      clearInterval(idle);
+      const c = (ipConn.get(ip) || 1) - 1; c > 0 ? ipConn.set(ip, c) : ipConn.delete(ip);
       if (!me || me.ws !== ws || !R.players.includes(me)) return;
       const p = me; p.drop = setTimeout(() => remove(R, p), GRACE); broadcast(R);
     });
