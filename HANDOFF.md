@@ -1,7 +1,7 @@
 # HANDOFF: Game xếp hình (cập nhật 2026-12-06 03:00, giờ VN)
 
-## Trạng thái: phiên bản v2.2 (06/12/2026)
-- Link: https://baolazio-sketch.github.io/test/ (Pages: main, root). Menu và Hướng dẫn hiện dòng "Phiên bản v2.2 · cập nhật 06/12/2026" để biết đã lên bản mới chưa.
+## Trạng thái: phiên bản v2.4 (06/12/2026)
+- Link: https://baolazio-sketch.github.io/test/ (Pages: main, root). Menu và Hướng dẫn hiện dòng "Phiên bản v2.4 · cập nhật 06/12/2026" để biết đã lên bản mới chưa.
 - File: index.html (toàn bộ game), server/index.js (online, thư viện ws), server/package.json.
 - v2.0 = bản cập nhật lớn: bố cục mới theo ảnh mẫu, đồng hồ và thanh % có màu, popup kết thúc 2 phần (trạng thái trên, thống kê dưới).
 - v2.1: màn hình chính mới (nút Chơi 1 mình, Online, Cách chơi, Kỷ lục, Âm thanh, "← Sảnh game"), màn chờ tải có thanh chạy + capybara + cách chơi nhanh.
@@ -28,10 +28,16 @@
 - v2.1 thêm kiểm: kéo ngang lên bàn, chặn lệch hình, khớp hình sai ảnh không dính, nút cuộn, CSP thật không chặn game, server chặn trang lạ.
 - Test bằng Playwright với API Wikimedia giả; bộ lọc chủ đề trên dữ liệu Wikimedia thật mới chỉ thử trên giả.
 
+## v2.3 - v2.4
+- Mọi nút bấm, chip, nhãn dùng font 8-bit VT323. Chữ nhỏ đổi từ Inter sang Inconsolata 700/800 (dễ đọc trên màn nhỏ, hợp phong cách retro). Nền xanh dương + lưới pixel mờ.
+- Màn hình chính: robot pixel nói câu thoại trong khung pixel (chữ 8-bit nghiêng). 4 ô 2x2 bằng nhau, bấm ra ghi chú (7×7 mảnh, 15 phút, nguồn ảnh Wikimedia, Đấu 1 vs 1).
+- Màn chờ tải chỉ hiện nếu chờ quá 0,35 giây (ảnh đã tải sẵn thì vào thẳng).
+- Phòng chờ online: 2 ô Bạn/Đối thủ (đang chờ, đã vào, sẵn sàng), 3 bước, nút "📤 Mời bạn" (điện thoại: bảng chia sẻ Zalo/Messenger; máy tính: tự chép link).
+
 ## v2.2
 - Sửa lỗi: về màn hình chính khi đang chơi thì mảnh ghép vẫn hiện và bị nút đè (mảnh có visibility riêng; màn hình chính trong suốt). Giờ màn hình chính phủ kín, mảnh ẩn theo khung game.
 - Menu ☰ trong game: Chơi tiếp, Cách chơi, Về màn hình chính (giữ ván, chỉ chơi 1 mình), Chịu thua (hiện bảng kết quả thua), Thoát game (bỏ ván, xóa lưu). Online: chịu thua/thoát = rời phòng.
-- Font: tiêu đề và số dùng VT323 (8-bit, đủ dấu tiếng Việt) có bóng 3D; chữ nhỏ dùng Inter 700/800. Tải từ cdn.jsdelivr.net bản ghim @fontsource 5.3.0, chỉ tải phần latin/latin-ext/vietnamese. Các font 8-bit khác (Pixelify Sans, Jersey 10, Tiny5, Sixtyfour) thiếu chữ có dấu như ế, ộ, ư nên không dùng.
+- Font (v2.2, đã đổi ở v2.4): tiêu đề và số dùng VT323 (8-bit, đủ dấu tiếng Việt) có bóng 3D; chữ nhỏ dùng Inter 700/800. Tải từ cdn.jsdelivr.net bản ghim @fontsource 5.3.0, chỉ tải phần latin/latin-ext/vietnamese. Các font 8-bit khác (Pixelify Sans, Jersey 10, Tiny5, Sixtyfour) thiếu chữ có dấu như ế, ộ, ư nên không dùng.
 - Mở lại link: ván chưa xong thì vào tiếp; ván đã thua/thắng/thoát thì đã xóa lưu, về màn hình chính.
 
 ## Bảo mật (v2.1)
@@ -69,6 +75,8 @@
 ## Lịch sử phiên bản
 - v1.0 (06/12/2026): bản đầu, chơi đơn và online cơ bản.
 - v2.0 (06/12/2026): bố cục mới, đồng hồ/thanh màu, popup kết thúc mới, kỷ lục 5 ván tốt nhất, lọc chủ đề máy ảnh, lý do kết thúc online.
+- v2.4 (06/12/2026): robot + khung thoại, 4 ô ghi chú, phòng chờ có nút Mời bạn, chữ nhỏ Inconsolata, màn tải chỉ hiện khi chậm.
+- v2.3 (06/12/2026): nút bấm font 8-bit, câu thoại, nền xanh lưới pixel.
 - v2.2 (06/12/2026): sửa lỗi màn hình chính lộ game, nút Chịu thua / Thoát game, font 8-bit VT323 3D + Inter đậm.
 - v2.1 (06/12/2026): màn hình chính, màn chờ tải capybara, luật khớp hình, kéo mọi hướng + nút cuộn khay, viền neon/xanh lá, chấm ô bàn, tải sẵn 1 ảnh, bảo mật (CSP, chặn origin lạ, giới hạn tin).
 
