@@ -9,7 +9,7 @@ const newRoom = game => ({ game, total: CFG[game].total, img: null, players: [],
 const rooms = { xep: newRoom('xep'), rot: newRoom('rot') };
 const seen = [];
 // chỉ nhận kết nối từ trang game (chặn web lạ dùng ké server)
-const ALLOW = (process.env.ALLOW_ORIGINS || 'https://baolazio-sketch.github.io').split(',').map(x => x.trim());
+const ALLOW = (process.env.ALLOW_ORIGINS || 'https://baolazio-sketch.github.io,https://gamelinkting.baolazio.workers.dev').split(',').map(x => x.trim());
 const okOrigin = o => ALLOW.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '');
 const BAD_CAT = /featured|quality|valued|picture of the day|pictures|potd|cc-|license|gfdl|self-published|taken with|uploaded|photographs by|photos by|images by|files |media |pages |wiki|\bpd\b|created with|supported by|lossless|with coordinates|location|camera|lens|exif|panorama|stitched|edited|retouched|^\d{4}$/i;
 
