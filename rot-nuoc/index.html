@@ -215,6 +215,13 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
 button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
 .m-land #tr{gap:4px}.m-land #tr button{padding:6px 7px!important;font-size:19px!important}.m-land #pill{padding:4px 9px 6px}.m-land .tbar{width:60px}
+
+.diffs{width:100%;max-width:420px;margin:2px auto 8px;text-align:center}
+.diffs .dl{font-family:var(--pix);font-size:20px;letter-spacing:2px;color:#94a3b8;margin-bottom:4px}
+.diffs .dr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.diffs button{font-family:var(--pix);font-size:20px;line-height:1.05;padding:7px 2px 6px;border-radius:8px;border:1.5px solid #2a74b8;background:#0c1d38;color:#cbd5e1;cursor:pointer}
+.diffs button small{display:block;font-family:var(--ui);font-size:11px;color:#7dd3fc;margin-top:2px}
+.diffs button.on{background:#0e3a5e;border-color:#22d3ee;color:#fff;box-shadow:0 0 12px #22d3ee88}
 </style>
 </head>
 <body>
@@ -238,7 +245,7 @@ button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
     </ul></div>
   </div>
   <div id="strip" class="ui abs">
-    <div class="srow"><span id="sL"></span><span id="sM">10 bình</span><span id="sR"></span></div>
+    <div class="srow"><span id="sL"></span><span id="sM"></span><span id="sR"></span></div>
     <div class="bar"><i id="meBar"></i></div>
     <div id="oppRow"><span>Đối thủ</span><div class="bar"><i id="oppBar"></i></div><b id="oppPct">0%</b></div>
   </div>
@@ -250,9 +257,10 @@ button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
   <div class="htop"><button id="hHub" class="ghost">← Sảnh game</button><button id="hSound" class="ghost" aria-label="Âm thanh">🔊</button></div>
   <div class="tbs" id="tbs"></div>
   <div class="hlogo d3"><span>RÓT</span> <span style="animation-delay:.25s">NƯỚC</span></div>
-  <div class="say"><svg class="robot" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f43f5e"/><rect x="5" y="1" width="1" height="1" fill="#94a3b8"/><rect x="1" y="2" width="9" height="7" fill="#cbd5e1"/><rect x="0" y="4" width="1" height="3" fill="#94a3b8"/><rect x="10" y="4" width="1" height="3" fill="#94a3b8"/><rect x="2" y="3" width="7" height="5" fill="#1e293b"/><rect class="eye" x="3" y="4" width="2" height="2" fill="#22d3ee"/><rect class="eye" x="6" y="4" width="2" height="2" fill="#22d3ee"/><rect x="4" y="7" width="3" height="1" fill="#22c55e"/><rect x="3" y="9" width="5" height="2" fill="#64748b"/><rect x="2" y="11" width="2" height="1" fill="#475569"/><rect x="7" y="11" width="2" height="1" fill="#475569"/></svg><div class="bub">“Tám màu đang trộn lẫn trong mười chiếc bình, mình chỉ có 15 phút để rót cho mỗi bình một màu.”</div></div>
-  <div class="chips"><button data-info="tubes">🧪 10 bình <i>ⓘ</i></button><button data-info="time">⏱ 15 phút <i>ⓘ</i></button><button data-info="rand">🎲 Màu đổi mỗi ván <i>ⓘ</i></button><button data-info="duel">⚔️ Đấu 1 vs 1 <i>ⓘ</i></button></div>
+  <div class="say"><svg class="robot" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f43f5e"/><rect x="5" y="1" width="1" height="1" fill="#94a3b8"/><rect x="1" y="2" width="9" height="7" fill="#cbd5e1"/><rect x="0" y="4" width="1" height="3" fill="#94a3b8"/><rect x="10" y="4" width="1" height="3" fill="#94a3b8"/><rect x="2" y="3" width="7" height="5" fill="#1e293b"/><rect class="eye" x="3" y="4" width="2" height="2" fill="#22d3ee"/><rect class="eye" x="6" y="4" width="2" height="2" fill="#22d3ee"/><rect x="4" y="7" width="3" height="1" fill="#22c55e"/><rect x="3" y="9" width="5" height="2" fill="#64748b"/><rect x="2" y="11" width="2" height="1" fill="#475569"/><rect x="7" y="11" width="2" height="1" fill="#475569"/></svg><div class="bub">“<span id="sayT"></span> màu đang trộn lẫn, mình chỉ có 15 phút để rót cho mỗi bình một màu.”</div></div>
+  <div class="chips"><button data-info="tubes" id="cT">🧪 10 bình <i>ⓘ</i></button><button data-info="time">⏱ 15 phút <i>ⓘ</i></button><button data-info="rand">🎲 Màu đổi mỗi ván <i>ⓘ</i></button><button data-info="duel">⚔️ Đấu 1 vs 1 <i>ⓘ</i></button></div>
   <div class="hrec" id="hRec"></div>
+  <div class="diffs" id="hDiff"></div>
   <div class="hbtns">
     <button id="hCont" class="big gold">▶ Chơi tiếp<small id="hContT"></small></button>
     <button id="hSolo" class="big main">🧪 Chơi 1 mình<small>Luyện tay, phá kỷ lục của chính bạn</small></button>
@@ -263,13 +271,18 @@ button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v1.0', VDATE = '06/12/2026';
+const VERSION = 'v1.1', VDATE = '06/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Server online dùng chung với Xếp hình (mỗi game một phòng riêng). Có thể thử bằng ?server=
 const SERVER = 'wss://xep-hinh-test.onrender.com';
-const NC = 8, CAP = 4, NT = NC + 2, LIMIT = 15 * 60e3, KEY = 'rotnuoc_test_v1', NODECAP = 40000;
-const COL = ['#ff3b5c', '#ff9f1c', '#ffe600', '#2bff88', '#00e5ff', '#3b6bff', '#b04dff', '#ff4fd8'];
+let NC = 8, NT = 10;
+const CAP = 4, LIMIT = 15 * 60e3, KEY = 'rotnuoc_test_v1', NODECAP = 40000;
+const COL = ['#ff3b5c', '#ff9f1c', '#ffe600', '#2bff88', '#00e5ff', '#3b6bff', '#b04dff', '#ff4fd8', '#b5ff1f', '#f4f4f5', '#b4691f', '#0fb5a0', '#a31535', '#9ca3af'];
+// Độ khó: càng nhiều màu càng nhiều bình, luôn 2 bình trống. Màn khó/siêu khó chọn bàn "rối" nhất trong vài bàn đã giải được.
+const DIFF = { de: { n: 'Dễ', nc: 8, pick: 1 }, vua: { n: 'Vừa', nc: 10, pick: 2 }, kho: { n: 'Khó', nc: 12, pick: 4 }, sieu: { n: 'Siêu khó', nc: 14, pick: 8 } };
+let curDiff = 'de';
+function setDiff(k) { if (!DIFF[k]) k = 'de'; curDiff = k; NC = DIFF[k].nc; NT = NC + 2; }
 const $ = id => document.getElementById(id);
 const app = $('app'), cv = $('cv');
 let G = null, L = { mode: '' }, sound = true, ac, ws = null, online = null, skew = 0, busy = false;
@@ -281,10 +294,10 @@ function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.im
 const topRun = s => { const c = s[s.length - 1]; let n = 1; while (n < s.length && s[s.length - 1 - n] === c) n++; return n; };
 const isDone = s => s.length === CAP && s.every(c => c === s[0]);
 const allDone = t => t.every(s => !s.length || isDone(s));
-let solveCapped = false;
+let solveCapped = false, solveNodes = 0;
 function solvable(t0) {
   solveCapped = false;
-  const seen = new Set(); let nodes = 0;
+  const seen = new Set(); let nodes = 0; solveNodes = 0;
   const dfs = (a, depth) => {
     if (allDone(a)) return true;
     const k = a.map(x => x.join('')).sort().join('|');
@@ -309,18 +322,18 @@ function solvable(t0) {
     }
     return false;
   };
-  return dfs(t0.map(x => x.slice()), 0);
+  const ok = dfs(t0.map(x => x.slice()), 0); solveNodes = nodes; return ok;
 }
 function genLevel(seed) {
-  const R = rng(seed); let t;
+  const R = rng(seed); let t, best = null, bestN = -1, found = 0;
   for (let tr = 0; tr < 300; tr++) {
     const u = []; for (let c = 0; c < NC; c++) for (let k = 0; k < CAP; k++) u.push(c);
     for (let i = u.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [u[i], u[j]] = [u[j], u[i]]; }
     t = []; for (let i = 0; i < NC; i++) t.push(u.slice(i * CAP, i * CAP + CAP)); t.push([], []);
     if (t.some(s => s.length && s.every(c => c === s[0]))) continue;
-    if (solvable(t)) return t;
+    if (solvable(t)) { if (solveNodes > bestN) { best = t; bestN = solveNodes; } if (++found >= DIFF[curDiff].pick) break; }
   }
-  return t;
+  return best || t;
 }
 
 /* ---------- Lưu trữ ---------- */
@@ -335,8 +348,9 @@ function addBest(t, s) {
 /* ---------- Ván chơi ---------- */
 // G.tubes[i] = các lớp màu từ đáy lên miệng (số 0..7); G.init = bàn ban đầu để Làm lại
 function newGame(seed, extra) {
+  const diff = extra && extra.mode === 'online' ? 'de' : (extra && extra.diff) || curDiff; setDiff(diff);
   const init = genLevel(seed);
-  return { seed, init, tubes: init.map(s => s.slice()), steps: 0, restarts: 0, end: Date.now() + LIMIT, over: false, mode: 'solo', ...extra };
+  return { seed, diff, init, tubes: init.map(s => s.slice()), steps: 0, restarts: 0, end: Date.now() + LIMIT, over: false, mode: 'solo', ...extra };
 }
 const doneCount = () => G.tubes.filter(isDone).length;
 const now = () => Date.now() + (G && G.mode === 'online' ? skew : 0);
@@ -393,7 +407,8 @@ function layout(anim) {
   // chọn số cột x hàng cho bình to nhất, gom gọn giữa bàn
   const PX = 1.55, PY = 3.55;
   let best = null;
-  for (const [cols, rows] of [[5, 2], [4, 3], [3, 4], [2, 5]]) {
+  for (let cols = 2; cols <= 8; cols++) {
+    const rows = Math.ceil(NT / cols); if (rows * cols - NT >= cols) continue;
     const w = Math.min(m.bw / (cols * PX), m.bh / (rows * PY), 72);
     if (!best || w > best.w) best = { cols, rows, w };
   }
@@ -729,7 +744,14 @@ function begin() {
 }
 function solo() {
   leave(); opp = null; close();
-  G = newGame(Math.random() * 1e9 | 0); begin(); save();
+  G = newGame(Math.random() * 1e9 | 0, { diff: pref }); begin(); save();
+}
+let pref = 'de'; try { pref = store(KEY + '_diff') || 'de'; } catch (e) {} if (!DIFF[pref]) pref = 'de';
+function renderDiff() {
+  $('hDiff').innerHTML = '<div class="dl">Độ khó</div><div class="dr">' + Object.keys(DIFF).map(k => `<button data-d="${k}" class="${k === pref ? 'on' : ''}">${DIFF[k].n}<small>${DIFF[k].nc} màu</small></button>`).join('') + '</div>';
+  $('hDiff').querySelectorAll('button').forEach(b => b.onclick = () => { pref = b.dataset.d; store(KEY + '_diff', pref); renderDiff(); });
+  $('sayT').textContent = ['', '', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', '11', '12', '13', '14'][DIFF[pref].nc] || DIFF[pref].nc;
+  $('cT').innerHTML = '🧪 ' + (DIFF[pref].nc + 2) + ' bình <i>ⓘ</i>';
 }
 const verLine = `<div class="ver">Phiên bản ${VERSION} · cập nhật ${VDATE}</div>`;
 function home() {
@@ -738,10 +760,11 @@ function home() {
   const playing = G && !G.over && G.mode === 'solo';
   $('hCont').style.display = playing ? '' : 'none';
   if (playing) $('hContT').textContent = 'Còn ' + fmt(G.end - now()) + ' · đã xong ' + doneCount() + '/' + NC + ' bình';
+  renderDiff();
   const b = bests(); $('hRec').innerHTML = b.length ? '🏆 Kỷ lục của bạn: ' + fmt(b[0].t) : '';
   $('hVer').textContent = 'Phiên bản ' + VERSION + ' · cập nhật ' + VDATE;
 }
-function resume() { atHome = false; $('home').style.display = 'none'; app.classList.add('on'); layout(); tick(); }
+function resume() { if (G) setDiff(G.diff); atHome = false; $('home').style.display = 'none'; app.classList.add('on'); layout(); tick(); }
 // bỏ ván đang dở thì hỏi trước
 function dropFirst(fn) {
   if (G && !G.over && G.mode === 'solo' && G.steps > 0) modal('<h2 class="d3">Bỏ ván đang chơi?</h2><p class="mut">Ván đang rót dở sẽ mất.</p>', [['Bỏ, chơi mới', fn, true], ['Thôi', close]]);
@@ -783,19 +806,19 @@ $('hSolo').onclick = () => dropFirst(() => solo());
 $('hOnline').onclick = () => dropFirst(() => { G = null; opp = null; store(KEY, null); join(); });
 $('hHelp').onclick = help;
 const INFO = {
-  tubes: ['🧪 10 bình', `<p>Có <b>8 màu</b>, mỗi màu 4 lớp, trộn lẫn trong 8 bình. Thêm <b>2 bình trống</b> để làm chỗ rót tạm.</p><ul>
+  tubes: ['🧪 {NT} bình', `<p>Có <b>{NC} màu</b>, mỗi màu 4 lớp, trộn lẫn trong {NC} bình. Thêm <b>2 bình trống</b> để làm chỗ rót tạm. Chọn độ khó ở màn hình chính: càng khó càng nhiều màu, nhiều bình.</p><ul>
     <li>Chạm bình nguồn: bình <b class="neo">nhấc lên và đong đưa</b>.</li>
     <li>Chạm bình đích: nước rót sang, <b class="ok">đúng màu</b> lớp trên cùng.</li>
     <li>Rót được khi bình đích trống, hoặc lớp trên cùng cùng màu và còn chỗ.</li>
     <li>Rót không được vào bình khác màu: game đổi sang chọn bình đó. Bình đầy cùng màu thì <b class="no">rung nhẹ</b>.</li>
-    <li>Xong khi cả 8 bình chỉ còn một màu. Bình xong đóng nắp và sáng lên.</li></ul>`],
+    <li>Xong khi cả {NC} bình chỉ còn một màu. Bình xong đóng nắp và sáng lên.</li></ul>`],
   time: ['⏱ 15 phút', `<p>Đồng hồ đếm ngược <b>15:00</b> ngay khi vào ván, vẫn chạy khi mở menu hoặc tải lại trang.</p><ul>
     <li><b class="ok">Xanh</b>: còn trên 5 phút. <b class="yel">Vàng</b>: 2 đến 5 phút. <b class="no">Đỏ nhấp nháy</b>: dưới 2 phút.</li>
     <li>Hết giờ mà chưa xong là thua.</li>
     <li>"Làm lại" đưa bàn về đầu ván nhưng <b>không</b> reset đồng hồ.</li>
     <li>Kết thúc ván hiện bảng tổng hợp: thời gian, số bước, số bình xong, số lần làm lại.</li>
     <li>Ván thắng được lưu vào 🏆 Kỷ lục (5 ván nhanh nhất).</li></ul>`],
-  rand: ['🎲 Màu đổi mỗi ván', `<p>Mỗi ván game <b>xáo màu ngẫu nhiên</b> trong 8 bình, không ván nào giống ván nào.</p><ul>
+  rand: ['🎲 Màu đổi mỗi ván', `<p>Mỗi ván game <b>xáo màu ngẫu nhiên</b> trong {NC} bình, không ván nào giống ván nào.</p><ul>
     <li>Màu không do AI chọn: game bốc ngẫu nhiên rồi <b>tự kiểm tra bằng máy tính</b>, chỉ nhận bàn chắc chắn có cách giải.</li>
     <li>Không có bình nào xếp sẵn một màu ngay từ đầu.</li>
     <li>Online: cả hai người nhận <b>cùng một bàn</b> nên công bằng.</li></ul>`],
@@ -806,7 +829,7 @@ const INFO = {
     <li>Luôn thấy thanh tiến độ của đối thủ trong lúc chơi.</li>
     <li>Rớt mạng có 60 giây để vào lại. Phòng chỉ cho 2 người.</li></ul><small>Lần đầu vào có thể chờ khoảng 1 phút để server thức dậy.</small>`]
 };
-document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const [t, h] = INFO[b.dataset.info]; modal(`<h2 class="d3">${t}</h2><div class="info">${h}</div>`, [['Đã hiểu', close, true]]); });
+document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const [t, h] = INFO[b.dataset.info].map(x => x.replace(/\{NC\}/g, DIFF[pref].nc).replace(/\{NT\}/g, DIFF[pref].nc + 2)); modal(`<h2 class="d3">${t}</h2><div class="info">${h}</div>`, [['Đã hiểu', close, true]]); });
 $('hBest').onclick = () => modal('<h2 class="d3">🏆 Kỷ lục của bạn</h2><p class="mut">5 ván chơi 1 mình nhanh nhất, lưu trên máy này.</p><div style="text-align:left">' + bestRows(-1) + '</div>', [['Đóng', close, true]]);
 $('hSound').onclick = toggleSound;
 $('hHub').onclick = () => HUB ? location.href = HUB : modal('<h2 class="d3">Sảnh game</h2><p class="mut">Nút này sẽ đưa về trang chọn game khi game được đưa vào bộ Game giải trí.</p>', [['Đóng', close, true]]);
@@ -893,6 +916,7 @@ layout();
   let on; try { on = sessionStorage.getItem(KEY + '_on'); } catch (e) {}
   if (on && serverUrl()) return join();
   let old = null; try { old = JSON.parse(store(KEY) || 'null'); } catch (e) {}
+  if (old && old.mode === 'solo' && old.tubes) setDiff(old.diff);
   if (old && old.mode === 'solo' && old.tubes && old.tubes.length === NT) {
     if (old.end <= Date.now()) { store(KEY, null); return home(); }
     G = old; begin(); return;
