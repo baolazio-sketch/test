@@ -407,8 +407,9 @@ function layout(anim) {
   // chọn số cột x hàng cho bình to nhất, gom gọn giữa bàn
   const PX = 1.55, PY = 3.55;
   let best = null;
-  for (let cols = 2; cols <= 8; cols++) {
-    const rows = Math.ceil(NT / cols); if (rows * cols - NT >= cols) continue;
+  // luôn xếp 2 hàng; màn nhỏ (điện thoại) được phép 3 hàng để bình không bị bé
+  for (const rows of m.bw < 560 ? [2, 3] : [2]) {
+    const cols = Math.ceil(NT / rows);
     const w = Math.min(m.bw / (cols * PX), m.bh / (rows * PY), 72);
     if (!best || w > best.w) best = { cols, rows, w };
   }
@@ -633,12 +634,12 @@ function commit() {
 function finishWin() { sfx.win(); finish('win'); }
 function restart() {
   if (!G || G.over) return;
-  G.tubes = G.init.map(s => s.slice()); G.steps = 0; G.restarts++; reset(); save(); hud(); report();
+  G.tubes = G.init.map(s => s.slice()); G.steps = 0; G.restarts++; G.ignoreStuck = false; reset(); save(); hud(); report();
 }
 
 function checkStuck() {
   if (!G || G.over) return false;
-  if (solvable(G.tubes) || solveCapped) return false;
+  if (G.ignoreStuck || solvable(G.tubes) || solveCapped) return false;
   sfx.bad(); sel = -1; stuckModal(); return true;
 }
 
@@ -735,8 +736,9 @@ function fwFrame(ts) {
 }
 function stuckModal() {
   const on = G.mode === 'online';
-  modal('<h2 class="d3">Hết đường đi!</h2><p class="mut">Bàn này không còn cách rót để hoàn thành. Làm lại từ đầu ván để thử cách khác (đồng hồ vẫn chạy) hoặc chịu thua.</p>',
+  modal('<h2 class="d3">Không thể thắng nữa!</h2><p class="mut">Bạn vẫn còn rót được, nhưng máy đã thử hết mọi cách đi và không có cách nào xếp xong tất cả bình. Làm lại từ đầu ván (đồng hồ vẫn chạy) hoặc chịu thua.</p>',
     [['↻ Làm lại', () => { close(); restart(); }, true],
+     ...(on ? [] : [['▶ Rót thử tiếp', () => { G.ignoreStuck = true; close(); }, false, 'ghost2']]),
      ['🏳 Chịu thua', () => { if (on) { leave(); finish('lose', 'Bàn không còn đường đi, bạn đã chịu thua.', [['Về màn hình chính', () => { G = null; home(); }, true]]); } else finish('lose', 'Bàn không còn đường đi.'); }, false, 'ghost2']]);
 }
 function begin() {
