@@ -464,8 +464,8 @@ function drawTube(g, i, px, py, ang, tm) {
   const topC = bands.length ? COL[bands[bands.length - 1].c] : '#7dd3fc';
   const done = isDone(G.tubes[i]) && !(pa && !pa.done && (i === pa.i || i === pa.j) && !pa.committed);
   // thân kính
-  { const gb = g.createLinearGradient(px - w / 2, 0, px + w / 2, 0); gb.addColorStop(0, '#2a2e3a'); gb.addColorStop(.25, '#0d0f15'); gb.addColorStop(.7, '#05060a'); gb.addColorStop(1, '#1b1e28'); pathPts(g, O); g.fillStyle = gb; g.fill(); }
-  if (done) { const pu = .75 + .25 * Math.sin(tm * 3 + i), nc = light(topC, .12); g.save(); g.lineJoin = 'round'; g.strokeStyle = nc; for (const [lw, bl, al] of [[5 * sc + 2, 38, .5], [3.2 * sc + 1.4, 20, .8], [1.8 * sc + .8, 8, 1]]) { g.shadowColor = topC; g.shadowBlur = bl * pu * (1 + sc * .3) + t.glow * 20; g.globalAlpha = al; g.lineWidth = lw; pathPts(g, O); g.stroke(); } g.restore(); }
+  { const gb = g.createLinearGradient(px - w / 2, 0, px + w / 2, 0); gb.addColorStop(0, '#12332b'); gb.addColorStop(.25, '#082019'); gb.addColorStop(.7, '#03100c'); gb.addColorStop(1, '#0c2620'); pathPts(g, O); g.fillStyle = gb; g.fill(); }
+  if (done) { const pu = .75 + .25 * Math.sin(tm * 3 + i), nc = '#7dffb4'; g.save(); g.lineJoin = 'round'; g.strokeStyle = nc; for (const [lw, bl, al] of [[5 * sc + 2, 38, .5], [3.2 * sc + 1.4, 20, .8], [1.8 * sc + .8, 8, 1]]) { g.shadowColor = '#22ff7a'; g.shadowBlur = bl * pu * (1 + sc * .3) + t.glow * 20; g.globalAlpha = al; g.lineWidth = lw; pathPts(g, O); g.stroke(); } g.restore(); }
   else if (t.lift > .3 || t.glow > 0) { g.save(); g.shadowColor = '#22d3ee'; g.shadowBlur = 14 * t.lift * (1 + sc * .3); g.strokeStyle = '#67e8f9'; g.lineWidth = 2 * sc + 1; pathPts(g, O); g.stroke(); g.restore(); }
   // nước
   if (bands.length) {
@@ -491,12 +491,12 @@ function drawTube(g, i, px, py, ang, tm) {
   }
   // viền kính + ánh sáng
   g.save(); g.translate(px, py); g.rotate(ang);
-  g.lineWidth = 2 * sc + .6; g.strokeStyle = done ? light(topC, .45) : 'rgba(205,212,225,.6)';
+  g.lineWidth = 2 * sc + .6; g.strokeStyle = done ? '#8dffc0' : 'rgba(205,212,225,.6)';
   g.beginPath(); sh.outer.forEach(([x, y], k) => k ? g.lineTo(x, -y) : g.moveTo(x, -y)); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.34)'; rr(g, -w / 2 + w * .13, -H * .9, w * .1, H * .62, w * .05); g.fill();
   g.fillStyle = 'rgba(255,255,255,.14)'; rr(g, w / 2 - w * .2, -H * .8, w * .05, H * .4, w * .025); g.fill();
   { const lg = g.createLinearGradient(0, -H - 3 * sc, 0, -H + 3 * sc); lg.addColorStop(0, '#5b6070'); lg.addColorStop(1, '#0a0b10'); g.fillStyle = lg; rr(g, -w * .55, -H - 3 * sc, w * 1.1, 5 * sc + 2, 3 * sc + 1); g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.3)'; g.stroke(); }
-  if (done) { g.fillStyle = dark(topC, .35); rr(g, -w * .46, -H - 10 * sc, w * .92, 13 * sc, 5 * sc); g.fill(); g.strokeStyle = light(topC, .5); g.lineWidth = 1.6; g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; rr(g, -w * .34, -H - 7 * sc, w * .16, 3 * sc, 1.5 * sc); g.fill(); }
+  if (done) { g.save(); g.shadowColor = '#22ff7a'; g.shadowBlur = 12; g.fillStyle = '#0e7a4a'; rr(g, -w * .56, -H - 10 * sc, w * 1.12, 12 * sc, 4 * sc); g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#8dffc0'; g.stroke(); g.restore(); g.fillStyle = '#eafff3'; g.beginPath(); g.arc(0, -H - 4 * sc, Math.max(1.5, 1.8 * sc), 0, 6.28); g.fill(); }
   g.restore();
 }
 // góc nghiêng (rad) để mặt nước nằm đúng ngang miệng bình khi còn V lớp
@@ -680,6 +680,7 @@ function finish(kind, sub, btns) {
   const used = Math.min(LIMIT, LIMIT - Math.max(0, G.end - now())), d = doneCount(), p = pct(d), on = G.mode === 'online';
   const rank = kind === 'win' && !on ? addBest(used, G.steps) : -1;
   save(); hud(); tick();
+  if (kind === 'win') fireworks();
   const K = { win: on ? ['CHIẾN THẮNG', 'y', 'BẠN THẮNG!'] : ['HOÀN THÀNH', 'g', 'HOÀN THÀNH!'], lose: ['BỊ LOẠI', 'r', 'BẠN ĐÃ DỪNG BƯỚC!'], draw: ['HÒA', 'c', 'HÒA!'] }[kind];
   if (!sub) sub = kind === 'win' ? 'Mỗi bình đã chỉ còn một màu.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong 15 phút.';
   const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2 class="d3">${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
@@ -690,6 +691,25 @@ function finish(kind, sub, btns) {
   </div>`;
   modal(html, btns || (on ? [['Đấu lại', () => { send({ t: 'ready' }); waiting('Đang chờ đối thủ...'); }, true], ['Rời phòng', () => { leave(); G = null; home(); }]]
     : [['Chơi ván mới', () => solo(), true], ['Màn hình chính', home]]), true);
+}
+
+/* ---------- Pháo hoa ---------- */
+let fwc = null, fwP = [], fwR = [], fwOn = false, fwEnd = 0, fwLast = 0;
+function fireworks() {
+  if (!fwc) { fwc = document.createElement('canvas'); fwc.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:200;pointer-events:none'; document.body.appendChild(fwc); }
+  const d = devicePixelRatio || 1, W = innerWidth, H = innerHeight; fwc.width = W * d; fwc.height = H * d;
+  fwEnd = performance.now() + 4500; fwLast = performance.now();
+  for (let k = 0; k < 6; k++) setTimeout(() => fwR.push({ x: W * (.15 + Math.random() * .7), y: H, ty: H * (.18 + Math.random() * .3), c: ['#ff3b5c', '#ffe600', '#2bff88', '#00e5ff', '#b04dff', '#ff9f1c', '#ff4fd8'][Math.random() * 7 | 0] }), k * 380);
+  if (!fwOn) { fwOn = true; requestAnimationFrame(fwFrame); }
+}
+function fwFrame(ts) {
+  const g = fwc.getContext('2d'), d = devicePixelRatio || 1, dt = Math.min(.05, (ts - fwLast) / 1000); fwLast = ts;
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, fwc.width, fwc.height);
+  fwR.forEach(r => { r.y -= (r.y - r.ty + 80) * 4 * dt + 220 * dt; g.fillStyle = '#fff'; g.shadowColor = r.c; g.shadowBlur = 10; g.fillRect(r.x - 1.5, r.y, 3, 10); if (r.y <= r.ty) { r.dead = 1; sfx.done(); const n = 46; for (let k = 0; k < n; k++) { const a = k / n * 6.28, sp = 120 + Math.random() * 150; fwP.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.1 + Math.random() * .5, c: r.c }); } } });
+  fwR = fwR.filter(r => !r.dead);
+  fwP.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy = p.vy * .985 + 150 * dt; p.life -= dt; g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 8; g.beginPath(); g.arc(p.x, p.y, 2.4, 0, 6.28); g.fill(); });
+  g.globalAlpha = 1; fwP = fwP.filter(p => p.life > 0);
+  if (ts < fwEnd || fwP.length || fwR.length) requestAnimationFrame(fwFrame); else { fwOn = false; g.clearRect(0, 0, fwc.width, fwc.height); }
 }
 function begin() {
   reset(); atHome = false; $('home').style.display = 'none'; app.classList.add('on'); layout(); tick();
