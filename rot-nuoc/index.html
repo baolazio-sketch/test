@@ -464,8 +464,9 @@ function drawTube(g, i, px, py, ang, tm) {
   const topC = bands.length ? COL[bands[bands.length - 1].c] : '#7dd3fc';
   const done = isDone(G.tubes[i]) && !(pa && !pa.done && (i === pa.i || i === pa.j) && !pa.committed);
   // thân kính
-  pathPts(g, O); g.fillStyle = 'rgba(120,200,255,.10)'; g.fill();
-  if (done || t.lift > .3 || t.glow > 0) { g.save(); g.shadowColor = done ? topC : '#22d3ee'; g.shadowBlur = (done ? 14 + t.glow * 20 : 14 * t.lift) * (1 + sc * .3); g.strokeStyle = done ? topC : '#67e8f9'; g.lineWidth = 2 * sc + 1; pathPts(g, O); g.stroke(); g.restore(); }
+  { const gb = g.createLinearGradient(px - w / 2, 0, px + w / 2, 0); gb.addColorStop(0, '#2a2e3a'); gb.addColorStop(.25, '#0d0f15'); gb.addColorStop(.7, '#05060a'); gb.addColorStop(1, '#1b1e28'); pathPts(g, O); g.fillStyle = gb; g.fill(); }
+  if (done) { const pu = .75 + .25 * Math.sin(tm * 3 + i), nc = light(topC, .12); g.save(); g.lineJoin = 'round'; g.strokeStyle = nc; for (const [lw, bl, al] of [[5 * sc + 2, 38, .5], [3.2 * sc + 1.4, 20, .8], [1.8 * sc + .8, 8, 1]]) { g.shadowColor = topC; g.shadowBlur = bl * pu * (1 + sc * .3) + t.glow * 20; g.globalAlpha = al; g.lineWidth = lw; pathPts(g, O); g.stroke(); } g.restore(); }
+  else if (t.lift > .3 || t.glow > 0) { g.save(); g.shadowColor = '#22d3ee'; g.shadowBlur = 14 * t.lift * (1 + sc * .3); g.strokeStyle = '#67e8f9'; g.lineWidth = 2 * sc + 1; pathPts(g, O); g.stroke(); g.restore(); }
   // nước
   if (bands.length) {
     g.save(); pathPts(g, P); g.clip();
@@ -477,19 +478,24 @@ function drawTube(g, i, px, py, ang, tm) {
       if (isTop) { g.moveTo(minX - 2, yTop + amp * Math.sin(kx * (minX - 2) + ph)); for (let x = minX; x <= maxX + 2; x += Math.max(2, w / 14)) g.lineTo(x, yTop + amp * Math.sin(kx * x + ph)); }
       else { g.moveTo(minX - 2, yTop); g.lineTo(maxX + 2, yTop); }
       g.lineTo(maxX + 2, yBot + 1); g.lineTo(minX - 2, yBot + 1); g.closePath(); g.fillStyle = gr; g.fill();
-      if (q > 0) { g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(minX - 2, yTop - .5, maxX - minX + 4, 1.2 + sc * .6); }
+      if (q > 0) { g.fillStyle = 'rgba(255,255,255,.38)'; g.fillRect(minX - 2, yTop - .5, maxX - minX + 4, 1.2 + sc * .6); }
     });
     // bọt khí
     if (Math.abs(ang) < .5) { const cs = Math.cos(ang), sn = Math.sin(ang); t.bub.forEach(b => { const x = px + cs * b.x + sn * b.y, y = py + sn * b.x - cs * b.y; g.beginPath(); g.arc(x, y, b.r, 0, 6.28); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); g.lineWidth = .8; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); }); }
+    { g.save(); g.translate(px, py); g.rotate(ang);
+      const cy = g.createLinearGradient(-w / 2, 0, w / 2, 0);
+      cy.addColorStop(0, 'rgba(0,0,0,.62)'); cy.addColorStop(.12, 'rgba(0,0,0,.18)'); cy.addColorStop(.24, 'rgba(255,255,255,.42)'); cy.addColorStop(.36, 'rgba(255,255,255,.06)'); cy.addColorStop(.7, 'rgba(0,0,0,.12)'); cy.addColorStop(.9, 'rgba(0,0,0,.45)'); cy.addColorStop(1, 'rgba(0,0,0,.7)');
+      g.fillStyle = cy; g.fillRect(-w / 2 - 2, -H - 4, w + 4, H + 8);
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(w * .26, -H * .96, w * .06, H * .9); g.restore(); }
     g.restore();
   }
   // viền kính + ánh sáng
   g.save(); g.translate(px, py); g.rotate(ang);
-  g.lineWidth = 2 * sc + .6; g.strokeStyle = done ? light(topC, .45) : 'rgba(170,225,255,.85)';
+  g.lineWidth = 2 * sc + .6; g.strokeStyle = done ? light(topC, .45) : 'rgba(205,212,225,.6)';
   g.beginPath(); sh.outer.forEach(([x, y], k) => k ? g.lineTo(x, -y) : g.moveTo(x, -y)); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.34)'; rr(g, -w / 2 + w * .13, -H * .9, w * .1, H * .62, w * .05); g.fill();
   g.fillStyle = 'rgba(255,255,255,.14)'; rr(g, w / 2 - w * .2, -H * .8, w * .05, H * .4, w * .025); g.fill();
-  g.fillStyle = 'rgba(190,235,255,.9)'; rr(g, -w * .55, -H - 3 * sc, w * 1.1, 5 * sc + 2, 3 * sc + 1); g.fill();
+  { const lg = g.createLinearGradient(0, -H - 3 * sc, 0, -H + 3 * sc); lg.addColorStop(0, '#5b6070'); lg.addColorStop(1, '#0a0b10'); g.fillStyle = lg; rr(g, -w * .55, -H - 3 * sc, w * 1.1, 5 * sc + 2, 3 * sc + 1); g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.3)'; g.stroke(); }
   if (done) { g.fillStyle = dark(topC, .35); rr(g, -w * .46, -H - 10 * sc, w * .92, 13 * sc, 5 * sc); g.fill(); g.strokeStyle = light(topC, .5); g.lineWidth = 1.6; g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; rr(g, -w * .34, -H - 7 * sc, w * .16, 3 * sc, 1.5 * sc); g.fill(); }
   g.restore();
 }
@@ -514,7 +520,7 @@ function pourPose() {
   return { x: lip[0] - (c * lv[0] - s * lv[1]), y: lip[1] - (s * lv[0] + c * lv[1]), a, lipT };
 }
 function drawStream(g, pose) {
-  const D = L.slots[pa.j], sh = shapes(), w = L.tw, sc = w / 60, tail = ease((pa.t - pa.tA - pa.tB) / .1), head = ease((pa.t - pa.tA) / .07);
+  const D = L.slots[pa.j], sh = shapes(), w = L.tw, sc = w / 60, tail = ease((pa.t - pa.tA - pa.tB) / .06), head = ease((pa.t - pa.tA) / .04);
   if (pa.t < pa.tA || tail >= 1 || head <= 0) return;
   const vol = G.tubes[pa.j].length + (pa.committed ? 0 : pa.k * pa.e), P = xf(sh.inner, D.x, D.y, 0);
   let minY = 1e9, maxY = -1e9; P.forEach(([, y]) => { minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
@@ -558,7 +564,7 @@ function draw(tm) {
   const g = cv.getContext('2d'); g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); g.clearRect(0, 0, L.W, L.FH);
   if (!G || atHome) return;
   // đế bình
-  L.slots.forEach(s => { rr(g, s.x - L.tw * .62, s.y + L.base * .1, L.tw * 1.24, L.base, L.base * .45); g.fillStyle = '#0a2a58'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#3c78c0'; g.stroke(); });
+  L.slots.forEach(s => { rr(g, s.x - L.tw * .62, s.y + L.base * .1, L.tw * 1.24, L.base, L.base * .45); const bg = g.createLinearGradient(0, s.y, 0, s.y + L.base * 1.1); bg.addColorStop(0, '#3a3f4d'); bg.addColorStop(.35, '#14161d'); bg.addColorStop(1, '#000'); g.fillStyle = bg; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke(); });
   const order = [...Array(NT).keys()].filter(i => !(pa && !pa.done && i === pa.i)); if (pa && !pa.done) order.push(pa.i);
   let pose = null; if (pa && !pa.done) { pose = pourPose(); pa.land = null; }
   order.forEach(i => {
@@ -597,7 +603,7 @@ function tap(i) {
 function startPour(i, j) {
   const s = G.tubes[i], d = G.tubes[j], k = Math.min(topRun(s), CAP - d.length), c = s[s.length - 1], sl = L.slots;
   const dir = Math.abs(sl[j].x - sl[i].x) < 1 ? (sl[i].x < L.bx + L.bw / 2 ? 1 : -1) : Math.sign(sl[j].x - sl[i].x);
-  pa = { i, j, k, c, dir, v0: s.length, t: 0, e: 0, tA: .17, tB: .1 + .06 * k, tC: .16, th0: pourAngle(s.length), th1: pourAngle(s.length - k), committed: false, done: false, win: false, land: null };
+  pa = { i, j, k, c, dir, v0: s.length, t: 0, e: 0, tA: .1, tB: .06 + .035 * k, tC: .1, th0: pourAngle(s.length), th1: pourAngle(s.length - k), committed: false, done: false, win: false, land: null };
   sel = -1; pend = -1;
 }
 function commit() {
