@@ -271,7 +271,7 @@ button.ghost2{background:#0f2445;color:#fda4af;border-color:#7f1d3a}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v1.3', VDATE = '06/12/2026';
+const VERSION = 'v1.4', VDATE = '06/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Server online dùng chung với Xếp hình (mỗi game một phòng riêng). Có thể thử bằng ?server=
@@ -280,7 +280,8 @@ let NC = 8, NT = 10;
 const CAP = 4, LIMIT = 15 * 60e3, KEY = 'rotnuoc_test_v1', NODECAP = 40000;
 const COL = ['#ff3b5c', '#ff9f1c', '#ffe600', '#00c853', '#00e5ff', '#3b6bff', '#8a3ffc', '#ff8fd8', '#b5ff1f', '#f4f4f5', '#b4691f', '#0fb5a0', '#a31535', '#9ca3af'];
 // Độ khó: càng nhiều màu càng nhiều bình, luôn 2 bình trống. Màn khó/siêu khó chọn bàn "rối" nhất trong vài bàn đã giải được.
-const DIFF = { de: { n: 'Dễ', nc: 8, pick: 1 }, vua: { n: 'Vừa', nc: 10, pick: 2 }, kho: { n: 'Khó', nc: 12, pick: 4 }, sieu: { n: 'Siêu khó', nc: 14, pick: 8 } };
+const DIFF = { de: { n: 'Dễ', nc: 8, pick: 1, c: '#22c55e' }, vua: { n: 'Vừa', nc: 10, pick: 2, c: '#22d3ee' }, kho: { n: 'Khó', nc: 12, pick: 4, c: '#fbbf24' }, sieu: { n: 'Siêu khó', nc: 14, pick: 8, c: '#f43f5e' } };
+const DKEYS = Object.keys(DIFF), nextDiff = k => DKEYS[DKEYS.indexOf(k) + 1], prevDiff = k => DKEYS[DKEYS.indexOf(k) - 1];
 let curDiff = 'de';
 function setDiff(k) { if (!DIFF[k]) k = 'de'; curDiff = k; NC = DIFF[k].nc; NT = NC + 2; }
 const $ = id => document.getElementById(id);
@@ -339,10 +340,12 @@ function genLevel(seed) {
 /* ---------- Lưu trữ ---------- */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }
 const save = () => store(KEY, G && !G.over ? JSON.stringify(G) : null);
-const bests = () => { try { return JSON.parse(store(KEY + '_best') || '[]'); } catch (e) { return []; } };
-function addBest(t, s) {
-  const b = bests(), rec = { t, s, d: Date.now() }; b.push(rec); b.sort((x, y) => x.t - y.t);
-  const top = b.slice(0, 5); store(KEY + '_best', JSON.stringify(top)); return top.indexOf(rec);
+// kỷ lục lưu riêng từng mức độ khó (mức Dễ giữ kỷ lục cũ)
+const bkey = k => KEY + '_best' + (k && k !== 'de' ? '_' + k : '');
+const bests = k => { try { return JSON.parse(store(bkey(k)) || '[]'); } catch (e) { return []; } };
+function addBest(t, s, k) {
+  const b = bests(k), rec = { t, s, d: Date.now() }; b.push(rec); b.sort((x, y) => x.t - y.t);
+  const top = b.slice(0, 5); store(bkey(k), JSON.stringify(top)); return top.indexOf(rec);
 }
 
 /* ---------- Ván chơi ---------- */
@@ -657,8 +660,8 @@ function raceRows() {
   const me = { name: 'Bạn', p: pct(doneCount()), me: true }, o = { name: 'Đối thủ' + (!opp ? ' (chưa vào)' : opp.online ? '' : ' (mất kết nối)'), p: opp ? pct(opp.pct) : 0 };
   return [me, o].sort((a, b) => b.p - a.p).map((r, k) => rrow(medal(k), r.name, r.p + '%', r.p, r.me ? CYAN : RED, r.me)).join('');
 }
-function bestRows(hl) {
-  const b = bests(); if (!b.length) return '<div class="empty">Chưa có kỷ lục. Hoàn thành 1 ván để lưu thời gian.</div>';
+function bestRows(hl, k) {
+  const b = bests(k || (G && G.diff) || pref); if (!b.length) return '<div class="empty">Chưa có kỷ lục. Hoàn thành 1 ván để lưu thời gian.</div>';
   return b.map((r, k) => rrow(medal(k), fmt(r.t) + ' <small class="mut">· ' + (r.s || '?') + ' bước · ' + dstr(r.d) + '</small>', '', b[0].t / r.t * 100, GREEN, k === hl)).join('');
 }
 const fill = root => requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('[data-w]').forEach(e => e.style.width = e.dataset.w + '%')));
@@ -666,9 +669,14 @@ let lastSide = '';
 function hud() {
   if (!G) return;
   const d = doneCount(), p = pct(d), on = G.mode === 'online';
-  $('badge').textContent = on ? 'ONLINE 1 VS 1' : 'CHƠI ĐƠN';
-  $('sL').innerHTML = `<span class="g">✱ Bình xong ${d}/${NC}</span> · ${G.steps} bước`;
-  $('sR').innerHTML = `Tiến độ: <b>${p}%</b>`;
+  const D = DIFF[G.diff] || DIFF.de, bd = $('badge');
+  bd.textContent = on ? 'ONLINE 1 VS 1' : 'MỨC ' + D.n.toUpperCase();
+  bd.style.background = on ? '' : D.c;
+  $('sM').innerHTML = `Độ khó: <b style="color:${D.c}">${D.n}</b> · ${D.nc} màu`;
+  // màn hẹp không có nhãn trên cùng: hiện mức độ khó ngay đầu dòng tiến độ
+  const lv = !on && L.mode !== 'wide' ? `<b style="color:${D.c}">${L.mode === 'land' ? '' : 'Mức '}${D.n}</b> · ` : '';
+  $('sL').innerHTML = `${lv}<span class="g">✱ Xong ${d}/${NC}</span>` + (L.mode === 'land' && lv ? '' : ` · ${G.steps} bước`);
+  $('sR').innerHTML = L.mode === 'wide' ? `Tiến độ: <b>${p}%</b>` : `<b>${p}%</b>`;
   $('meBar').style.width = p + '%';
   $('oppRow').style.display = on && L.mode !== 'wide' ? '' : 'none';
   if (on) { const op = opp ? pct(opp.pct) : 0; $('oppBar').style.width = op + '%'; $('oppPct').textContent = op + '%'; }
@@ -702,19 +710,25 @@ function finish(kind, sub, btns) {
   sel = -1; pend = -1; pa = null;
   G.over = true;
   const used = Math.min(LIMIT, LIMIT - Math.max(0, G.end - now())), d = doneCount(), p = pct(d), on = G.mode === 'online';
-  const rank = kind === 'win' && !on ? addBest(used, G.steps) : -1;
+  const rank = kind === 'win' && !on ? addBest(used, G.steps, G.diff) : -1;
+  const D = DIFF[G.diff] || DIFF.de, up = !on && nextDiff(G.diff), down = !on && prevDiff(G.diff);
   save(); hud(); tick();
   if (kind === 'win') fireworks();
   const K = { win: on ? ['CHIẾN THẮNG', 'y', 'BẠN THẮNG!'] : ['HOÀN THÀNH', 'g', 'HOÀN THÀNH!'], lose: ['BỊ LOẠI', 'r', 'BẠN ĐÃ DỪNG BƯỚC!'], draw: ['HÒA', 'c', 'HÒA!'] }[kind];
   if (!sub) sub = kind === 'win' ? 'Mỗi bình đã chỉ còn một màu.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong 15 phút.';
   const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2 class="d3">${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
-  <div class="rcard"><div class="rhead"><b>THỐNG KÊ VÁN</b><span class="tag">KẾT THÚC VÁN</span></div>
+  <div class="rcard"><div class="rhead"><b>THỐNG KÊ VÁN</b><span class="tag" style="color:${D.c};border-color:${D.c}">MỨC ${D.n.toUpperCase()}</span></div>
     <div class="tiles t4">${tile('Thời gian', fmt(used), 'var(--green)')}${tile('Số bước', G.steps, 'var(--cyan)')}${tile('Bình xong', d + '/' + NC, 'var(--yellow)')}${on ? tile('Đối thủ', (opp ? pct(opp.pct) : 0) + '%', 'var(--red)') : tile('Làm lại', G.restarts + ' lần', 'var(--red)')}</div>
     <div class="rrow" style="margin-top:10px"><i data-w="${p}" style="background:${p === 100 ? GREEN : CYAN}"></i><span class="nm">Tiến độ rót</span><b>${p}%</b></div>
     ${on ? '<div class="sub">KẾT QUẢ ĐUA</div>' + raceRows() : rank >= 0 ? `<div class="sub">KỶ LỤC CỦA BẠN${rank === 0 ? ' · <span style="color:var(--gold)">KỶ LỤC MỚI!</span>' : ' · hạng #' + (rank + 1)}</div>` + bestRows(rank) : ''}
   </div>`;
   modal(html, btns || (on ? [['Đấu lại', () => { send({ t: 'ready' }); waiting('Đang chờ đối thủ...'); }, true], ['Rời phòng', () => { leave(); G = null; home(); }]]
-    : [['Chơi ván mới', () => solo(), true], ['Màn hình chính', home]]), true);
+    : kind === 'win'
+      ? [...(up ? [[`⬆ Lên mức ${DIFF[up].n} (${DIFF[up].nc} màu)`, () => playDiff(up), true]] : []), ['↻ Ván mới mức ' + D.n, () => playDiff(G.diff), !up], ['🏠 Màn hình chính', home]]
+      : [['↻ Chơi lại mức ' + D.n, () => playDiff(G.diff), true], ...(down ? [[`⬇ Xuống mức ${DIFF[down].n}`, () => playDiff(down)]] : []), ['🏠 Màn hình chính', home]]), true);
+}
+// chọn mức rồi vào ván mới ngay, nhớ lựa chọn cho lần sau
+function playDiff(k) { pref = k; store(KEY + '_diff', k); solo();
 }
 
 /* ---------- Pháo hoa ---------- */
@@ -748,11 +762,12 @@ function begin() {
 function solo() {
   leave(); opp = null; close();
   G = newGame(Math.random() * 1e9 | 0, { diff: pref }); begin(); save();
+  toast('Mức ' + DIFF[pref].n + ' · ' + DIFF[pref].nc + ' màu');
 }
 let pref = 'de'; try { pref = store(KEY + '_diff') || 'de'; } catch (e) {} if (!DIFF[pref]) pref = 'de';
 function renderDiff() {
   $('hDiff').innerHTML = '<div class="dl">Độ khó</div><div class="dr">' + Object.keys(DIFF).map(k => `<button data-d="${k}" class="${k === pref ? 'on' : ''}">${DIFF[k].n}<small>${DIFF[k].nc} màu</small></button>`).join('') + '</div>';
-  $('hDiff').querySelectorAll('button').forEach(b => b.onclick = () => { pref = b.dataset.d; store(KEY + '_diff', pref); renderDiff(); });
+  $('hDiff').querySelectorAll('button').forEach(b => b.onclick = () => { pref = b.dataset.d; store(KEY + '_diff', pref); renderDiff(); const r = bests(pref); $('hRec').innerHTML = r.length ? '🏆 Kỷ lục mức ' + DIFF[pref].n + ': ' + fmt(r[0].t) : ''; });
   $('sayT').textContent = ['', '', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', '11', '12', '13', '14'][DIFF[pref].nc] || DIFF[pref].nc;
   $('cT').innerHTML = '🧪 ' + (DIFF[pref].nc + 2) + ' bình <i>ⓘ</i>';
 }
@@ -762,9 +777,9 @@ function home() {
   $('home').style.display = 'block'; app.classList.remove('on');
   const playing = G && !G.over && G.mode === 'solo';
   $('hCont').style.display = playing ? '' : 'none';
-  if (playing) $('hContT').textContent = 'Còn ' + fmt(G.end - now()) + ' · đã xong ' + doneCount() + '/' + NC + ' bình';
+  if (playing) $('hContT').textContent = 'Mức ' + (DIFF[G.diff] || DIFF.de).n + ' · còn ' + fmt(G.end - now()) + ' · xong ' + doneCount() + '/' + (G.tubes.length - 2) + ' bình';
   renderDiff();
-  const b = bests(); $('hRec').innerHTML = b.length ? '🏆 Kỷ lục của bạn: ' + fmt(b[0].t) : '';
+  const b = bests(pref); $('hRec').innerHTML = b.length ? '🏆 Kỷ lục mức ' + DIFF[pref].n + ': ' + fmt(b[0].t) : '';
   $('hVer').textContent = 'Phiên bản ' + VERSION + ' · cập nhật ' + VDATE;
 }
 function resume() { if (G) setDiff(G.diff); atHome = false; $('home').style.display = 'none'; app.classList.add('on'); layout(); tick(); }
@@ -833,7 +848,7 @@ const INFO = {
     <li>Rớt mạng có 60 giây để vào lại. Phòng chỉ cho 2 người.</li></ul><small>Lần đầu vào có thể chờ khoảng 1 phút để server thức dậy.</small>`]
 };
 document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const [t, h] = INFO[b.dataset.info].map(x => x.replace(/\{NC\}/g, DIFF[pref].nc).replace(/\{NT\}/g, DIFF[pref].nc + 2)); modal(`<h2 class="d3">${t}</h2><div class="info">${h}</div>`, [['Đã hiểu', close, true]]); });
-$('hBest').onclick = () => modal('<h2 class="d3">🏆 Kỷ lục của bạn</h2><p class="mut">5 ván chơi 1 mình nhanh nhất, lưu trên máy này.</p><div style="text-align:left">' + bestRows(-1) + '</div>', [['Đóng', close, true]]);
+$('hBest').onclick = () => modal('<h2 class="d3">🏆 Kỷ lục mức ' + DIFF[pref].n + '</h2><p class="mut">5 ván nhanh nhất ở mức này, lưu trên máy này. Đổi mức ở màn hình chính để xem kỷ lục mức khác.</p><div style="text-align:left">' + bestRows(-1, pref) + '</div>', [['Đóng', close, true]]);
 $('hSound').onclick = toggleSound;
 $('hHub').onclick = () => HUB ? location.href = HUB : modal('<h2 class="d3">Sảnh game</h2><p class="mut">Nút này sẽ đưa về trang chọn game khi game được đưa vào bộ Game giải trí.</p>', [['Đóng', close, true]]);
 $('tbs').innerHTML = [[0, 4, 2, 6], [1, 5, 3, 7], [2, 0, 4, 5], [3, 6, 1, 0], [7, 2, 5, 4]].map((c, k) => `<div class="tb" style="animation-delay:${k * -.7}s">${c.map(x => `<i style="background:${COL[x]};box-shadow:0 0 8px ${COL[x]}99"></i>`).join('')}<u style="left:${20 + k * 13 % 50}%;animation-delay:${k * -.9}s"></u><u style="left:${55 - k * 7 % 30}%;animation-delay:${k * -.4 - .5}s"></u></div>`).join('');
