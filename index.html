@@ -296,7 +296,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.1', VDATE = '07/12/2026';
+const VERSION = 'v3.2', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -499,7 +499,7 @@ function layout(anim) {
   const on = G && G.mode === 'online';
   let m = null;
   if (W >= 900) { // màn rộng: cột trái và khung chính cùng mép trên/dưới, bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
-    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, pL = sideW + 24, pW = W - 12 - pL, cx = pL + 10, cw = pW - 20, cy = 70, sh = 46, pad = 12, BMAX = 1300;
+    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, pL = sideW + 24, pW = W - 12 - pL, cx = pL + 10, cw = pW - 20, cy = 70, sh = 46, pad = 12, BMAX = 840; // bàn tối đa 840px (ô 120px) để ảnh không bị phóng quá lớn mà vỡ
     const pH = H - 12 - cy, ch = pH - 20; // khung chính cao bằng cột trái (cùng mép trên, cùng mép dưới)
     let best = null;
     const consider = (kind, rows, cols, slot, B, trayW, trayH) => {
@@ -526,10 +526,11 @@ function layout(anim) {
       const B = best.B, y0 = cy + 10, by = y0 + sh + 8, grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
       const common = { mode: 'wide', B, by, top: [14, 10, W - 28, 50], side: [12, cy, sideW, H - 12 - cy], panel: [pL, cy, pW, pH], strip: [cx, y0, cw, sh], grid };
       if (best.kind === 'stack') { // khay lấp đầy phần còn lại của khung
-        const ty0 = by + B + 8;
-        m = { ...common, bx: cx + (cw - B) / 2, tray: [cx, ty0, cw, cy + pH - 10 - ty0] };
+        const ty0 = by + B + 8, tw = Math.min(cw, Math.max(best.cols * best.slot + 2 * pad + 40, Math.round(B * 1.9)));
+        m = { ...common, bx: cx + (cw - B) / 2, tray: [cx + (cw - tw) / 2, ty0, tw, cy + pH - 10 - ty0] };
       } else {
-        m = { ...common, bx: cx, tray: [cx + B + 18, by, cw - B - 18, B] };
+        const tw = Math.min(cw - B - 18, best.cols * best.slot + 2 * pad + 60), x0 = cx + (cw - (B + 18 + tw)) / 2;
+        m = { ...common, bx: x0, tray: [x0 + B + 18, by, tw, B] };
       }
     }
   }
@@ -842,12 +843,19 @@ function merge(ids) {
   }
   return any;
 }
-function beep() {
+function beep() { // "tóc": tiếng gõ gọn khi mảnh vào đúng chỗ
   if (!sound) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .18);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .2);
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(760, t); o.frequency.exponentialRampToValueAtTime(240, t + .06);
+    g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + .09);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .1);
+    const n = Math.floor(ac.sampleRate * .03), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g2 = ac.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 2200; g2.gain.value = .25;
+    src.connect(f).connect(g2).connect(ac.destination); src.start(t);
   } catch (e) {}
 }
 
