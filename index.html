@@ -30,6 +30,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:radial
 canvas.p{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;transition:transform .16s ease-out}
 canvas.p.drag{transition:none;z-index:50!important;filter:drop-shadow(0 10px 12px #000a)}
 canvas.p.bad{filter:drop-shadow(0 0 10px #f43f5e) drop-shadow(0 0 4px #f43f5e)}
+canvas.p.hintO{filter:drop-shadow(0 0 3px #fb923c) drop-shadow(0 0 3px #fb923c) drop-shadow(0 0 10px #f97316)}
 #fx,#fx2{position:absolute;left:0;top:0;pointer-events:none;z-index:20}
 #fx2{z-index:60}
 .tarr{z-index:30;padding:0!important;width:26px;height:46px;border-radius:9px!important;background:#13305add!important;font-size:13px!important;transition:opacity .2s}
@@ -116,6 +117,10 @@ button.ghost{background:#0f2445}
 .tag{font:800 11px var(--ui);padding:4px 10px;border-radius:999px;background:#06303b;color:#a5f3fc;border:1px solid #22d3ee}
 .t4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:420px){.t4{grid-template-columns:1fr 1fr}}
+#bNew .ico{display:none}
+.m-land #bNew .lbl{display:none}.m-land #bNew .ico{display:inline}
+@media (max-width:340px){#bNew .lbl{display:none}#bNew .ico{display:inline}}
+@media (max-width:440px){#tr{gap:4px}#tr button{padding:6px 7px!important;font-size:19px!important}#pill{padding:4px 9px 6px}.tbar{width:60px}}
 .sub{margin:12px 0 2px;font:800 12px var(--ui);color:var(--mut);letter-spacing:.5px}
 .pic{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .pic img{width:100%;max-height:30vh;object-fit:contain;border-radius:10px;background:#091a33}
@@ -245,7 +250,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
   <div id="top" class="ui abs">
     <div id="tl"><span id="badge" class="badge">CHƠI ĐƠN</span><b class="d3">XẾP HÌNH</b></div>
     <div id="pill"><span id="time">15:00</span><div class="tbar"><i id="tbar"></i></div></div>
-    <div id="tr"><button id="bNew">Đổi ảnh</button><button id="bSound" aria-label="Âm thanh">🔊</button><button id="bHelp" aria-label="Hướng dẫn">?</button><button id="bMenu" aria-label="Menu">☰</button></div>
+    <div id="tr"><button id="bNew" aria-label="Đổi ảnh"><span class="lbl">Đổi ảnh</span><span class="ico">🖼</span></button><button id="bHint" aria-label="Gợi ý">💡2</button><button id="bSound" aria-label="Âm thanh">🔊</button><button id="bHelp" aria-label="Hướng dẫn">?</button><button id="bMenu" aria-label="Menu">☰</button></div>
   </div>
   <div id="side" class="ui abs">
     <div class="card"><h4>THÔNG TIN VÁN</h4><div class="mut">Ghép các mảnh theo khớp nối cạnh để hoàn thiện bức ảnh.</div><div class="tiles" id="tiles"></div></div>
@@ -256,6 +261,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
       <li>Chỉ đặt cạnh nhau được khi khớp hình: lồi vào lõm.</li>
       <li>Kéo một mảnh trong cụm để dời cả cụm.</li>
       <li>Thả mảnh lẻ xuống khay để cất lại.</li>
+      <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền <b>cam</b> 3 giây. Mỗi ván 2 lần.</li>
     </ul></div>
   </div>
   <div id="strip" class="ui abs">
@@ -288,7 +294,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v2.4', VDATE = '06/12/2026';
+const VERSION = 'v2.7', VDATE = '06/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -372,15 +378,50 @@ async function randomImage(prog = () => {}) {
     };
     try { const img = await loadImg(meta.url); fallback = { meta, img }; prog('Đang kiểm tra ảnh...', 72); if (tooPlain(img)) continue; } catch (e) { continue; }
     store(KEY + '_seen', JSON.stringify([pg.pageid, ...seen].slice(0, 60)));
+    poolAdd(meta);
     return fallback;
   }
   if (fallback) return fallback;
   throw new Error('no image');
 }
 
-// tải ngầm sẵn đúng 1 ảnh kế tiếp (không lưu xuống máy)
+// tải ngầm sẵn đúng 1 ảnh kế tiếp
 function prefetch() { if (!pre) pre = randomImage().catch(() => null); }
-async function nextImage(prog) { const p = pre; pre = null; if (p) prog('Ảnh đã tải sẵn, đang lấy ra...', 70); const r = p && await p; return r || await randomImage(prog); }
+async function nextImage(prog) {
+  const p = pre; pre = null; if (p) prog('Ảnh đã tải sẵn, đang lấy ra...', 70); const r = p && await p; if (r) return r;
+  if (navigator.onLine === false) return offlineImage(prog);
+  try { return await randomImage(prog); } catch (e) { return offlineImage(prog); }
+}
+/* ---------- Chơi không cần mạng: bộ ảnh lưu sẵn trên máy ----------
+   Khi có mạng, game ghi lại tối đa 40 ảnh đã tải (ảnh nằm trong bộ nhớ tạm của trình duyệt, do sảnh game cất).
+   Mất mạng thì lấy ngẫu nhiên trong số ảnh đó. Chỉ là ảnh và tên ảnh, không có thông tin người chơi. */
+const pool = () => { try { return JSON.parse(store(KEY + '_pool') || '[]'); } catch (e) { return []; } };
+function poolAdd(meta) { const p = pool().filter(m => m.url !== meta.url); p.push(meta); store(KEY + '_pool', JSON.stringify(p.slice(-40))); }
+async function offlineImage(prog) {
+  const p = pool().sort(() => Math.random() - .5), last = G && G.meta && G.meta.url;
+  p.sort((a, b) => (a.url === last) - (b.url === last));
+  prog('Không có mạng: lấy ảnh đã lưu trên máy...', 60);
+  for (const meta of p) { try { const img = await loadImg(meta.url); offline = true; return { meta, img }; } catch (e) {} }
+  throw new Error('no offline image');
+}
+let offline = false, filling = false;
+// có mạng thì tải dần cho đủ 12 ảnh dự phòng, mỗi lần mở game tải thêm tối đa 4 ảnh
+async function fillPool() {
+  if (filling || navigator.onLine === false || pool().length >= 12 || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+  filling = true;
+  try {
+    const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search', gsrnamespace: 6, gsrlimit: 8, gsrsort: 'random', gsrsearch: 'incategory:"Featured pictures on Wikimedia Commons" filetype:bitmap', prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: 960, iiextmetadatalanguage: 'vi' });
+    const j = await (await fetch('https://commons.wikimedia.org/w/api.php?' + q)).json(); let n = 0;
+    for (const pg of Object.values(j.query.pages)) {
+      const i = pg.imageinfo && pg.imageinfo[0]; if (!i || n >= 4) continue;
+      const ar = i.width / i.height, x = i.extmetadata || {}, cats = (x.Categories && x.Categories.value) || '';
+      if (ar < .7 || ar > 1.7 || /nude|nudity|erotic|corpse|execution/i.test(cats + pg.title)) continue;
+      const meta = { url: i.thumburl, page: i.descriptionurl, name: pg.title.replace(/^File:|\.\w+$/g, ''), author: strip(x.Artist && x.Artist.value).slice(0, 80) || 'Không rõ', license: strip(x.LicenseShortName && x.LicenseShortName.value), topic: pickTopic(cats), desc: words(strip(x.ImageDescription && x.ImageDescription.value)) };
+      try { const img = await loadImg(meta.url); if (tooPlain(img)) continue; poolAdd(meta); n++; } catch (e) {}
+    }
+  } catch (e) {}
+  filling = false;
+}
 
 /* ---------- Màn chờ tải ---------- */
 const CAPY = `<svg viewBox="0 0 64 42" aria-hidden="true">
@@ -417,7 +458,7 @@ function addBest(t) {
 /* ---------- Ván chơi ---------- */
 // G.pos[i] = [cột, hàng] trên bàn hoặc null nếu ở khay; G.cl[i] = mã cụm
 function newGame(meta, seed, extra) {
-  return { meta, seed, pos: Array(TOTAL).fill(null), cl: [...Array(TOTAL).keys()], end: Date.now() + LIMIT, swaps: 0, over: false, mode: 'solo', ...extra };
+  return { meta, seed, pos: Array(TOTAL).fill(null), tp: Array(TOTAL).fill(null), tz: Array(TOTAL).fill(0), cl: [...Array(TOTAL).keys()], end: Date.now() + LIMIT, swaps: 0, hints: 0, over: false, mode: 'solo', ...extra };
 }
 function build(img) {
   els.forEach(e => e.remove());
@@ -439,6 +480,7 @@ const now = () => Date.now() + (G && G.mode === 'online' ? skew : 0);
 
 /* ---------- Bố cục: tự chọn theo kích thước khung ---------- */
 const coarse = () => matchMedia('(pointer:coarse)').matches;
+const keepPortrait = W => coarse() && W < 900 && (screen.orientation && screen.orientation.type ? screen.orientation.type.indexOf('portrait') === 0 : screen.height >= screen.width);
 const put = (el, r) => { if (!r) { el.style.display = 'none'; return; } el.style.display = ''; Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); };
 // khay: tìm ô lớn nhất chứa đủ 49 mảnh; không đủ thì cuộn ngang
 function trayGrid(tw, th, minS, maxS, pad) {
@@ -471,7 +513,7 @@ function layout(anim) {
         grid: { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad } };
     }
   }
-  if (!m && H >= W * .9) { // màn dọc
+  if (!m && (H >= W * .9 || keepPortrait(W))) { // màn dọc
     const topH = 46, stripH = on ? 62 : 40, sy = 8 + topH + 4, by = sy + stripH + 8;
     const B = Math.min(W - 16, H - by - 8 - 140, 640), ty = by + B + 8, th = H - ty - 8;
     m = { mode: 'narrow', B, bx: (W - B) / 2, by, top: [8, 8, W - 16, topH], strip: [8, sy, W - 16, stripH], tray: [8, ty, W - 16, th],
@@ -544,14 +586,15 @@ function spot(i) {
   const p = G.pos[i];
   if (p) return [L.bx + p[0] * L.cell, L.by + p[1] * L.cell, L.cell];
   const s = L.ord[i], col = L.scroll ? s / L.rows | 0 : s % L.cols, row = L.scroll ? s % L.rows : s / L.cols | 0;
-  const size = L.slot * (L.mode === 'wide' ? .66 : .62), cx = L.tx + L.gx + (col + .5) * L.slot - scrollX, cy = L.ty + L.gy + (row + .5) * L.slot;
+  const size = L.slot * (L.mode === 'wide' ? .66 : .62), f = G.tp && G.tp[i];
+  const cx = L.tx + L.gx + ((f ? f[0] : col + .5)) * L.slot - scrollX, cy = L.ty + L.gy + ((f ? f[1] : row + .5)) * L.slot;
   return [cx - size / 2, cy - size / 2, size];
 }
 function setT(i, x, y, size) { const k = size / U; els[i].style.transform = `translate(${x - M * k}px,${y - M * k}px) scale(${k})`; }
 function place(i) {
   const [x, y, size] = spot(i); setT(i, x, y, size);
   const el = els[i], inTrayNow = !G.pos[i];
-  el.style.zIndex = inTrayNow ? 10 : 5;
+  el.style.zIndex = inTrayNow ? 10 + Math.min(35, (G.tz && G.tz[i]) || 0) : 5;
   let clip = '', hide = false;
   if (inTrayNow && L.scroll) { // cắt phần mảnh lòi ra ngoài khay khi cuộn
     const k = size / U, left = x - M * k, a = Math.max(0, (L.tx + L.e0 - left) / k), b = Math.max(0, (left + S * k - (L.tx + L.tw - L.e0)) / k);
@@ -597,10 +640,12 @@ function hit(x, y) {
     const c = (x - L.bx) / L.cell | 0, r = (y - L.by) / L.cell | 0;
     return G.pos.findIndex(p => p && p[0] === c && p[1] === r);
   }
-  return G.pos.findIndex((p, i) => {
-    if (p) return false; const [px, py, s] = spot(i), pad = L.maxScroll ? Math.min(6, (L.slot - s) / 2) : (L.slot - s) / 2;
-    return x >= px - pad && x < px + s + pad && y >= py - pad && y < py + s + pad && x >= L.tx + L.e0 && x <= L.tx + L.tw - L.e0;
+  let best = -1;
+  G.pos.forEach((p, i) => {
+    if (p) return; const [px, py, s] = spot(i), pad = L.maxScroll ? Math.min(6, (L.slot - s) / 2) : (L.slot - s) / 2;
+    if (x >= px - pad && x < px + s + pad && y >= py - pad && y < py + s + pad && x >= L.tx + L.e0 && x <= L.tx + L.tw - L.e0 && (best < 0 || (G.tz[i] || 0) >= (G.tz[best] || 0))) best = i;
   });
+  return best;
 }
 const inTray = (x, y) => x >= L.tx && x <= L.tx + L.tw && y >= L.ty && y <= L.ty + L.th;
 app.addEventListener('pointerdown', e => {
@@ -674,12 +719,21 @@ function cancelDrag() {
 app.addEventListener('pointerup', endDrag);
 app.addEventListener('pointercancel', endDrag);
 app.addEventListener('wheel', e => { if (G && L.maxScroll && !drag && inTray(e.clientX, e.clientY)) scrollTray(scrollX + e.deltaY + e.deltaX); }, { passive: true });
+function trayDrop(i, d) {
+  const size = L.slot * (L.mode === 'wide' ? .66 : .62), h = size / 2 + 3;
+  const cx = Math.max(L.tx + L.e0 + h, Math.min(L.tx + L.tw - L.e0 - h, d.x + L.cell / 2));
+  const cy = Math.max(L.ty + h, Math.min(L.ty + L.th - h, d.y + L.cell / 2));
+  G.tp = G.tp || Array(TOTAL).fill(null); G.tz = G.tz || Array(TOTAL).fill(0);
+  G.tp[i] = [(cx - L.tx - L.gx + scrollX) / L.slot, (cy - L.ty - L.gy) / L.slot];
+  const top = Math.max(0, ...G.tz); G.tz[i] = top + 1;
+  if (G.tz[i] > 34) { const o = G.tz.map((z, k) => [z, k]).filter(a => a[0] > 0).sort((a, b) => a[0] - b[0]); o.forEach((a, n) => G.tz[a[1]] = n + 1); }
+}
 function drop(d) {
   const i = d.i, col = Math.round((d.x - L.bx) / L.cell), row = Math.round((d.y - L.by) / L.cell);
   const to = d.ids.map(k => [col + k % N - i % N, row + (k / N | 0) - (i / N | 0)]);
   const inside = to.every(([c, r]) => c >= 0 && c < N && r >= 0 && r < N);
   if (!inside) {
-    if (d.ids.length === 1 && inTray(d.x + L.cell / 2, d.y + d.lift + L.cell / 2)) G.pos[i] = null; // thả về khay
+    if (d.ids.length === 1 && inTray(d.x + L.cell / 2, d.y + d.lift + L.cell / 2)) { G.pos[i] = null; trayDrop(i, d); } // thả tự do trong khay
     return;
   }
   const occ = G.pos.map((p, k) => p && !d.ids.includes(k) && to.some(t => t[0] === p[0] && t[1] === p[1]) ? k : -1).filter(k => k >= 0);
@@ -694,14 +748,37 @@ function drop(d) {
       if (j !== undefined && L.edges[k][e] !== -L.edges[j][(e + 2) % 4]) { reject(d.ids); return; }
     }
   }
-  occ.forEach(k => G.pos[k] = null);
-  d.ids.forEach((k, n) => G.pos[k] = to[n]);
+  occ.forEach(k => { G.pos[k] = null; if (G.tp) G.tp[k] = null; });
+  d.ids.forEach((k, n) => { G.pos[k] = to[n]; if (G.tp) G.tp[k] = null; });
   occ.forEach(place);
   if (merge(d.ids)) {
     beep(); const id = G.cl[i]; setTimeout(() => outline(id), 0); setTimeout(() => { if (!drag) outline(); }, 380); report();
     if (joined() === JOINS && G.mode === 'solo') { hud(); finish('win'); }
   }
 }
+const HINTS = 2;
+function useHint() {
+  if (!G || G.over) return;
+  if (HINTS - (G.hints || 0) <= 0) { toast('Hết lượt gợi ý'); return; }
+  const size = {}; G.cl.forEach(c => size[c] = (size[c] || 0) + 1);
+  const at = {}; G.pos.forEach((p, k) => { if (p) at[p[0] + ',' + p[1]] = k; });
+  const bad = new Set(), mark = k => G.cl.forEach((c, i) => { if (c === G.cl[k]) bad.add(i); });
+  G.pos.forEach((p, k) => {
+    if (!p) return;
+    for (const [dc, dr] of [[1, 0], [0, 1]]) {
+      const j = at[(p[0] + dc) + ',' + (p[1] + dr)];
+      if (j === undefined || G.cl[j] === G.cl[k]) continue;
+      const a = size[G.cl[k]], b = size[G.cl[j]];
+      if (a <= b) mark(k);
+      if (b <= a) mark(j);
+    }
+  });
+  if (!bad.size) { toast('Chưa thấy mảnh nào đặt nhầm'); return; }
+  G.hints = (G.hints || 0) + 1; save(); hud();
+  bad.forEach(k => { els[k].classList.add('hintO'); setTimeout(() => els[k] && els[k].classList.remove('hintO'), 3000); });
+  toast('Mảnh viền cam đang đặt nhầm');
+}
+$("bHint").onclick = useHint;
 function reject(ids) {
   ids.forEach(k => { els[k].classList.add('bad'); setTimeout(() => els[k] && els[k].classList.remove('bad'), 450); });
   if (!sound) return;
@@ -752,6 +829,7 @@ function hud() {
   if (!G) return;
   const j = joined(), c = clusterCount(), p = pct(j), on = G.mode === 'online';
   $('badge').textContent = on ? 'ONLINE 1 VS 1' : 'CHƠI ĐƠN';
+  { const left = HINTS - (G.hints || 0), b = $('bHint'); b.textContent = '💡' + left; b.style.opacity = left > 0 ? '' : '.45'; }
   $('sL').innerHTML = `<span class="g">✱ Đã nối ${j}/${JOINS}</span> · còn ${c} cụm`;
   $('sR').innerHTML = `Tiến độ: <b>${p}%</b>`;
   $('meBar').style.width = p + '%';
@@ -817,12 +895,14 @@ async function solo(swaps) {
     G = newGame(meta, Math.random() * 1e9 | 0, { swaps }); build(img); save();
     if (ldOn) { loading('Xong! Bắt đầu nào', 100); await new Promise(r => setTimeout(r, 250)); }
     close();
+    if (offline) { offline = false; toast('Đang chơi không cần mạng: ảnh đã lưu trên máy'); }
     setTimeout(prefetch, 3000);
-  } catch (e) { modal('<h2 class="d3">Không tải được ảnh</h2><p class="mut">Kiểm tra mạng rồi thử lại.</p>', [['Thử lại', () => solo(swaps), true], ['Màn hình chính', home]]); }
+  } catch (e) { modal('<h2 class="d3">Không tải được ảnh</h2><p class="mut">' + (navigator.onLine === false ? 'Máy đang mất mạng và chưa có ảnh nào lưu sẵn. Mở game 1 lần lúc có mạng để game tự lưu ảnh dự phòng.' : 'Kiểm tra mạng rồi thử lại.') + '</p>', [['Thử lại', () => solo(swaps), true], ['Màn hình chính', home]]); }
   busy = false;
 }
 const verLine = `<div class="ver">Phiên bản ${VERSION} · cập nhật ${VDATE}</div>`;
 function home() {
+  setTimeout(fillPool, 4000);
   atHome = true; close(); $('hint').style.display = 'none';
   $('home').style.display = 'block'; app.classList.remove('on');
   const playing = G && !G.over && G.mode === 'solo';
@@ -861,6 +941,7 @@ function help() {
     <li>Hai mảnh đúng cạnh nhau tự dính, hiện viền xanh lá. Chỉ đặt sát nhau được khi khớp hình (lồi vào lõm).</li>
     <li>Khay nhiều mảnh: bấm ◀ ▶ hoặc vuốt vào khoảng trống để cuộn.</li>
     <li>Kéo một mảnh trong cụm để dời cả cụm. Thả mảnh lẻ xuống khay để cất lại.</li>
+    <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền cam 3 giây. Mỗi ván có 2 lần.</li>
     <li>Có 15 phút. Ghép đủ ${JOINS} mối nối là hoàn thành.</li>
     <li>Chơi 1 mình: nút "Đổi ảnh" đổi sang ảnh khác, đồng hồ về 15:00.</li>
     <li>Online: 2 người cùng một ảnh, ai ghép xong trước thắng. Hết giờ thì ai nhiều % hơn thắng.</li>
