@@ -294,7 +294,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v2.8', VDATE = '07/12/2026';
+const VERSION = 'v2.9', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -456,7 +456,7 @@ function addBest(t) {
 }
 
 /* ---------- Ván chơi ---------- */
-// G.pos[i] = [cột, hàng] trên bàn hoặc null nếu ở khay; G.cl[i] = mã cụm
+// G.pos[i] = [x, y] tính theo ô (số thực, đặt tự do) trên bàn hoặc null nếu ở khay; G.cl[i] = mã cụm
 function newGame(meta, seed, extra) {
   return { meta, seed, pos: Array(TOTAL).fill(null), tp: Array(TOTAL).fill(null), tz: Array(TOTAL).fill(0), cl: [...Array(TOTAL).keys()], end: Date.now() + LIMIT, swaps: 0, hints: 0, over: false, mode: 'solo', ...extra };
 }
@@ -496,21 +496,40 @@ function layout(anim) {
   const W = app.clientWidth, H = app.clientHeight - ($('sa').offsetHeight || 0), touch = coarse();
   const on = G && G.mode === 'online';
   let m = null;
-  if (W >= 900) { // màn rộng: giống ảnh mẫu
-    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, cx = sideW + 26, cw = W - cx - 16, cy = 70, ch = H - cy - 14, sh = 46, pad = 12;
+  if (W >= 900) { // màn rộng: bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
+    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, cx = sideW + 26, cw = W - cx - 16, cy = 70, ch = H - cy - 14, sh = 46, pad = 12, BMAX = 1100;
     let best = null;
-    for (let rows = 2; rows <= 6; rows++) {
-      const cols = Math.ceil(TOTAL / rows), slot = Math.min((cw - 2 * pad) / cols, 92);
-      if (slot < 40) continue;
-      const trayH = rows * slot + 2 * pad, B = Math.min(ch - sh - trayH - 18, cw - 24, 860);
-      const score = Math.min(B / N, slot * 1.15); // cân giữa mảnh trên bàn và mảnh trong khay
-      if (B / N >= 46 && (!best || score > best.score)) best = { rows, cols, slot, trayH, B, score };
+    const consider = (kind, rows, cols, slot, B, trayW, trayH) => {
+      if (slot < 40 || B / N < 46) return;
+      const score = Math.min(B / N, slot * 1.15) + B / 4000; // cân giữa mảnh trên bàn và mảnh trong khay
+      if (!best || score > best.score) best = { kind, rows, cols, slot, B, trayW, trayH, score };
+    };
+    for (let rows = 2; rows <= 8; rows++) { // khay nằm dưới bàn ghép
+      const cols = Math.ceil(TOTAL / rows), slot = Math.min((cw - 2 * pad) / cols, 92), trayH = rows * slot + 2 * pad;
+      consider('stack', rows, cols, slot, Math.min(ch - sh - trayH - 18, cw - 24, BMAX), cw, trayH);
     }
-    if (best && best.B / N >= 46) {
-      const B = best.B, stackH = sh + 8 + B + 8 + best.trayH, y0 = cy + Math.max(0, (ch - stackH) / 2), by = y0 + sh + 8;
-      m = { mode: 'wide', B, bx: cx + (cw - B) / 2, by, top: [14, 10, W - 28, 50], side: [12, 70, sideW, H - 82],
-        panel: [cx - 10, y0 - 10, cw + 20, stackH + 20], strip: [cx, y0, cw, sh], tray: [cx, by + B + 8, cw, best.trayH],
-        grid: { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad } };
+    for (let cols = 2; cols <= 10; cols++) { // khay nằm bên phải bàn ghép, xếp theo cột dọc
+      const rows = Math.ceil(TOTAL / cols), Bh = Math.min(ch - sh - 16, BMAX);
+      for (let s = 92; s >= 40; s -= 2) {
+        const trayW = cols * s + 2 * pad, trayHs = rows * s + 2 * pad;
+        if (trayHs > Bh) continue;
+        const B = Math.min(Bh, cw - trayW - 18);
+        if (B < trayHs) continue;
+        consider('side', rows, cols, s, B, trayW, B);
+        break;
+      }
+    }
+    if (best) {
+      const B = best.B, grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
+      if (best.kind === 'stack') {
+        const stackH = sh + 8 + B + 8 + best.trayH, y0 = cy + Math.max(0, ch - stackH) * .25, by = y0 + sh + 8;
+        m = { mode: 'wide', B, bx: cx + (cw - B) / 2, by, top: [14, 10, W - 28, 50], side: [12, 70, sideW, H - 82],
+          panel: [cx - 10, y0 - 10, cw + 20, stackH + 20], strip: [cx, y0, cw, sh], tray: [cx, by + B + 8, cw, best.trayH], grid };
+      } else {
+        const gw = B + 18 + best.trayW, stackH = sh + 8 + B, x0 = cx + (cw - gw) / 2, y0 = cy + Math.max(0, ch - stackH) * .25, by = y0 + sh + 8;
+        m = { mode: 'wide', B, bx: x0, by, top: [14, 10, W - 28, 50], side: [12, 70, sideW, H - 82],
+          panel: [x0 - 10, y0 - 10, gw + 20, stackH + 20], strip: [x0, y0, gw, sh], tray: [x0 + B + 18, by, best.trayW, B], grid };
+      }
     }
   }
   if (!m && (H >= W * .9 || keepPortrait(W))) { // màn dọc
@@ -634,8 +653,13 @@ function outline(flash) {
 /* ---------- Kéo thả ---------- */
 function hit(x, y) {
   if (x >= L.bx && x < L.bx + L.B && y >= L.by && y < L.by + L.B) {
-    const c = (x - L.bx) / L.cell | 0, r = (y - L.by) / L.cell | 0;
-    let top = -1; G.pos.forEach((p, k) => { if (p && p[0] === c && p[1] === r && (top < 0 || ((G.bz && G.bz[k]) || 0) >= ((G.bz && G.bz[top]) || 0))) top = k; }); return top; // mảnh nằm trên cùng
+    let top = -1; // mảnh nằm trên cùng tại điểm chạm
+    G.pos.forEach((p, k) => {
+      if (!p) return;
+      const px = L.bx + p[0] * L.cell, py = L.by + p[1] * L.cell;
+      if (x >= px && x < px + L.cell && y >= py && y < py + L.cell && (top < 0 || ((G.bz && G.bz[k]) || 0) >= ((G.bz && G.bz[top]) || 0))) top = k;
+    });
+    return top;
   }
   let best = -1;
   G.pos.forEach((p, i) => {
@@ -725,17 +749,39 @@ function trayDrop(i, d) {
   const top = Math.max(0, ...G.tz); G.tz[i] = top + 1;
   if (G.tz[i] > 34) { const o = G.tz.map((z, k) => [z, k]).filter(a => a[0] > 0).sort((a, b) => a[0] - b[0]); o.forEach((a, n) => G.tz[a[1]] = n + 1); }
 }
+// kéo sát chỗ đúng thì tự khít vào (chỉ mảnh đúng mới khít, mảnh sai nằm đúng chỗ thả)
+function snapGroup(ids) {
+  const TOL = .35, set = new Set(ids); let best = null;
+  for (const k of ids) {
+    const p = G.pos[k], r = k / N | 0, c = k % N;
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (c + dc < 0 || c + dc >= N || r + dr < 0 || r + dr >= N) continue;
+      const j = k + dr * N + dc, q = G.pos[j];
+      if (!q || set.has(j) || G.cl[j] === G.cl[k]) continue;
+      const ex = q[0] - dc, ey = q[1] - dr, dd = Math.hypot(p[0] - ex, p[1] - ey);
+      if (dd < TOL && (!best || dd < best.dd)) best = { dx: ex - p[0], dy: ey - p[1], dd };
+    }
+  }
+  if (!best) return;
+  const to = ids.map(k => [G.pos[k][0] + best.dx, G.pos[k][1] + best.dy]), E = 1e-6;
+  if (to.every(([x, y]) => x > -E && y > -E && x < N - 1 + E && y < N - 1 + E)) ids.forEach((k, n) => G.pos[k] = to[n]);
+}
 function drop(d) {
-  const i = d.i, col = Math.round((d.x - L.bx) / L.cell), row = Math.round((d.y - L.by) / L.cell);
-  const to = d.ids.map(k => [col + k % N - i % N, row + (k / N | 0) - (i / N | 0)]);
-  const inside = to.every(([c, r]) => c >= 0 && c < N && r >= 0 && r < N);
-  if (!inside) {
+  const i = d.i, ax = (d.x - L.bx) / L.cell, ay = (d.y - L.by) / L.cell;
+  const mx = d.x + L.cell / 2, my = d.y + L.cell / 2;
+  if (!(mx >= L.bx && mx <= L.bx + L.B && my >= L.by && my <= L.by + L.B)) {
     if (d.ids.length === 1 && inTray(d.x + L.cell / 2, d.y + d.lift + L.cell / 2)) { G.pos[i] = null; trayDrop(i, d); } // thả tự do trong khay
     return;
   }
-  // thả tự do: ghép sai vẫn đặt được, kể cả đè lên mảnh khác; chỉ ghép đúng mới dính và hiện viền xanh
+  // thả tự do ngay chỗ buông (giống khay), kể cả đè lên mảnh khác; chỉ ghép đúng mới khít, dính và hiện viền xanh
+  let to = d.ids.map(k => [ax + k % N - i % N, ay + (k / N | 0) - (i / N | 0)]);
+  const xs = to.map(t => t[0]), ys = to.map(t => t[1]);
+  const sx = Math.min(...xs) < 0 ? -Math.min(...xs) : Math.max(...xs) > N - 1 ? N - 1 - Math.max(...xs) : 0;
+  const sy = Math.min(...ys) < 0 ? -Math.min(...ys) : Math.max(...ys) > N - 1 ? N - 1 - Math.max(...ys) : 0;
+  to = to.map(t => [t[0] + sx, t[1] + sy]);
   d.ids.forEach((k, n) => { G.pos[k] = to[n]; if (G.tp) G.tp[k] = null; });
   G.bz = G.bz || Array(TOTAL).fill(0); const tb = Math.max(0, ...G.bz) + 1; d.ids.forEach(k => G.bz[k] = tb);
+  snapGroup(d.ids);
   if (merge(d.ids)) {
     beep(); const id = G.cl[i]; setTimeout(() => outline(id), 0); setTimeout(() => { if (!drag) outline(); }, 380); report();
     if (joined() === JOINS && G.mode === 'solo') { hud(); finish('win'); }
@@ -746,20 +792,15 @@ function useHint() {
   if (!G || G.over) return;
   if (HINTS - (G.hints || 0) <= 0) { toast('Hết lượt gợi ý'); return; }
   const size = {}; G.cl.forEach(c => size[c] = (size[c] || 0) + 1);
-  const at = {}; G.pos.forEach((p, k) => { if (p) at[p[0] + ',' + p[1]] = k; });
   const bad = new Set(), mark = k => G.cl.forEach((c, i) => { if (c === G.cl[k]) bad.add(i); });
-  G.pos.forEach((p, k) => {
-    if (!p) return;
-    for (const [dc, dr] of [[1, 0], [0, 1]]) {
-      const j = at[(p[0] + dc) + ',' + (p[1] + dr)];
-      if (j === undefined || G.cl[j] === G.cl[k]) continue;
-      const a = size[G.cl[k]], b = size[G.cl[j]];
-      if (a <= b) mark(k);
-      if (b <= a) mark(j);
-    }
-  });
-  const cellOf = {}; G.pos.forEach((p, k) => { if (p) (cellOf[p[0] + ',' + p[1]] = cellOf[p[0] + ',' + p[1]] || []).push(k); });
-  Object.values(cellOf).forEach(a => { if (a.length > 1) a.forEach(mark); });
+  const on = []; G.pos.forEach((p, k) => { if (p) on.push(k); });
+  for (let x = 0; x < on.length; x++) for (let y = x + 1; y < on.length; y++) {
+    const a = on[x], b = on[y]; if (G.cl[a] === G.cl[b]) continue;
+    const dx = Math.abs(G.pos[b][0] - G.pos[a][0]), dy = Math.abs(G.pos[b][1] - G.pos[a][1]);
+    const over = dx < .8 && dy < .8, touch = (Math.abs(dx - 1) < .3 && dy < .5) || (Math.abs(dy - 1) < .3 && dx < .5);
+    const neighbor = Math.abs((b / N | 0) - (a / N | 0)) + Math.abs(b % N - a % N) === 1;
+    if (over || (touch && !neighbor)) { const sa = size[G.cl[a]], sb = size[G.cl[b]]; if (sa <= sb) mark(a); if (sb <= sa) mark(b); }
+  }
   if (!bad.size) { toast('Chưa thấy mảnh nào đặt nhầm'); return; }
   G.hints = (G.hints || 0) + 1; save(); hud();
   bad.forEach(k => { els[k].classList.add('hintO'); setTimeout(() => els[k] && els[k].classList.remove('hintO'), 3000); });
@@ -778,7 +819,7 @@ function merge(ids) {
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       if (c + dc < 0 || c + dc >= N || r + dr < 0 || r + dr >= N) continue;
       const j = k + dr * N + dc, q = G.pos[j];
-      if (!q || G.cl[j] === G.cl[k] || q[0] !== p[0] + dc || q[1] !== p[1] + dr) continue;
+      if (!q || G.cl[j] === G.cl[k] || Math.abs(q[0] - (p[0] + dc)) > .02 || Math.abs(q[1] - (p[1] + dr)) > .02) continue;
       const old = G.cl[j], nw = G.cl[k]; G.cl = G.cl.map(v => v === old ? nw : v); any = true;
     }
   }
@@ -865,7 +906,7 @@ function finish(kind, sub, btns) {
   const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2 class="d3">${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
   <div class="rcard"><div class="rhead"><b>THỐNG KÊ VÁN</b><span class="tag">KẾT THÚC VÁN</span></div>
     <div class="tiles t4">${tile('Thời gian', fmt(used), 'var(--green)')}${tile('Tiến độ', p + '%', 'var(--cyan)')}${tile('Mối nối', j + '/' + JOINS, 'var(--yellow)')}${on ? tile('Đối thủ', (opp ? pct(opp.pct) : 0) + '%', 'var(--red)') : tile('Đổi ảnh', G.swaps + ' lần', 'var(--red)')}</div>
-    ${on ? '' : '<div class="sub">⏱ BÙ GIỜ · ' + (extra > 0 ? 'đã dùng ' + fmt(extra) + ' / ' + fmt(OT) : 'không cần dùng, còn nguyên ' + fmt(OT)) + '</div>'}
+    ${on ? '' : '<div class="sub">BÙ GIỜ: ' + (extra > 0 ? fmt(extra) + ' / ' + fmt(OT) : 'không dùng') + '</div>'}
     <div class="rrow" style="margin-top:10px"><i data-w="${p}" style="background:${p === 100 ? GREEN : CYAN}"></i><span class="nm">Tiến độ ghép</span><b>${p}%</b></div>
     ${on ? '<div class="sub">KẾT QUẢ ĐUA</div>' + raceRows() : rank >= 0 ? `<div class="sub">KỶ LỤC CỦA BẠN${rank === 0 ? ' · <span style="color:var(--gold)">KỶ LỤC MỚI!</span>' : ' · hạng #' + (rank + 1)}</div>` + bestRows(rank) : ''}
     <div class="pic">${m.url ? `<img src="${esc(m.url)}" alt="">` : ''}
