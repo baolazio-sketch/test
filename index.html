@@ -296,7 +296,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.4', VDATE = '07/12/2026';
+const VERSION = 'v3.5', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -609,10 +609,13 @@ function fixSlots() {
   let s = 0; todo.forEach(k => { while (used.has(s)) s++; used.add(s); G.ts[k] = s; });
 }
 function setT(i, x, y, size) { const k = size / U; els[i].style.transform = `translate(${x - M * k}px,${y - M * k}px) scale(${k})`; }
+// mảnh lẻ (chưa dính ai) luôn nằm TRÊN các cụm đã ghép: mảnh đặt sai không bao giờ bị mảnh đúng đè mất, luôn nhìn thấy và kéo ra được
+const joinedPiece = k => G.cl.some((c, j) => j !== k && c === G.cl[k]);
+const zbOf = k => ((G.bz && G.bz[k]) || 0) + (joinedPiece(k) ? 0 : 1e5);
 function place(i) {
   const [x, y, size] = spot(i); setT(i, x, y, size);
   const el = els[i], inTrayNow = !G.pos[i];
-  el.style.zIndex = inTrayNow ? 10 + Math.min(35, (G.tz && G.tz[i]) || 0) : 9 - Math.min(8, G.pos.reduce((n, p, k) => n + (p && ((G.bz && G.bz[k]) || 0) > ((G.bz && G.bz[i]) || 0) ? 1 : 0), 0));
+  el.style.zIndex = inTrayNow ? 10 + Math.min(35, (G.tz && G.tz[i]) || 0) : (joinedPiece(i) ? 4 : 9) - Math.min(joinedPiece(i) ? 3 : 4, G.pos.reduce((n, p, k) => n + (p && joinedPiece(k) === joinedPiece(i) && zbOf(k) > zbOf(i) ? 1 : 0), 0));
   let clip = '', hide = false;
   if (inTrayNow && L.scroll) { // cắt phần mảnh lòi ra ngoài khay khi cuộn
     const k = size / U, left = x - M * k, a = Math.max(0, (L.tx + L.e0 - left) / k), b = Math.max(0, (left + S * k - (L.tx + L.tw - L.e0)) / k);
@@ -657,7 +660,7 @@ function hit(x, y) {
     G.pos.forEach((p, k) => {
       if (!p) return;
       const px = L.bx + p[0] * L.cell, py = L.by + p[1] * L.cell;
-      if (x >= px && x < px + L.cell && y >= py && y < py + L.cell && (top < 0 || ((G.bz && G.bz[k]) || 0) >= ((G.bz && G.bz[top]) || 0))) top = k;
+      if (x >= px && x < px + L.cell && y >= py && y < py + L.cell && (top < 0 || zbOf(k) >= zbOf(top))) top = k;
     });
     return top;
   }
@@ -1040,14 +1043,28 @@ const report = () => { if (G && G.mode === 'online') send({ t: 'pct', v: joined(
 function remember(on) { try { on ? sessionStorage.setItem(KEY + '_on', '1') : sessionStorage.removeItem(KEY + '_on'); } catch (e) {} }
 function leave() { remember(false); if (ws) { const w = ws; ws = null; w.readyState === 1 && w.send('{"t":"leave"}'); w.close(); } online = null; }
 function waiting(text) { modal(`<h2 class="d3">${text}</h2>`, [['Thoát', () => { leave(); G = null; home(); }]]); }
-function join() {
-  if (!serverUrl()) return modal('<h2 class="d3">Chưa có server online</h2><p class="mut">Cần tạo server trên Render trước (xem HANDOFF.md).</p>', [['Về màn hình chính', home, true]]);
-  leave(); remember(true); waiting('Đang kết nối server...<br><small class="mut">Server miễn phí có thể mất khoảng 1 phút để thức.</small>');
+let retry = 0;
+function connect() { // mở kết nối; nếu rớt giữa ván (iPhone khóa màn hình, đổi app, đổi sóng) thì tự nối lại âm thầm, không hiện bảng che bàn
   const w = ws = new WebSocket(serverUrl());
   w.onopen = () => send({ t: 'join', id: pid() });
-  w.onmessage = e => onState(JSON.parse(e.data));
-  w.onclose = () => { if (ws !== w) return; ws = null; modal('<h2 class="d3">Mất kết nối</h2>', [['Vào lại', join, true], ['Màn hình chính', () => { remember(false); G = null; home(); }]]); };
+  w.onmessage = e => { retry = 0; onState(JSON.parse(e.data)); };
+  w.onclose = () => {
+    if (ws !== w) return; ws = null;
+    if (G && G.mode === 'online' && !G.over && retry < 10) { retry++; return void setTimeout(() => { if (!ws && G && G.mode === 'online' && !G.over) connect(); }, Math.min(retry, 5) * 800); }
+    modal('<h2 class="d3">Mất kết nối</h2>', [['Vào lại', join, true], ['Màn hình chính', () => { remember(false); G = null; home(); }]]);
+  };
 }
+function join() {
+  if (!serverUrl()) return modal('<h2 class="d3">Chưa có server online</h2><p class="mut">Cần tạo server trên Render trước (xem HANDOFF.md).</p>', [['Về màn hình chính', home, true]]);
+  leave(); remember(true); retry = 0; waiting('Đang kết nối server...<br><small class="mut">Server miễn phí có thể mất khoảng 1 phút để thức.</small>');
+  connect();
+}
+// iPhone/Android cất kết nối khi khóa màn hình hoặc chuyển app: quay lại trang là nối lại ngay để tiến độ hai bên chạy tiếp
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !ws || !G || G.mode !== 'online' || G.over) return;
+  const w = ws; ws = null; try { w.close(); } catch (e) {} retry = 0; connect();
+});
+window.addEventListener('online', () => { if (G && G.mode === 'online' && !G.over && !ws) { retry = 0; connect(); } });
 const gameLink = () => location.origin + location.pathname;
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 async function invite() {
@@ -1080,6 +1097,7 @@ async function onState(s) {
   const me = s.players.find(p => p.you), op = s.players.find(p => !p.you);
   opp = op ? { pct: op.pct, online: op.online } : null;
   hud();
+  if (s.phase === 'play' && me && G && G.mode === 'online' && me.pct !== joined() && s.now >= s.startsAt) report(); // server lệch với máy mình (do rớt mạng): gửi lại tiến độ
   if (s.phase === 'lobby') {
     if (G && G.over && !me.ready) return; // giữ bảng kết quả cho tới khi bấm Đấu lại
     lobby(me, op);
