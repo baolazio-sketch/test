@@ -258,7 +258,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
     <div class="card"><h4>HƯỚNG DẪN</h4><ul>
       <li>Kéo mảnh từ khay lên bàn ghép.</li>
       <li>Hai mảnh đúng cạnh nhau tự dính, hiện <b>viền xanh lá</b>.</li>
-      <li>Chỉ đặt cạnh nhau được khi khớp hình: lồi vào lõm.</li>
+      <li>Đặt mảnh tự do, kể cả đè lên nhau. Chỉ ghép đúng mới dính, hiện viền xanh lá.</li>
       <li>Kéo một mảnh trong cụm để dời cả cụm.</li>
       <li>Thả mảnh lẻ xuống khay để cất lại.</li>
       <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền <b>cam</b> 3 giây. Mỗi ván 2 lần.</li>
@@ -294,12 +294,12 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v2.7', VDATE = '06/12/2026';
+const VERSION = 'v2.8', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
 const SERVER = 'wss://xep-hinh-test.onrender.com';
-const N = 7, TOTAL = N * N, JOINS = TOTAL - 1, LIMIT = 15 * 60e3, KEY = 'xephinh_test_v1', U = 140, M = 36, S = U + 2 * M;
+const N = 7, TOTAL = N * N, JOINS = TOTAL - 1, LIMIT = 15 * 60e3, OT = 5 * 60e3, KEY = 'xephinh_test_v1', U = 140, M = 36, S = U + 2 * M;
 const $ = id => document.getElementById(id);
 const app = $('app'), fx = $('fx'), fx2 = $('fx2'), AR = 30;
 let G = null, els = [], L = { mode: '' }, drag = null, scrollX = 0, sound = true, ac, ws = null, online = null, skew = 0, busy = false;
@@ -442,7 +442,7 @@ function paintLd() {
   if (!$('ldF')) modal(`<div class="ld"><h2 class="d3">Đang chuẩn bị ván mới</h2>
     <div class="track"><div class="fillb" id="ldF"></div><div class="capy" id="ldC">${CAPY}</div></div>
     <div class="ldstep" id="ldS"></div>
-    <div class="tipbox"><b>Cách chơi nhanh</b><ol><li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li><li>Lồi khớp lõm, đúng chỗ là tự dính, hiện viền xanh lá.</li><li>Ghép đủ 48 mối nối trước khi hết 15 phút.</li></ol></div></div>`);
+    <div class="tipbox"><b>Cách chơi nhanh</b><ol><li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li><li>Lồi khớp lõm, đúng chỗ là tự dính, hiện viền xanh lá.</li><li>Ghép đủ 48 mối nối trước khi hết 15 phút (có thêm 5 phút bù giờ).</li></ol></div></div>`);
   $('ldF').style.width = p + '%'; $('ldC').style.left = `calc(${Math.max(p, 6)}% - 40px)`; $('ldS').textContent = step; painting = false;
 }
 
@@ -594,7 +594,7 @@ function setT(i, x, y, size) { const k = size / U; els[i].style.transform = `tra
 function place(i) {
   const [x, y, size] = spot(i); setT(i, x, y, size);
   const el = els[i], inTrayNow = !G.pos[i];
-  el.style.zIndex = inTrayNow ? 10 + Math.min(35, (G.tz && G.tz[i]) || 0) : 5;
+  el.style.zIndex = inTrayNow ? 10 + Math.min(35, (G.tz && G.tz[i]) || 0) : 9 - Math.min(8, G.pos.reduce((n, p, k) => n + (p && ((G.bz && G.bz[k]) || 0) > ((G.bz && G.bz[i]) || 0) ? 1 : 0), 0));
   let clip = '', hide = false;
   if (inTrayNow && L.scroll) { // cắt phần mảnh lòi ra ngoài khay khi cuộn
     const k = size / U, left = x - M * k, a = Math.max(0, (L.tx + L.e0 - left) / k), b = Math.max(0, (left + S * k - (L.tx + L.tw - L.e0)) / k);
@@ -603,13 +603,10 @@ function place(i) {
   el.style.clipPath = clip; el.style.visibility = hide ? 'hidden' : '';
 }
 const clearFx = () => fx.getContext('2d').clearRect(0, 0, fx.width, fx.height);
-// viền xanh lá quanh cụm ghép đúng + chấm ô trống trên bàn và trong khay
+// viền xanh lá quanh cụm ghép đúng + chấm ô trống trong khay (bàn xếp không còn chấm)
 function outline(flash) {
   const g = fx.getContext('2d'); clearFx();
   if (!G || !els.length) return;
-  const taken = new Set(G.pos.map((p, i) => p && !(drag && drag.ids && drag.ids.includes(i)) ? p[0] + ',' + p[1] : '').filter(Boolean));
-  g.fillStyle = '#2f5d96';
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!taken.has(c + ',' + r)) { g.beginPath(); g.arc(L.bx + (c + .5) * L.cell, L.by + (r + .5) * L.cell, 2.5, 0, 7); g.fill(); }
   g.save(); g.beginPath(); g.rect(L.tx + L.e0, L.ty, L.tw - 2 * L.e0, L.th); g.clip(); g.fillStyle = '#2d4f80';
   for (let s = 0; s < TOTAL; s++) {
     const id = L.inv[s];
@@ -638,7 +635,7 @@ function outline(flash) {
 function hit(x, y) {
   if (x >= L.bx && x < L.bx + L.B && y >= L.by && y < L.by + L.B) {
     const c = (x - L.bx) / L.cell | 0, r = (y - L.by) / L.cell | 0;
-    return G.pos.findIndex(p => p && p[0] === c && p[1] === r);
+    let top = -1; G.pos.forEach((p, k) => { if (p && p[0] === c && p[1] === r && (top < 0 || ((G.bz && G.bz[k]) || 0) >= ((G.bz && G.bz[top]) || 0))) top = k; }); return top; // mảnh nằm trên cùng
   }
   let best = -1;
   G.pos.forEach((p, i) => {
@@ -709,7 +706,7 @@ function endDrag(e) {
   if (d.mode !== 'move') return;
   d.ids.forEach(k => els[k].classList.remove('drag'));
   if (e.type === 'pointerup' && d.x !== undefined && G && !G.over) drop(d);
-  d.ids.forEach(place); outline(); hud(); save();
+  G.pos.forEach((p, k) => { if (p || d.ids.includes(k)) place(k); }); outline(); hud(); save();
 }
 function cancelDrag() {
   const d = drag; drag = null; glow(); if (!d) return;
@@ -736,21 +733,9 @@ function drop(d) {
     if (d.ids.length === 1 && inTray(d.x + L.cell / 2, d.y + d.lift + L.cell / 2)) { G.pos[i] = null; trayDrop(i, d); } // thả tự do trong khay
     return;
   }
-  const occ = G.pos.map((p, k) => p && !d.ids.includes(k) && to.some(t => t[0] === p[0] && t[1] === p[1]) ? k : -1).filter(k => k >= 0);
-  if (occ.some(k => G.cl.filter(c => c === G.cl[k]).length > 1)) return; // không đè lên cụm
-  // chỉ đặt sát nhau khi khớp hình: lồi gặp lõm (cạnh phẳng chỉ gặp cạnh phẳng)
-  const at = {}; G.pos.forEach((p, k) => { if (p && !d.ids.includes(k) && !occ.includes(k)) at[p[0] + ',' + p[1]] = k; });
-  const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  for (let n = 0; n < d.ids.length; n++) {
-    const k = d.ids[n], [c, r] = to[n];
-    for (let e = 0; e < 4; e++) {
-      const j = at[(c + DIR[e][0]) + ',' + (r + DIR[e][1])];
-      if (j !== undefined && L.edges[k][e] !== -L.edges[j][(e + 2) % 4]) { reject(d.ids); return; }
-    }
-  }
-  occ.forEach(k => { G.pos[k] = null; if (G.tp) G.tp[k] = null; });
+  // thả tự do: ghép sai vẫn đặt được, kể cả đè lên mảnh khác; chỉ ghép đúng mới dính và hiện viền xanh
   d.ids.forEach((k, n) => { G.pos[k] = to[n]; if (G.tp) G.tp[k] = null; });
-  occ.forEach(place);
+  G.bz = G.bz || Array(TOTAL).fill(0); const tb = Math.max(0, ...G.bz) + 1; d.ids.forEach(k => G.bz[k] = tb);
   if (merge(d.ids)) {
     beep(); const id = G.cl[i]; setTimeout(() => outline(id), 0); setTimeout(() => { if (!drag) outline(); }, 380); report();
     if (joined() === JOINS && G.mode === 'solo') { hud(); finish('win'); }
@@ -773,6 +758,8 @@ function useHint() {
       if (b <= a) mark(j);
     }
   });
+  const cellOf = {}; G.pos.forEach((p, k) => { if (p) (cellOf[p[0] + ',' + p[1]] = cellOf[p[0] + ',' + p[1]] || []).push(k); });
+  Object.values(cellOf).forEach(a => { if (a.length > 1) a.forEach(mark); });
   if (!bad.size) { toast('Chưa thấy mảnh nào đặt nhầm'); return; }
   G.hints = (G.hints || 0) + 1; save(); hud();
   bad.forEach(k => { els[k].classList.add('hintO'); setTimeout(() => els[k] && els[k].classList.remove('hintO'), 3000); });
@@ -845,11 +832,13 @@ function hud() {
 }
 function tick() {
   if (!G) return;
-  const left = G.over ? 0 : G.end - now(), pill = $('pill');
-  if (!G.over) $('time').textContent = fmt(left);
-  $('tbar').style.width = Math.max(0, Math.min(100, left / LIMIT * 100)) + '%';
-  pill.className = left > 5 * 60e3 ? '' : left > 2 * 60e3 ? 'warn' : 'danger';
-  if (!G.over && left <= 0 && G.mode === 'solo') finish('lose');
+  const solo = G.mode === 'solo', left = G.over ? 0 : G.end - now(), pill = $('pill');
+  const ot = solo && !G.over && left <= 0, otLeft = G.end + OT - now(); // bù giờ 5 phút (chỉ chơi 1 mình)
+  if (ot && !G.otNote) { G.otNote = true; save(); toast('Hết 15 phút! Bù giờ thêm 5 phút'); }
+  if (!G.over) $('time').textContent = ot ? 'BÙ ' + fmt(otLeft) : fmt(left);
+  $('tbar').style.width = Math.max(0, Math.min(100, ot ? otLeft / OT * 100 : left / LIMIT * 100)) + '%';
+  pill.className = ot ? 'danger' : left > 5 * 60e3 ? '' : left > 2 * 60e3 ? 'warn' : 'danger';
+  if (!G.over && ot && otLeft <= 0) finish('lose');
 }
 setInterval(tick, 250);
 
@@ -867,15 +856,16 @@ function finish(kind, sub, btns) {
   if (!G || G.over) return;
   if (drag) cancelDrag();
   G.over = true;
-  const used = Math.min(LIMIT, LIMIT - Math.max(0, G.end - now())), j = joined(), p = pct(j), on = G.mode === 'online', m = G.meta || {};
+  const cap = G.mode === 'online' ? 0 : OT, used = Math.min(LIMIT + cap, LIMIT + cap - Math.max(0, G.end + cap - now())), extra = Math.max(0, used - LIMIT), j = joined(), p = pct(j), on = G.mode === 'online', m = G.meta || {};
   const rank = kind === 'win' && !on ? addBest(used) : -1;
   save(); hud(); tick(); showHint();
   const K = { win: on ? ['CHIẾN THẮNG', 'y', 'BẠN THẮNG!'] : ['HOÀN THÀNH', 'g', 'HOÀN THÀNH!'], lose: ['BỊ LOẠI', 'r', 'BẠN ĐÃ DỪNG BƯỚC!'], draw: ['HÒA', 'c', 'HÒA!'] }[kind];
-  if (!sub) sub = kind === 'win' ? 'Bạn đã ghép xong bức ảnh.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong 15 phút.';
+  if (!sub) sub = kind === 'win' ? 'Bạn đã ghép xong bức ảnh.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong ' + (on ? '15 phút.' : '15 phút và 5 phút bù giờ.');
   const link = /^https:\/\//.test(m.page || '') ? m.page : '';
   const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2 class="d3">${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
   <div class="rcard"><div class="rhead"><b>THỐNG KÊ VÁN</b><span class="tag">KẾT THÚC VÁN</span></div>
     <div class="tiles t4">${tile('Thời gian', fmt(used), 'var(--green)')}${tile('Tiến độ', p + '%', 'var(--cyan)')}${tile('Mối nối', j + '/' + JOINS, 'var(--yellow)')}${on ? tile('Đối thủ', (opp ? pct(opp.pct) : 0) + '%', 'var(--red)') : tile('Đổi ảnh', G.swaps + ' lần', 'var(--red)')}</div>
+    ${on ? '' : '<div class="sub">⏱ BÙ GIỜ · ' + (extra > 0 ? 'đã dùng ' + fmt(extra) + ' / ' + fmt(OT) : 'không cần dùng, còn nguyên ' + fmt(OT)) + '</div>'}
     <div class="rrow" style="margin-top:10px"><i data-w="${p}" style="background:${p === 100 ? GREEN : CYAN}"></i><span class="nm">Tiến độ ghép</span><b>${p}%</b></div>
     ${on ? '<div class="sub">KẾT QUẢ ĐUA</div>' + raceRows() : rank >= 0 ? `<div class="sub">KỶ LỤC CỦA BẠN${rank === 0 ? ' · <span style="color:var(--gold)">KỶ LỤC MỚI!</span>' : ' · hạng #' + (rank + 1)}</div>` + bestRows(rank) : ''}
     <div class="pic">${m.url ? `<img src="${esc(m.url)}" alt="">` : ''}
@@ -907,7 +897,7 @@ function home() {
   $('home').style.display = 'block'; app.classList.remove('on');
   const playing = G && !G.over && G.mode === 'solo';
   $('hCont').style.display = playing ? '' : 'none';
-  if (playing) $('hContT').textContent = 'Còn ' + fmt(G.end - now()) + ' · đã ghép ' + pct(joined()) + '%';
+  if (playing) $('hContT').textContent = (G.end - now() > 0 ? 'Còn ' + fmt(G.end - now()) : 'Bù giờ ' + fmt(G.end + OT - now())) + ' · đã ghép ' + pct(joined()) + '%';
   const b = bests(); $('hRec').innerHTML = b.length ? '🏆 Kỷ lục của bạn: ' + fmt(b[0].t) : '';
   $('hVer').textContent = 'Phiên bản ' + VERSION + ' · cập nhật ' + VDATE;
   setTimeout(prefetch, 1200);
@@ -938,11 +928,11 @@ function toggleSound() { sound = !sound; $('bSound').textContent = $('hSound').t
 function help() {
   modal(`<h2 class="d3">Hướng dẫn</h2><ul>
     <li>Chạm vào mảnh rồi kéo theo hướng bất kỳ lên bàn ghép. Mảnh đang cầm có viền xanh neon.</li>
-    <li>Hai mảnh đúng cạnh nhau tự dính, hiện viền xanh lá. Chỉ đặt sát nhau được khi khớp hình (lồi vào lõm).</li>
+    <li>Hai mảnh đúng cạnh nhau tự dính, hiện viền xanh lá. Ghép sai thì mảnh vẫn nằm đó (kể cả đè lên nhau), game không báo lỗi.</li>
     <li>Khay nhiều mảnh: bấm ◀ ▶ hoặc vuốt vào khoảng trống để cuộn.</li>
     <li>Kéo một mảnh trong cụm để dời cả cụm. Thả mảnh lẻ xuống khay để cất lại.</li>
     <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền cam 3 giây. Mỗi ván có 2 lần.</li>
-    <li>Có 15 phút. Ghép đủ ${JOINS} mối nối là hoàn thành.</li>
+    <li>Có 15 phút, hết giờ được bù thêm 5 phút. Ghép đủ ${JOINS} mối nối là hoàn thành.</li>
     <li>Chơi 1 mình: nút "Đổi ảnh" đổi sang ảnh khác, đồng hồ về 15:00.</li>
     <li>Online: 2 người cùng một ảnh, ai ghép xong trước thắng. Hết giờ thì ai nhiều % hơn thắng.</li>
     <li>Lỡ tải lại trang (F5) hay đóng rồi mở lại link vẫn chơi tiếp được. Ván đã kết thúc thì về màn hình chính.</li>
@@ -959,12 +949,12 @@ const INFO = {
     <li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li>
     <li>Đang cầm: <b class="neo">viền xanh neon</b>.</li>
     <li>Đặt đúng chỗ cạnh mảnh hàng xóm: tự dính, hiện <b class="ok">viền xanh lá</b>.</li>
-    <li>Không khớp hình (lồi gặp lồi, lõm gặp lõm): mảnh <b class="no">nháy đỏ</b> và bật về.</li>
+    <li>Đặt sai hoặc đè lên mảnh khác: mảnh vẫn nằm đó, không báo lỗi, không dính.</li>
     <li>Khớp hình nhưng sai chỗ: mảnh nằm đó nhưng không dính.</li>
     <li>Ghép đủ <b>48 mối nối</b> là hoàn thành.</li></ul>`],
   time: ['⏱ 15 phút', `<p>Đồng hồ đếm ngược <b>15:00</b> ngay khi vào ván, vẫn chạy khi mở menu hoặc tải lại trang.</p><ul>
     <li><b class="ok">Xanh</b>: còn trên 5 phút. <b class="yel">Vàng</b>: 2 đến 5 phút. <b class="no">Đỏ nhấp nháy</b>: dưới 2 phút.</li>
-    <li>Hết giờ mà chưa ghép xong là thua.</li>
+    <li>Hết 15 phút được <b>bù giờ 5 phút</b> (đồng hồ hiện chữ BÙ). Hết cả bù giờ mà chưa ghép xong là thua.</li>
     <li>Kết thúc ván hiện bảng tổng hợp: thời gian, % hoàn thành, số mối nối, số lần đổi ảnh, tên ảnh, tác giả, chủ đề, mô tả và link ảnh gốc.</li>
     <li>Ván thắng được lưu vào 🏆 Kỷ lục (5 ván nhanh nhất).</li></ul>`],
   image: ['🖼 Ảnh mới mỗi ván', `<p>Ảnh <b>không do AI vẽ hay AI chọn</b>. Game tự bốc ngẫu nhiên từ kho <b>“Ảnh chọn lọc” của Wikimedia Commons</b>: những bức được cộng đồng bình chọn là đẹp và chất lượng cao, được phép dùng miễn phí.</p><ul>
@@ -974,7 +964,7 @@ const INFO = {
     <li>Cuối ván có tên ảnh, tác giả và link xem ảnh gốc.</li></ul><small>Nguồn: commons.wikimedia.org</small>`],
   duel: ['⚔️ Đấu 1 vs 1', `<p>Hai người cùng ghép <b>một bức ảnh</b>, mảnh cắt giống hệt nhau, ai nhanh hơn thắng.</p><ul>
     <li><b>Cách vào:</b> bấm “Online 1 vs 1” → bấm <b>📤 Mời bạn</b> gửi link → bạn mở link, bấm “Online 1 vs 1” → cùng bấm “Sẵn sàng” → đếm 3-2-1 rồi bắt đầu.</li>
-    <li><b>Thời gian:</b> 15 phút như chơi 1 mình.</li>
+    <li><b>Thời gian:</b> 15 phút, không có bù giờ.</li>
     <li>Ai ghép xong trước là thắng. Hết giờ thì ai nhiều % hơn thắng, bằng nhau là hòa.</li>
     <li>Luôn thấy thanh % của đối thủ trong lúc chơi.</li>
     <li>Rớt mạng có 60 giây để vào lại. Phòng chỉ cho 2 người.</li></ul><small>Lần đầu vào có thể chờ khoảng 1 phút để server thức dậy.</small>`]
@@ -1071,7 +1061,7 @@ layout();
   if (on && serverUrl()) return join();
   let old = null; try { old = JSON.parse(store(KEY) || 'null'); } catch (e) {}
   if (old && old.mode === 'solo' && old.pos && old.pos.length === TOTAL) {
-    if (old.end <= Date.now()) { store(KEY, null); return home(); }
+    if (old.end + OT <= Date.now()) { store(KEY, null); return home(); }
     try { const img = await loadImg(old.meta.url); G = old; build(img); return; } catch (e) { store(KEY, null); }
   }
   home();
