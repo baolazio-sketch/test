@@ -294,7 +294,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v2.9', VDATE = '07/12/2026';
+const VERSION = 'v3.0', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -496,8 +496,9 @@ function layout(anim) {
   const W = app.clientWidth, H = app.clientHeight - ($('sa').offsetHeight || 0), touch = coarse();
   const on = G && G.mode === 'online';
   let m = null;
-  if (W >= 900) { // màn rộng: bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
-    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, cx = sideW + 26, cw = W - cx - 16, cy = 70, ch = H - cy - 14, sh = 46, pad = 12, BMAX = 1100;
+  if (W >= 900) { // màn rộng: cột trái và khung chính cùng mép trên/dưới, bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
+    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, pL = sideW + 24, pW = W - 12 - pL, cx = pL + 10, cw = pW - 20, cy = 70, sh = 46, pad = 12, BMAX = 1300;
+    const pH = H - 12 - cy, ch = pH - 20; // khung chính cao bằng cột trái (cùng mép trên, cùng mép dưới)
     let best = null;
     const consider = (kind, rows, cols, slot, B, trayW, trayH) => {
       if (slot < 40 || B / N < 46) return;
@@ -506,10 +507,10 @@ function layout(anim) {
     };
     for (let rows = 2; rows <= 8; rows++) { // khay nằm dưới bàn ghép
       const cols = Math.ceil(TOTAL / rows), slot = Math.min((cw - 2 * pad) / cols, 92), trayH = rows * slot + 2 * pad;
-      consider('stack', rows, cols, slot, Math.min(ch - sh - trayH - 18, cw - 24, BMAX), cw, trayH);
+      consider('stack', rows, cols, slot, Math.min(ch - sh - 16 - trayH, cw, BMAX), cw, trayH);
     }
     for (let cols = 2; cols <= 10; cols++) { // khay nằm bên phải bàn ghép, xếp theo cột dọc
-      const rows = Math.ceil(TOTAL / cols), Bh = Math.min(ch - sh - 16, BMAX);
+      const rows = Math.ceil(TOTAL / cols), Bh = Math.min(ch - sh - 8, BMAX);
       for (let s = 92; s >= 40; s -= 2) {
         const trayW = cols * s + 2 * pad, trayHs = rows * s + 2 * pad;
         if (trayHs > Bh) continue;
@@ -520,15 +521,13 @@ function layout(anim) {
       }
     }
     if (best) {
-      const B = best.B, grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
-      if (best.kind === 'stack') {
-        const stackH = sh + 8 + B + 8 + best.trayH, y0 = cy + Math.max(0, ch - stackH) * .25, by = y0 + sh + 8;
-        m = { mode: 'wide', B, bx: cx + (cw - B) / 2, by, top: [14, 10, W - 28, 50], side: [12, 70, sideW, H - 82],
-          panel: [cx - 10, y0 - 10, cw + 20, stackH + 20], strip: [cx, y0, cw, sh], tray: [cx, by + B + 8, cw, best.trayH], grid };
+      const B = best.B, y0 = cy + 10, by = y0 + sh + 8, grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
+      const common = { mode: 'wide', B, by, top: [14, 10, W - 28, 50], side: [12, cy, sideW, H - 12 - cy], panel: [pL, cy, pW, pH], strip: [cx, y0, cw, sh], grid };
+      if (best.kind === 'stack') { // khay lấp đầy phần còn lại của khung
+        const ty0 = by + B + 8;
+        m = { ...common, bx: cx + (cw - B) / 2, tray: [cx, ty0, cw, cy + pH - 10 - ty0] };
       } else {
-        const gw = B + 18 + best.trayW, stackH = sh + 8 + B, x0 = cx + (cw - gw) / 2, y0 = cy + Math.max(0, ch - stackH) * .25, by = y0 + sh + 8;
-        m = { mode: 'wide', B, bx: x0, by, top: [14, 10, W - 28, 50], side: [12, 70, sideW, H - 82],
-          panel: [x0 - 10, y0 - 10, gw + 20, stackH + 20], strip: [x0, y0, gw, sh], tray: [x0 + B + 18, by, best.trayW, B], grid };
+        m = { ...common, bx: cx, tray: [cx + B + 18, by, cw - B - 18, B] };
       }
     }
   }
@@ -742,8 +741,23 @@ app.addEventListener('pointercancel', endDrag);
 app.addEventListener('wheel', e => { if (G && L.maxScroll && !drag && inTray(e.clientX, e.clientY)) scrollTray(scrollX + e.deltaY + e.deltaX); }, { passive: true });
 function trayDrop(i, d) {
   const size = L.slot * (L.mode === 'wide' ? .66 : .62), h = size / 2 + 3;
-  const cx = Math.max(L.tx + L.e0 + h, Math.min(L.tx + L.tw - L.e0 - h, d.x + L.cell / 2));
-  const cy = Math.max(L.ty + h, Math.min(L.ty + L.th - h, d.y + L.cell / 2));
+  const minX = L.tx + L.e0 + h, maxX = L.tx + L.tw - L.e0 - h, minY = L.ty + h, maxY = L.ty + L.th - h;
+  let cx = Math.max(minX, Math.min(maxX, d.x + L.cell / 2)), cy = Math.max(minY, Math.min(maxY, d.y + L.cell / 2));
+  // thả tự do nhưng cố định, không đè lên mảnh khác trong khay: vướng thì dạt sang chỗ trống gần nhất
+  const others = []; G.pos.forEach((p, k) => { if (!p && k !== i) { const [x, y, s] = spot(k); others.push([x + s / 2, y + s / 2]); } });
+  const gap = size * 1.06, free = (x, y) => others.every(o => Math.abs(o[0] - x) >= gap || Math.abs(o[1] - y) >= gap);
+  if (!free(cx, cy)) {
+    const step = size / 8; let found = null;
+    for (let rad = 1; rad <= 80 && !found; rad++) {
+      const r = rad * step, n = Math.max(8, Math.ceil(2 * Math.PI * r / step)); let bd = 1e9;
+      for (let a = 0; a < n; a++) {
+        const x = cx + r * Math.cos(2 * Math.PI * a / n), y = cy + r * Math.sin(2 * Math.PI * a / n);
+        if (x < minX || x > maxX || y < minY || y > maxY || !free(x, y)) continue;
+        const dd = Math.hypot(x - cx, y - cy); if (dd < bd) { bd = dd; found = [x, y]; }
+      }
+    }
+    if (found) [cx, cy] = found;
+  }
   G.tp = G.tp || Array(TOTAL).fill(null); G.tz = G.tz || Array(TOTAL).fill(0);
   G.tp[i] = [(cx - L.tx - L.gx + scrollX) / L.slot, (cy - L.ty - L.gy) / L.slot];
   const top = Math.max(0, ...G.tz); G.tz[i] = top + 1;
