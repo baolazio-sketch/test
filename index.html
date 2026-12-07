@@ -296,7 +296,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.3', VDATE = '07/12/2026';
+const VERSION = 'v3.4', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -499,23 +499,23 @@ function layout(anim) {
   const on = G && G.mode === 'online';
   let m = null;
   if (W >= 900) { // màn rộng: cột trái và khung chính cùng mép trên/dưới, bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
-    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, pL = sideW + 24, pW = W - 12 - pL, cx = pL + 10, cw = pW - 20, cy = 70, sh = 46, pad = 12, BMAX = 840; // bàn tối đa 840px (ô 120px) để ảnh không bị phóng quá lớn mà vỡ
+    const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, pL = sideW + 24, pW = W - 12 - pL, cx = pL + 10, cw = pW - 20, cy = 70, sh = 46, pad = 12, BMAX = 924; // bàn tối đa 924px (ô 132px)
     const pH = H - 12 - cy, ch = pH - 20; // khung chính cao bằng cột trái (cùng mép trên, cùng mép dưới)
     // Tỉ lệ đo từ ảnh mẫu: bàn vuông; khay rộng ≈ 1.84 × cạnh bàn, cao ≈ 0.71 × cạnh bàn → bàn (khung chính) luôn lớn hơn khay
-    const avail = ch - sh - 16, GAP = 8, RW = 1.84, RH = .71;
+    const avail = ch - sh - 16, RW = 1.84, RH = .62, gapOf = B => Math.round(B * .035) + 6;
     let best = null;
-    for (let B = Math.min((avail - GAP) / (1 + RH), cw, BMAX); B >= 46 * N - 1 || !best; B -= 4) {
-      const tw = Math.min(cw, Math.round(RW * B)), th = Math.min(avail - GAP - B, Math.round((RH + .1) * B));
+    for (let B = Math.min((avail - gapOf(600)) / (1 + RH), cw, BMAX); B >= 46 * N - 1 || !best; B -= 4) {
+      const GAP = gapOf(B), tw = Math.min(cw, Math.round(RW * B)), th = Math.min(avail - GAP - B, Math.round((RH + .16) * B));
       let pick = null;
       for (let rows = 2; rows <= 8; rows++) {
         const cols = Math.ceil(TOTAL / rows), slot = Math.min((tw - 2 * pad) / cols, (th - 2 * pad) / rows, 120);
         if (!pick || slot > pick.slot) pick = { rows, cols, slot };
       }
-      if (pick && pick.slot >= Math.max(40, .85 * B / N)) { best = { ...pick, B, tw, th }; break; }
-      if (B < 46 * N) { if (pick) best = { ...pick, B, tw, th }; break; }
+      if (pick && pick.slot >= Math.max(40, .85 * B / N)) { best = { ...pick, B, tw, th, GAP }; break; }
+      if (B < 46 * N) { if (pick) best = { ...pick, B, tw, th, GAP }; break; }
     }
     if (best) {
-      const B = best.B, y0 = cy + 10, by = y0 + sh + 8, grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
+      const B = best.B, GAP = best.GAP, y0 = cy + 10, by = y0 + sh + 8 + Math.max(0, Math.floor((avail - GAP - B - best.th) / 2)), grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
       m = { mode: 'wide', B, by, top: [14, 10, W - 28, 50], side: [12, cy, sideW, H - 12 - cy], panel: [pL, cy, pW, pH], strip: [cx, y0, cw, sh], grid,
         bx: cx + (cw - B) / 2, tray: [cx + (cw - best.tw) / 2, by + B + GAP, best.tw, best.th] };
     }
