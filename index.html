@@ -31,7 +31,8 @@ canvas.p{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none
 canvas.p.drag{transition:none;z-index:50!important;filter:drop-shadow(0 10px 12px #000a)}
 canvas.p.bad{filter:drop-shadow(0 0 10px #f43f5e) drop-shadow(0 0 4px #f43f5e)}
 canvas.p.hintO{filter:drop-shadow(0 0 3px #fb923c) drop-shadow(0 0 3px #fb923c) drop-shadow(0 0 10px #f97316)}
-#fx,#fx2{position:absolute;left:0;top:0;pointer-events:none;z-index:20}
+#fx0,#fx,#fx2{position:absolute;left:0;top:0;pointer-events:none;z-index:20}
+#fx0{z-index:8}
 #fx2{z-index:60}
 .tarr{z-index:30;padding:0!important;width:26px;height:46px;border-radius:9px!important;background:#13305add!important;font-size:13px!important;transition:opacity .2s}
 #app.anim canvas.p{transition:transform .32s ease}
@@ -271,6 +272,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
   </div>
   <div class="box" id="board"></div>
   <div class="box" id="tray"></div>
+  <canvas id="fx0"></canvas>
   <canvas id="fx"></canvas>
   <canvas id="fx2"></canvas>
   <button id="aL" class="ui abs tarr" aria-label="Cuộn trái">◀</button><button id="aR" class="ui abs tarr" aria-label="Cuộn phải">▶</button>
@@ -294,14 +296,14 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.0', VDATE = '07/12/2026';
+const VERSION = 'v3.1', VDATE = '07/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
 const SERVER = 'wss://xep-hinh-test.onrender.com';
 const N = 7, TOTAL = N * N, JOINS = TOTAL - 1, LIMIT = 15 * 60e3, OT = 5 * 60e3, KEY = 'xephinh_test_v1', U = 140, M = 36, S = U + 2 * M;
 const $ = id => document.getElementById(id);
-const app = $('app'), fx = $('fx'), fx2 = $('fx2'), AR = 30;
+const app = $('app'), fx0 = $('fx0'), fx = $('fx'), fx2 = $('fx2'), AR = 30;
 let G = null, els = [], L = { mode: '' }, drag = null, scrollX = 0, sound = true, ac, ws = null, online = null, skew = 0, busy = false;
 let opp = null; // { pct, online }
 let atHome = false, pre = null;
@@ -556,13 +558,13 @@ function layout(anim) {
   put($('aL'), L.maxScroll ? [tx + 3, ty + (th - ah) / 2, 24, ah] : null); put($('aR'), L.maxScroll ? [tx + tw - 27, ty + (th - ah) / 2, 24, ah] : null);
   arrows();
   const d = devicePixelRatio || 1, FH = app.clientHeight;
-  [fx, fx2].forEach(c => {
+  [fx0, fx, fx2].forEach(c => {
     if (c.width !== Math.round(W * d) || c.height !== Math.round(FH * d)) { c.width = Math.round(W * d); c.height = Math.round(FH * d); c.style.width = W + 'px'; c.style.height = FH + 'px'; }
     c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
   });
   showHint();
   hud();
-  if (G) els.forEach((_, i) => place(i));
+  if (G) { fixSlots(); els.forEach((_, i) => place(i)); }
   anim ? clearFx() : outline();
 }
 let rt, at;
@@ -603,10 +605,21 @@ $('hintX').onclick = () => { if (G) { G.hintOff = true; save(); showHint(); } };
 function spot(i) {
   const p = G.pos[i];
   if (p) return [L.bx + p[0] * L.cell, L.by + p[1] * L.cell, L.cell];
-  const s = L.ord[i], col = L.scroll ? s / L.rows | 0 : s % L.cols, row = L.scroll ? s % L.rows : s / L.cols | 0;
-  const size = L.slot * (L.mode === 'wide' ? .66 : .62), f = G.tp && G.tp[i];
-  const cx = L.tx + L.gx + ((f ? f[0] : col + .5)) * L.slot - scrollX, cy = L.ty + L.gy + ((f ? f[1] : row + .5)) * L.slot;
+  const size = L.slot * (L.mode === 'wide' ? .66 : .62), [cx, cy] = slotXY(slotOf(i));
   return [cx - size / 2, cy - size / 2, size];
+}
+// khay nguyên liệu: mỗi mảnh treo ở một móc (chấm). slotOf = số móc của mảnh, slotXY = toạ độ tâm móc
+const slotOf = i => (G.ts && G.ts[i] != null) ? G.ts[i] : L.ord[i];
+function slotXY(s) {
+  const col = L.scroll ? s / L.rows | 0 : s % L.cols, row = L.scroll ? s % L.rows : s / L.cols | 0;
+  return [L.tx + L.gx + (col + .5) * L.slot - scrollX, L.ty + L.gy + (row + .5) * L.slot];
+}
+// sau khi đổi bố cục: mảnh nào mất móc hoặc trùng móc thì treo vào móc trống đầu tiên
+function fixSlots() {
+  if (!G || !L.ord) return;
+  const NS = L.cols * L.rows, used = new Set(), todo = []; G.ts = G.ts || Array(TOTAL).fill(null);
+  G.pos.forEach((p, k) => { if (p) return; const s = slotOf(k); if (s < NS && !used.has(s)) { used.add(s); G.ts[k] = s; } else todo.push(k); });
+  let s = 0; todo.forEach(k => { while (used.has(s)) s++; used.add(s); G.ts[k] = s; });
 }
 function setT(i, x, y, size) { const k = size / U; els[i].style.transform = `translate(${x - M * k}px,${y - M * k}px) scale(${k})`; }
 function place(i) {
@@ -620,19 +633,20 @@ function place(i) {
   }
   el.style.clipPath = clip; el.style.visibility = hide ? 'hidden' : '';
 }
-const clearFx = () => fx.getContext('2d').clearRect(0, 0, fx.width, fx.height);
-// viền xanh lá quanh cụm ghép đúng + chấm ô trống trong khay (bàn xếp không còn chấm)
+const clearFx = () => { fx.getContext('2d').clearRect(0, 0, fx.width, fx.height); fx0.getContext('2d').clearRect(0, 0, fx0.width, fx0.height); };
+// chấm = móc treo mảnh: vẽ đủ mọi móc trong khay (kể cả móc trống), nằm dưới mảnh ghép
+function dots() {
+  const g = fx0.getContext('2d');
+  if (!G || !els.length || !L.cols) return;
+  g.save(); g.beginPath(); g.rect(L.tx + L.e0, L.ty, L.tw - 2 * L.e0, L.th); g.clip(); g.fillStyle = '#2d4f80';
+  for (let s = 0; s < L.cols * L.rows; s++) { const [x, y] = slotXY(s); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  g.restore();
+}
+// viền xanh lá quanh cụm ghép đúng + vẽ móc (chấm) của khay (bàn xếp không có chấm)
 function outline(flash) {
   const g = fx.getContext('2d'); clearFx();
   if (!G || !els.length) return;
-  g.save(); g.beginPath(); g.rect(L.tx + L.e0, L.ty, L.tw - 2 * L.e0, L.th); g.clip(); g.fillStyle = '#2d4f80';
-  for (let s = 0; s < TOTAL; s++) {
-    const id = L.inv[s];
-    if (!G.pos[id] && !(drag && drag.ids && drag.ids.includes(id))) continue;
-    const col = L.scroll ? s / L.rows | 0 : s % L.cols, row = L.scroll ? s % L.rows : s / L.cols | 0;
-    g.beginPath(); g.arc(L.tx + L.gx + (col + .5) * L.slot - scrollX, L.ty + L.gy + (row + .5) * L.slot, 3, 0, 7); g.fill();
-  }
-  g.restore();
+  dots();
   const size = {}; G.cl.forEach(c => size[c] = (size[c] || 0) + 1);
   g.strokeStyle = '#22c55e'; g.lineWidth = 2.5; g.shadowColor = '#22c55e';
   for (let i = 0; i < TOTAL; i++) {
@@ -740,28 +754,17 @@ app.addEventListener('pointerup', endDrag);
 app.addEventListener('pointercancel', endDrag);
 app.addEventListener('wheel', e => { if (G && L.maxScroll && !drag && inTray(e.clientX, e.clientY)) scrollTray(scrollX + e.deltaY + e.deltaX); }, { passive: true });
 function trayDrop(i, d) {
-  const size = L.slot * (L.mode === 'wide' ? .66 : .62), h = size / 2 + 3;
-  const minX = L.tx + L.e0 + h, maxX = L.tx + L.tw - L.e0 - h, minY = L.ty + h, maxY = L.ty + L.th - h;
-  let cx = Math.max(minX, Math.min(maxX, d.x + L.cell / 2)), cy = Math.max(minY, Math.min(maxY, d.y + L.cell / 2));
-  // thả tự do nhưng cố định, không đè lên mảnh khác trong khay: vướng thì dạt sang chỗ trống gần nhất
-  const others = []; G.pos.forEach((p, k) => { if (!p && k !== i) { const [x, y, s] = spot(k); others.push([x + s / 2, y + s / 2]); } });
-  const gap = size * 1.06, free = (x, y) => others.every(o => Math.abs(o[0] - x) >= gap || Math.abs(o[1] - y) >= gap);
-  if (!free(cx, cy)) {
-    const step = size / 8; let found = null;
-    for (let rad = 1; rad <= 80 && !found; rad++) {
-      const r = rad * step, n = Math.max(8, Math.ceil(2 * Math.PI * r / step)); let bd = 1e9;
-      for (let a = 0; a < n; a++) {
-        const x = cx + r * Math.cos(2 * Math.PI * a / n), y = cy + r * Math.sin(2 * Math.PI * a / n);
-        if (x < minX || x > maxX || y < minY || y > maxY || !free(x, y)) continue;
-        const dd = Math.hypot(x - cx, y - cy); if (dd < bd) { bd = dd; found = [x, y]; }
-      }
-    }
-    if (found) [cx, cy] = found;
+  // thả vào khay: mảnh tự treo vào móc (chấm) trống gần chỗ thả nhất, thẳng hàng, không đè nhau
+  const px = d.x + L.cell / 2, py = d.y + L.cell / 2, used = new Set();
+  G.pos.forEach((p, k) => { if (!p && k !== i) used.add(slotOf(k)); });
+  let best = -1, bd = 1e18, any = -1, ad = 1e18;
+  for (let s = 0; s < L.cols * L.rows; s++) {
+    if (used.has(s)) continue;
+    const [x, y] = slotXY(s), dd = Math.hypot(x - px, y - py);
+    if (dd < ad) { ad = dd; any = s; }
+    if (x >= L.tx + L.e0 && x <= L.tx + L.tw - L.e0 && dd < bd) { bd = dd; best = s; }
   }
-  G.tp = G.tp || Array(TOTAL).fill(null); G.tz = G.tz || Array(TOTAL).fill(0);
-  G.tp[i] = [(cx - L.tx - L.gx + scrollX) / L.slot, (cy - L.ty - L.gy) / L.slot];
-  const top = Math.max(0, ...G.tz); G.tz[i] = top + 1;
-  if (G.tz[i] > 34) { const o = G.tz.map((z, k) => [z, k]).filter(a => a[0] > 0).sort((a, b) => a[0] - b[0]); o.forEach((a, n) => G.tz[a[1]] = n + 1); }
+  G.ts = G.ts || Array(TOTAL).fill(null); G.ts[i] = best >= 0 ? best : any;
 }
 // kéo sát chỗ đúng thì tự khít vào (chỉ mảnh đúng mới khít, mảnh sai nằm đúng chỗ thả)
 function snapGroup(ids) {
