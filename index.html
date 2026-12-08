@@ -243,6 +243,18 @@ html,body{font-size:15px!important}
 .steps li.ok em{background:#15803d;color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15803d;color:#fff;font:400 20px/1 var(--pix);padding:10px 16px;border-radius:10px;z-index:200;box-shadow:0 8px 24px #0008}
 button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border-color:#4ade80!important}
+/* v3.6: màn cảm ứng gọn 1 hàng trên, khay lật trang, chạm mảnh phóng to */
+#pctTop,#pg{display:none}
+.compact #tl,.compact #bNew,.compact #bSound,.compact #bHelp{display:none!important}
+.compact #tr{display:contents}
+.compact #bMenu{order:1}.compact #pill{order:2}.compact #pctTop{order:3}.compact #bHint{order:4}
+.compact #bMenu,.compact #bHint{min-width:52px;height:42px;font-size:22px!important}
+.compact #pctTop{display:block;text-align:center;font:400 24px/1 var(--pix);color:var(--cyan);min-width:64px}
+.compact #pctTop small{display:block;font-size:17px;color:#fb7185}
+.compact .tarr{width:64px;height:40px;font-size:18px!important}
+.compact #pg{display:flex;align-items:center;justify-content:center;font:400 20px/1 var(--pix);color:#cfe3ff;z-index:30;pointer-events:none;white-space:nowrap}
+@media (max-width:360px){.compact #bMenu,.compact #bHint{min-width:42px}.compact #pctTop{min-width:40px;font-size:20px}.compact #time{font-size:28px!important}}
+canvas.p.zoom{z-index:55!important;filter:drop-shadow(0 0 4px #38bdf8) drop-shadow(0 0 10px #22d3ee) drop-shadow(0 8px 10px #000a)}
 </style>
 </head>
 <body>
@@ -251,6 +263,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
   <div id="top" class="ui abs">
     <div id="tl"><span id="badge" class="badge">CHƠI ĐƠN</span><b class="d3">XẾP HÌNH</b></div>
     <div id="pill"><span id="time">15:00</span><div class="tbar"><i id="tbar"></i></div></div>
+    <div id="pctTop"></div>
     <div id="tr"><button id="bNew" aria-label="Đổi ảnh"><span class="lbl">Đổi ảnh</span><span class="ico">🖼</span></button><button id="bHint" aria-label="Gợi ý">💡2</button><button id="bSound" aria-label="Âm thanh">🔊</button><button id="bHelp" aria-label="Hướng dẫn">?</button><button id="bMenu" aria-label="Menu">☰</button></div>
   </div>
   <div id="side" class="ui abs">
@@ -276,6 +289,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
   <canvas id="fx"></canvas>
   <canvas id="fx2"></canvas>
   <button id="aL" class="ui abs tarr" aria-label="Cuộn trái">◀</button><button id="aR" class="ui abs tarr" aria-label="Cuộn phải">▶</button>
+  <div id="pg" class="ui abs"></div>
   <div id="hint" class="ui abs">📱 Xoay dọc để mảnh to hơn <button id="hintX" aria-label="Ẩn">✕</button></div>
 </div>
 <div id="sa" style="position:fixed;bottom:0;width:0;height:env(safe-area-inset-bottom,0px)"></div>
@@ -296,7 +310,7 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.5', VDATE = '07/12/2026';
+const VERSION = 'v3.6', VDATE = '08/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -304,7 +318,7 @@ const SERVER = 'wss://xep-hinh-test.onrender.com';
 const N = 7, TOTAL = N * N, JOINS = TOTAL - 1, LIMIT = 15 * 60e3, OT = 5 * 60e3, KEY = 'xephinh_test_v1', U = 140, M = 36, S = U + 2 * M;
 const $ = id => document.getElementById(id);
 const app = $('app'), fx0 = $('fx0'), fx = $('fx'), fx2 = $('fx2'), AR = 30;
-let G = null, els = [], L = { mode: '' }, drag = null, scrollX = 0, sound = true, ac, ws = null, online = null, skew = 0, busy = false;
+let G = null, els = [], L = { mode: '' }, drag = null, scrollX = 0, page = 0, sound = true, ac, ws = null, online = null, skew = 0, busy = false;
 let opp = null; // { pct, online }
 let atHome = false, pre = null;
 
@@ -474,7 +488,7 @@ function build(img) {
     g.lineWidth = 2; g.strokeStyle = '#ffffff70'; g.stroke(path);
     app.appendChild(c); return c;
   });
-  scrollX = 0; atHome = false; $('home').style.display = 'none'; app.classList.add('on'); hintShown = false; hud(); layout(); tick();
+  scrollX = 0; page = 0; atHome = false; $('home').style.display = 'none'; app.classList.add('on'); hintShown = false; hud(); layout(); tick();
 }
 const clusterCount = () => new Set(G.cl).size;
 const joined = () => TOTAL - clusterCount();
@@ -494,11 +508,36 @@ function trayGrid(tw, th, minS, maxS, pad) {
   const rows = Math.max(1, Math.floor(ih / minS)), slot = Math.min(ih / rows, maxS);
   return { slot, rows, cols: Math.ceil(TOTAL / rows), scroll: true, pad };
 }
+// v3.6 khay lật trang (màn cảm ứng): mỗi trang một lưới móc, thanh ◀ ▶ ở đáy khay
+const PAGER = 46;
+function pageGrid(tw, th, minCols) {
+  const pad = 6, iw = tw - 2 * pad, ih = th - PAGER - 2 * pad;
+  let cols = Math.max(minCols, Math.ceil(iw / 96));
+  while (Math.floor(ih / (iw / cols)) < 2 && iw / (cols + 1) >= 44) cols++;
+  let slot = Math.min(iw / cols, ih), rows = Math.max(1, Math.floor(ih / slot));
+  if (rows === 2 && ih / 3 >= slot * .9) { slot = ih / 3; rows = 3; } // thiếu chút xíu là đủ 3 hàng thì thu mảnh lại một ít
+  return { slot, cols, rows, scroll: false, paged: true, pad };
+}
+// bố cục màn cảm ứng: điện thoại dọc, màn gập / máy tính bảng ngang, điện thoại xoay ngang
+function touchLayout(W, H) {
+  const topH = 44, y = 6 + topH + 6;
+  if (!keepPortrait(W) && W > H * 1.1 && H >= 450) { // màn gập ngang: bàn trái, khay phải
+    const B = Math.floor(Math.min(H - y - 6, W * .6)), tx = B + 14, tw = W - tx - 6, th = H - y - 6;
+    return { mode: 'fold', B, bx: 6, by: y + Math.floor((th - B) / 2), top: [6, 6, W - 12, topH], tray: [tx, y, tw, th], grid: pageGrid(tw, th, 4) };
+  }
+  if (H >= W * .9 || keepPortrait(W)) { // dọc: bàn sát 2 mép, khay dưới
+    const B = Math.floor(Math.min(W - 8, H - y - 12 - Math.max(180, H * .3), 640)), ty = y + B + 6, th = H - ty - 6;
+    return { mode: 'narrow', B, bx: (W - B) / 2, by: y, top: [6, 6, W - 12, topH], tray: [4, ty, W - 8, th], grid: pageGrid(W - 8, th, 5) };
+  }
+  const B = Math.floor(Math.min(H - 12, W * .58)), rx = B + 14, rw = W - rx - 6, th = H - y - 6; // điện thoại xoay ngang
+  return { mode: 'land', B, bx: 6, by: 6, top: [rx, 6, rw, topH], tray: [rx, y, rw, th], grid: pageGrid(rw, th, 3) };
+}
 function layout(anim) {
   const W = app.clientWidth, H = app.clientHeight - ($('sa').offsetHeight || 0), touch = coarse();
   const on = G && G.mode === 'online';
-  let m = null;
-  if (W >= 900) { // màn rộng: cột trái và khung chính cùng mép trên/dưới, bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
+  const compact = touch && Math.min(W, H) < 900;
+  let m = compact ? touchLayout(W, H) : null;
+  if (!m && W >= 900) { // màn rộng: cột trái và khung chính cùng mép trên/dưới, bàn ghép to, khay tự đổi hàng/cột theo tỉ lệ màn hình
     const sideW = W >= 1600 ? 270 : W >= 1200 ? 232 : 214, pL = sideW + 24, pW = W - 12 - pL, cx = pL + 10, cw = pW - 20, cy = 70, sh = 46, pad = 12, BMAX = 924; // bàn tối đa 924px (ô 132px)
     const pH = H - 12 - cy, ch = pH - 20; // khung chính cao bằng cột trái (cùng mép trên, cùng mép dưới)
     // Tỉ lệ đo từ ảnh mẫu: bàn vuông; khay rộng ≈ 1.84 × cạnh bàn, cao ≈ 0.71 × cạnh bàn → bàn (khung chính) luôn lớn hơn khay
@@ -531,18 +570,25 @@ function layout(anim) {
     m = { mode: 'land', B, bx: 8, by: 8, top: [rx, 8, rw, topH], strip: [rx, sy, rw, stripH], tray: [rx, ty, rw, H - ty - 8],
       grid: trayGrid(rw, H - ty - 8, touch ? 44 : 40, 80, 6) };
   }
-  app.className = 'on m-' + m.mode + (anim ? ' anim' : '');
+  app.className = 'on m-' + m.mode + (compact ? ' compact' : '') + (anim ? ' anim' : '');
   if (!G || atHome) app.classList.remove('on');
   put($('top'), m.top); put($('side'), m.side); put($('panel'), m.panel); put($('strip'), m.strip);
   put($('board'), [m.bx, m.by, m.B, m.B]); put($('tray'), m.tray);
   const g = m.grid, [tx, ty, tw, th] = m.tray;
-  Object.assign(L, { mode: m.mode, B: m.B, bx: m.bx, by: m.by, cell: m.B / N, tx, ty, tw, th, ...g });
-  L.gx = g.scroll ? AR : (tw - g.cols * g.slot) / 2; L.gy = (th - g.rows * g.slot) / 2;
+  Object.assign(L, { paged: false, compact, mode: m.mode, B: m.B, bx: m.bx, by: m.by, cell: m.B / N, tx, ty, tw, th, ...g });
+  L.gx = g.scroll ? AR : (tw - g.cols * g.slot) / 2; L.gy = (th - (g.paged ? PAGER : 0) - g.rows * g.slot) / 2;
+  L.per = g.cols * g.rows; L.pages = g.paged ? Math.ceil(TOTAL / L.per) : 1; page = Math.min(page, L.pages - 1);
   L.maxScroll = g.scroll ? Math.max(0, g.cols * g.slot + 2 * AR - tw) : 0;
   L.e0 = L.maxScroll ? AR : 2;
   scrollX = Math.min(scrollX, L.maxScroll);
   const ah = Math.min(46, th - 8);
-  put($('aL'), L.maxScroll ? [tx + 3, ty + (th - ah) / 2, 24, ah] : null); put($('aR'), L.maxScroll ? [tx + tw - 27, ty + (th - ah) / 2, 24, ah] : null);
+  if (L.paged) {
+    const bw = Math.min(64, tw * .28), by = ty + th - PAGER + 2;
+    put($('aL'), [tx + 6, by, bw, 40]); put($('aR'), [tx + tw - 6 - bw, by, bw, 40]); put($('pg'), [tx + 6 + bw, by, tw - 12 - 2 * bw, 40]);
+  } else {
+    put($('aL'), L.maxScroll ? [tx + 3, ty + (th - ah) / 2, 24, ah] : null); put($('aR'), L.maxScroll ? [tx + tw - 27, ty + (th - ah) / 2, 24, ah] : null);
+    $('pg').style.display = 'none'; $('aL').style.width = '24px';
+  }
   arrows();
   const d = devicePixelRatio || 1, FH = app.clientHeight;
   [fx0, fx, fx2].forEach(c => {
@@ -568,7 +614,15 @@ function relayout() {
 addEventListener('resize', relayout);
 addEventListener('orientationchange', relayout);
 
-function arrows() { if (!L.maxScroll) return; $('aL').style.opacity = scrollX > 1 ? 1 : .35; $('aR').style.opacity = scrollX < L.maxScroll - 1 ? 1 : .35; }
+function arrows() {
+  if (L.paged) {
+    $('aL').style.opacity = page > 0 ? 1 : .35; $('aR').style.opacity = page < L.pages - 1 ? 1 : .35;
+    const n = G ? G.pos.reduce((a, p, i) => a + (!p && pageOf(slotOf(i)) === page ? 1 : 0), 0) : 0;
+    $('pg').textContent = `Trang ${page + 1}/${L.pages} · ${n}`;
+    return;
+  }
+  $('aL').style.opacity = $('aR').style.opacity = 1;
+  if (!L.maxScroll) return; $('aL').style.opacity = scrollX > 1 ? 1 : .35; $('aR').style.opacity = scrollX < L.maxScroll - 1 ? 1 : .35; }
 function scrollTray(x) {
   if (!G) return;
   scrollX = Math.max(0, Math.min(L.maxScroll, x));
@@ -576,8 +630,15 @@ function scrollTray(x) {
   requestAnimationFrame(() => G && G.pos.forEach((p, i) => { if (!p && !(drag && drag.mode === 'scroll')) els[i].style.transition = ''; }));
   outline(); arrows();
 }
-$('aL').onclick = () => scrollTray(scrollX - (L.tw - 2 * AR) * .8);
-$('aR').onclick = () => scrollTray(scrollX + (L.tw - 2 * AR) * .8);
+function turn(d) {
+  const to = Math.max(0, Math.min(L.pages - 1, page + d));
+  if (!G || drag || to === page) return;
+  page = to; G.pos.forEach((p, i) => { if (!p) { els[i].style.transition = 'none'; place(i); } });
+  requestAnimationFrame(() => G && G.pos.forEach((p, i) => { if (!p) els[i].style.transition = ''; }));
+  outline(); arrows();
+}
+$('aL').onclick = () => L.paged ? turn(-1) : scrollTray(scrollX - (L.tw - 2 * AR) * .8);
+$('aR').onclick = () => L.paged ? turn(1) : scrollTray(scrollX + (L.tw - 2 * AR) * .8);
 let hintShown = false;
 function showHint() {
   const h = $('hint'), on = G && !G.over && L.mode === 'land' && coarse() && !G.hintOff;
@@ -597,14 +658,17 @@ function spot(i) {
 }
 // khay nguyên liệu: mỗi mảnh treo ở một móc (chấm). slotOf = số móc của mảnh, slotXY = toạ độ tâm móc
 const slotOf = i => (G.ts && G.ts[i] != null) ? G.ts[i] : L.ord[i];
+const pageOf = s => L.paged ? s / L.per | 0 : 0;
+const slotCount = () => L.cols * L.rows * (L.paged ? L.pages : 1);
 function slotXY(s) {
-  const col = L.scroll ? s / L.rows | 0 : s % L.cols, row = L.scroll ? s % L.rows : s / L.cols | 0;
-  return [L.tx + L.gx + (col + .5) * L.slot - scrollX, L.ty + L.gy + (row + .5) * L.slot];
+  const r = L.paged ? s % L.per : s, col = L.scroll ? r / L.rows | 0 : r % L.cols, row = L.scroll ? r % L.rows : r / L.cols | 0;
+  const off = L.paged ? (pageOf(s) - page) * L.tw : -scrollX;
+  return [L.tx + L.gx + (col + .5) * L.slot + off, L.ty + L.gy + (row + .5) * L.slot];
 }
 // sau khi đổi bố cục: mảnh nào mất móc hoặc trùng móc thì treo vào móc trống đầu tiên
 function fixSlots() {
   if (!G || !L.ord) return;
-  const NS = L.cols * L.rows, used = new Set(), todo = []; G.ts = G.ts || Array(TOTAL).fill(null);
+  const NS = slotCount(), used = new Set(), todo = []; G.ts = G.ts || Array(TOTAL).fill(null);
   G.pos.forEach((p, k) => { if (p) return; const s = slotOf(k); if (s < NS && !used.has(s)) { used.add(s); G.ts[k] = s; } else todo.push(k); });
   let s = 0; todo.forEach(k => { while (used.has(s)) s++; used.add(s); G.ts[k] = s; });
 }
@@ -621,6 +685,7 @@ function place(i) {
     const k = size / U, left = x - M * k, a = Math.max(0, (L.tx + L.e0 - left) / k), b = Math.max(0, (left + S * k - (L.tx + L.tw - L.e0)) / k);
     if (a >= S - 1 || b >= S - 1) hide = true; else if (a || b) clip = `inset(0 ${b}px 0 ${a}px)`;
   }
+  if (inTrayNow && L.paged && pageOf(slotOf(i)) !== page) hide = true;
   el.style.clipPath = clip; el.style.visibility = hide ? 'hidden' : '';
 }
 const clearFx = () => { fx.getContext('2d').clearRect(0, 0, fx.width, fx.height); fx0.getContext('2d').clearRect(0, 0, fx0.width, fx0.height); };
@@ -629,7 +694,7 @@ function dots() {
   const g = fx0.getContext('2d');
   if (!G || !els.length || !L.cols) return;
   g.save(); g.beginPath(); g.rect(L.tx + L.e0, L.ty, L.tw - 2 * L.e0, L.th); g.clip(); g.fillStyle = '#2d4f80';
-  for (let s = 0; s < L.cols * L.rows; s++) { const [x, y] = slotXY(s); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  for (let s = 0; s < slotCount(); s++) { if (pageOf(s) !== (L.paged ? page : 0)) continue; const [x, y] = slotXY(s); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
   g.restore();
 }
 // viền xanh lá quanh cụm ghép đúng + vẽ móc (chấm) của khay (bàn xếp không có chấm)
@@ -666,11 +731,18 @@ function hit(x, y) {
   }
   let best = -1;
   G.pos.forEach((p, i) => {
-    if (p) return; const [px, py, s] = spot(i), pad = L.maxScroll ? Math.min(6, (L.slot - s) / 2) : (L.slot - s) / 2;
+    if (p || (L.paged && pageOf(slotOf(i)) !== page)) return; const [px, py, s] = spot(i), pad = L.maxScroll ? Math.min(6, (L.slot - s) / 2) : (L.slot - s) / 2;
     if (x >= px - pad && x < px + s + pad && y >= py - pad && y < py + s + pad && x >= L.tx + L.e0 && x <= L.tx + L.tw - L.e0 && (best < 0 || (G.tz[i] || 0) >= (G.tz[best] || 0))) best = i;
   });
   return best;
 }
+// chạm mảnh trong khay: phóng to khoảng 2 lần, nổi phía trên ngón tay
+function zoomOn(i) {
+  const [x, y, s] = spot(i), z = Math.min(Math.max(s * 2, L.cell * 1.2), 150), k = z * .26;
+  const zx = Math.max(k, Math.min(app.clientWidth - z - k, x + s / 2 - z / 2)), zy = Math.max(k, y + s / 2 - z - s / 2 - 24);
+  els[i].classList.add('zoom'); setT(i, zx, zy, z);
+}
+const zoomOff = i => { if (i >= 0 && els[i] && els[i].classList.contains('zoom')) { els[i].classList.remove('zoom'); place(i); } };
 const inTray = (x, y) => x >= L.tx && x <= L.tx + L.tw && y >= L.ty && y <= L.ty + L.th;
 app.addEventListener('pointerdown', e => {
   if (!G || G.over || busy || drag || app.classList.contains('anim') || e.target.closest('.ui')) return;
@@ -678,6 +750,7 @@ app.addEventListener('pointerdown', e => {
   if (i < 0 && !tray) return;
   app.setPointerCapture(e.pointerId);
   drag = { pid: e.pointerId, i, x0: e.clientX, y0: e.clientY, sx: scrollX, tray, mode: null, touch: e.pointerType === 'touch' };
+  if (i >= 0 && !G.pos[i]) zoomOn(i);
 });
 app.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.pid) return;
@@ -686,6 +759,7 @@ app.addEventListener('pointermove', e => {
     if (Math.hypot(dx, dy) < 6) return;
     if (drag.i >= 0) startDrag(); // chạm trúng mảnh: kéo theo hướng nào cũng được
     else if (drag.tray && L.maxScroll) drag.mode = 'scroll'; // vuốt khoảng trống: cuộn khay
+    else if (drag.tray && L.paged && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { const d = dx < 0 ? 1 : -1; drag = null; return turn(d); }
     else return;
   }
   if (drag.mode === 'scroll') { scrollX = Math.max(0, Math.min(L.maxScroll, drag.sx - dx)); G.pos.forEach((p, i) => { if (!p) { els[i].style.transition = 'none'; place(i); } }); outline(); arrows(); return; }
@@ -698,7 +772,7 @@ function startDrag() {
   const [x, y, s] = spot(i);
   drag.gx = p ? (drag.x0 - x) / s : .5; drag.gy = p ? (drag.y0 - y) / s : .5;
   drag.lift = drag.touch ? Math.min(L.cell * .9, 60) : 0;
-  drag.ids.forEach(k => { els[k].classList.add('drag'); els[k].style.visibility = ''; els[k].style.clipPath = ''; });
+  drag.ids.forEach(k => { els[k].classList.remove('zoom'); els[k].classList.add('drag'); els[k].style.visibility = ''; els[k].style.clipPath = ''; });
   outline();
 }
 function moveDrag(cx, cy) {
@@ -730,15 +804,15 @@ function endDrag(e) {
   if (!drag || e.pointerId !== drag.pid) return;
   const d = drag; drag = null; glow();
   els.forEach(el => el.style.transition = '');
-  if (d.mode !== 'move') return;
+  if (d.mode !== 'move') return zoomOff(d.i);
   d.ids.forEach(k => els[k].classList.remove('drag'));
   if (e.type === 'pointerup' && d.x !== undefined && G && !G.over) drop(d);
-  G.pos.forEach((p, k) => { if (p || d.ids.includes(k)) place(k); }); outline(); hud(); save();
+  G.pos.forEach((p, k) => { if (p || d.ids.includes(k)) place(k); }); outline(); hud(); arrows(); save();
 }
 function cancelDrag() {
   const d = drag; drag = null; glow(); if (!d) return;
   els.forEach(el => el.style.transition = '');
-  if (d.ids) d.ids.forEach(k => { els[k].classList.remove('drag'); place(k); });
+  if (d.ids) d.ids.forEach(k => { els[k].classList.remove('drag'); place(k); }); else zoomOff(d.i);
 }
 app.addEventListener('pointerup', endDrag);
 app.addEventListener('pointercancel', endDrag);
@@ -748,13 +822,14 @@ function trayDrop(i, d) {
   const px = d.x + L.cell / 2, py = d.y + L.cell / 2, used = new Set();
   G.pos.forEach((p, k) => { if (!p && k !== i) used.add(slotOf(k)); });
   let best = -1, bd = 1e18, any = -1, ad = 1e18;
-  for (let s = 0; s < L.cols * L.rows; s++) {
+  for (let s = 0; s < slotCount(); s++) {
     if (used.has(s)) continue;
     const [x, y] = slotXY(s), dd = Math.hypot(x - px, y - py);
     if (dd < ad) { ad = dd; any = s; }
-    if (x >= L.tx + L.e0 && x <= L.tx + L.tw - L.e0 && dd < bd) { bd = dd; best = s; }
+    if ((!L.paged || pageOf(s) === page) && x >= L.tx + L.e0 && x <= L.tx + L.tw - L.e0 && dd < bd) { bd = dd; best = s; }
   }
   G.ts = G.ts || Array(TOTAL).fill(null); G.ts[i] = best >= 0 ? best : any;
+  if (L.paged && best < 0) toast('Trang này đầy, mảnh sang trang ' + (pageOf(any) + 1));
 }
 // kéo sát chỗ đúng thì tự khít vào (chỉ mảnh đúng mới khít, mảnh sai nằm đúng chỗ thả)
 function snapGroup(ids) {
@@ -872,6 +947,7 @@ function hud() {
   $('sL').innerHTML = `<span class="g">✱ Đã nối ${j}/${JOINS}</span> · còn ${c} cụm`;
   $('sR').innerHTML = `Tiến độ: <b>${p}%</b>`;
   $('meBar').style.width = p + '%';
+  $('pctTop').innerHTML = p + '%' + (on ? `<small>ĐT ${opp ? pct(opp.pct) + '%' + (opp.online ? '' : ' ⚠') : '--'}</small>` : '');
   $('bNew').style.display = on ? 'none' : '';
   $('oppRow').style.display = on && L.mode !== 'wide' ? '' : 'none';
   if (on) { const op = opp ? pct(opp.pct) : 0; $('oppBar').style.width = op + '%'; $('oppPct').textContent = op + '%'; }
@@ -969,9 +1045,11 @@ function gmenu() {
     else finish('lose', 'Bạn đã chịu thua.');
   });
   const quit = () => ask('Thoát game?', on ? 'Bạn sẽ rời phòng đấu (tính là thua).' : 'Ván đang chơi sẽ bị bỏ, không lưu lại.', 'Thoát game', () => { if (on) leave(); G = null; store(KEY, null); home(); });
-  modal(`<h2 class="d3">Tạm dừng</h2><p class="mut">Đồng hồ vẫn chạy khi mở menu.</p>`, [
-    ['▶ Chơi tiếp', close, true], ['📖 Cách chơi', help],
-    ...(on ? [] : [['🏠 Về màn hình chính (giữ ván)', home]]),
+  const best = bests()[0], info = L.compact ? `<p class="mut">Đã nối ${joined()}/${JOINS}${!on && best ? ' · Kỷ lục ' + fmt(best.t) : ''}</p>` : '';
+  const extra = !L.compact ? [] : [...(on ? [] : [['🖼 Đổi ảnh', () => { close(); $('bNew').onclick(); }]]), [sound ? '🔊 Âm thanh: bật' : '🔇 Âm thanh: tắt', () => { toggleSound(); gmenu(); }]];
+  modal(`<h2 class="d3">Tạm dừng</h2><p class="mut">Đồng hồ vẫn chạy khi mở menu.</p>${info}`, [
+    ['▶ Chơi tiếp', close, true], ...extra, ['📖 Cách chơi', help],
+    ...(on ? [] : [['🏠 Màn chính (giữ ván)', home]]),
     ['🏳 Chịu thua', giveUp, false, 'ghost2'], ['🚪 Thoát game', quit, false, 'ghost2']
   ]);
   $('card').insertAdjacentHTML('beforeend', verLine);
@@ -981,11 +1059,11 @@ function help() {
   modal(`<h2 class="d3">Hướng dẫn</h2><ul>
     <li>Chạm vào mảnh rồi kéo theo hướng bất kỳ lên bàn ghép. Mảnh đang cầm có viền xanh neon.</li>
     <li>Hai mảnh đúng cạnh nhau tự dính, hiện viền xanh lá. Ghép sai thì mảnh vẫn nằm đó (kể cả đè lên nhau), game không báo lỗi.</li>
-    <li>Khay nhiều mảnh: bấm ◀ ▶ hoặc vuốt vào khoảng trống để cuộn.</li>
+    <li>Chạm vào mảnh trong khay để phóng to. Khay nhiều mảnh: bấm ◀ ▶ hoặc vuốt vào khoảng trống để lật trang.</li>
     <li>Kéo một mảnh trong cụm để dời cả cụm. Thả mảnh lẻ xuống khay để cất lại.</li>
     <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền cam 3 giây. Mỗi ván có 2 lần.</li>
     <li>Có 15 phút, hết giờ được bù thêm 5 phút. Ghép đủ ${JOINS} mối nối là hoàn thành.</li>
-    <li>Chơi 1 mình: nút "Đổi ảnh" đổi sang ảnh khác, đồng hồ về 15:00.</li>
+    <li>Chơi 1 mình: "Đổi ảnh" (trên điện thoại nằm trong ☰) đổi sang ảnh khác, đồng hồ về 15:00.</li>
     <li>Online: 2 người cùng một ảnh, ai ghép xong trước thắng. Hết giờ thì ai nhiều % hơn thắng.</li>
     <li>Lỡ tải lại trang (F5) hay đóng rồi mở lại link vẫn chơi tiếp được. Ván đã kết thúc thì về màn hình chính.</li>
     <li>Nút ☰: tạm dừng, về màn hình chính (giữ ván), chịu thua hoặc thoát game.</li></ul>`, [['Đóng', close, true]]);
