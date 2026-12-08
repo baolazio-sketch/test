@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hộp Bí Ẩn - bản test</title>
+<meta name="claude:search" content="Game giải đố tiếng Việt kiểu escape box, hộp 3D màu neon: xoay hộp, tìm manh mối, mở khóa qua 3 màn từ dễ tới khó. Chơi một người, không tính giờ.">
+<style>
+@font-face{font-family:'VT323';font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'VT323';font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Inconsolata';font-weight:700 800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Inconsolata';font-weight:700 800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--s:min(94vw,56vh,1100px);--u:calc(var(--s)/100);font-size:clamp(13px,min(2vh,4.2vw),34px)}
+:root{--s:min(94vw,56dvh,1100px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem;user-select:none;-webkit-user-select:none;overflow-x:hidden;
+ font-family:'Inconsolata',ui-monospace,monospace;font-weight:700;color:#eef2ff;background-color:#140a3f;
+ background-image:radial-gradient(ellipse at 15% 0%,#7c3aed88,transparent 45%),radial-gradient(ellipse at 90% 10%,#2563ebaa,transparent 50%),linear-gradient(180deg,#1b0d4f,#121a5c 50%,#0b1440)}
+button{font-family:inherit;font-weight:800;color:#eef2ff;background:linear-gradient(#3b3fa8,#23246e);border:2px solid #22d3ee;box-shadow:0 4px 0 #0b0a33;border-radius:.5rem;cursor:pointer;font-size:1.05rem;touch-action:manipulation}
+button:active{box-shadow:0 1px 0 #0b0a33}
+h1,.face h2{font-family:'VT323',ui-monospace,monospace;font-weight:400;letter-spacing:.06em}
+h1{font-size:2.3rem;line-height:1;color:#22d3ee;text-shadow:2px 2px 0 #0e7490,4px 4px 0 #082f49}
+#lamps{display:flex;gap:1rem;min-height:1.3em}.lamp{opacity:.55}.lamp.on{opacity:1;color:#7dff6a}
+#scene,#scene *{touch-action:none}
+#scene{width:var(--s);height:var(--s);perspective:calc(var(--s)*2.8);cursor:grab}
+#cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;will-change:transform;transition:transform .28s cubic-bezier(.2,.7,.3,1)}
+#cube.drag{transition:none}
+.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*4.6);line-height:1.3;pointer-events:none;
+ background:linear-gradient(155deg,#3b2a8c,#1d1763 55%,#141048);border:calc(var(--u)*1.4) solid #22d3ee;border-radius:calc(var(--u)*2)}
+.face.active{pointer-events:auto}
+.face[data-f=left],.face[data-f=right]{border-color:#e879f9}
+.face[data-f=top],.face[data-f=bottom]{border-color:#4ade80}
+.face h2{color:#f0abfc;font-size:calc(var(--u)*8);line-height:1;text-shadow:2px 2px 0 #701a75}
+.face button{font-size:calc(var(--u)*5)}
+.wide{padding:calc(var(--u)*1.6) calc(var(--u)*5)}
+.row{display:flex;gap:calc(var(--u)*2.4);align-items:center;justify-content:center}
+.lv{width:calc(var(--u)*72);padding:calc(var(--u)*2.4)}.lv:disabled{opacity:.45;cursor:default}
+.dial{display:flex;flex-direction:column;align-items:center;gap:3px}.dial button{width:calc(var(--u)*14);height:calc(var(--u)*9)}
+.dial b{font-size:calc(var(--u)*11);line-height:1.1}
+.hist{font-size:calc(var(--u)*4.4);line-height:1.4;min-height:calc(var(--u)*19)}
+.grid3{display:grid;grid-template-columns:repeat(3,calc(var(--u)*16));grid-auto-rows:calc(var(--u)*16);gap:6px}
+.grid3.lights button{border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4a9a,#141048)}
+.grid3.lights button.on{background:radial-gradient(circle at 35% 30%,#fff,#4ade80 55%,#15803d);box-shadow:0 0 20px #4ade80}
+.face .slide button{font-size:calc(var(--u)*8)}
+.slide button.gap{visibility:hidden}.slide button.tip,.pipes button.tip{outline:4px solid #ffd84a}
+.pipes{display:grid;grid-template-columns:repeat(4,calc(var(--u)*15));grid-auto-rows:calc(var(--u)*15);gap:2px}
+.pipes button{padding:0;border:0;box-shadow:none;border-radius:4px;background:#241d66}
+.pipes svg{width:100%;height:100%;display:block;pointer-events:none}
+.maze{display:grid;gap:3px}
+.maze i{font-style:normal;background:#312e81;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*7)}
+.maze i.w{background:linear-gradient(#e879f9,#a21caf)}
+.scatter{position:relative;width:100%;height:calc(var(--u)*72);background:#0f163f;border-radius:calc(var(--u)*3)}.scatter span{position:absolute;font-size:calc(var(--u)*9);line-height:1}
+.arrows button{width:calc(var(--u)*17);height:calc(var(--u)*15)}
+.seq{min-height:calc(var(--u)*16);font-size:calc(var(--u)*7);word-spacing:.1em;max-width:100%}
+.pads{display:grid;grid-template-columns:repeat(2,calc(var(--u)*25));grid-auto-rows:calc(var(--u)*20);gap:calc(var(--u)*2)}
+.pads button{opacity:.4;border:3px solid #fff}.pads button.lit{opacity:1;box-shadow:0 0 24px #fff}
+#panel{display:flex;flex-direction:column;align-items:center;gap:.6rem}
+#nav{display:grid;grid-template-columns:repeat(3,auto);gap:.4rem}#nav button{padding:.45rem 1rem}
+#nav button.cur{background:#22d3ee;color:#140a3f}
+#msg{min-height:2.7em;max-width:22rem;text-align:center;line-height:1.35}
+#foot{display:flex;gap:.6rem}#foot button{border-color:#e879f9;padding:.45rem 1rem}
+@media (min-aspect-ratio:1/1){:root{--s:min(60vw,74vh,1500px);font-size:clamp(13px,min(2.4vh,1.8vw),48px)}:root{--s:min(60vw,74dvh,1500px)}
+body{display:grid;grid-template-columns:auto auto;align-content:center;column-gap:3vw}h1,#lamps{grid-column:1/-1;justify-self:center}#panel{align-self:center;max-width:34vw}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>HỘP BÍ ẨN</h1>
+<div id="lamps"></div>
+<div id="scene"><div id="cube">
+  <section class="face" data-f="front"></section><section class="face" data-f="right"></section>
+  <section class="face" data-f="back"></section><section class="face" data-f="left"></section>
+  <section class="face" data-f="top"></section><section class="face" data-f="bottom"></section>
+</div></div>
+<div id="panel">
+<div id="msg"></div>
+<div id="nav">
+  <button data-go="left">Trái</button><button data-go="top">Trên</button><button data-go="right">Phải</button>
+  <button data-go="front">Trước</button><button data-go="bottom">Đáy</button><button data-go="back">Sau</button>
+</div>
+<div id="foot"><button id="hint">💡 Gợi ý</button><button id="menu">☰ Chọn màn</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cube=$('#cube'),scene=$('#scene');
+const say=t=>$('#msg').textContent=t;
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const btn=(text,fn,cls='wide')=>{const b=el('button',cls,text);b.onclick=fn;return b};
+const rnd=n=>Math.random()*n|0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===== Xoay hộp ===== */
+const VIEW={front:[0,0],right:[0,-90],back:[0,180],left:[0,90],top:[-90,0],bottom:[90,0]};
+const SIDES=['front','left','back','right'];
+let rx=0,ry=0,current='front',side='front',turns=0,raf=0;
+const face=n=>$(`.face[data-f=${n}]`);
+function draw(){raf=0;cube.style.transform=`translateZ(${-scene.clientWidth/2}px) rotateX(${rx}deg) rotateY(${ry}deg)`}
+const queue=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+function place(){const f={front:'',right:'rotateY(90deg)',back:'rotateY(180deg)',left:'rotateY(-90deg)',top:'rotateX(90deg)',bottom:'rotateX(-90deg)'};
+  $$('.face').forEach(e=>e.style.transform=f[e.dataset.f]+` translateZ(${scene.clientWidth/2}px)`);draw()}
+/* mặt trên/đáy luôn quay chữ về đúng hướng người chơi đang đứng */
+function orient(){const a=VIEW[side][1],h=scene.clientWidth/2;
+  face('top').style.transform=`rotateY(${-a}deg) rotateX(90deg) translateZ(${h}px)`;
+  face('bottom').style.transform=`rotateY(${-a}deg) rotateX(-90deg) translateZ(${h}px)`}
+function go(name,auto){const[x,y]=VIEW[name];
+  if(name==='top'||name==='bottom'){const sy=VIEW[side][1];rx=x;ry=sy+360*Math.round((ry-sy)/360)}
+  else{side=name;rx=x;ry=y+360*Math.round((ry-y)/360)}
+  const leavingCap=(current==='top'||current==='bottom')&&name!=='top'&&name!=='bottom';
+  if(name!==current&&!auto)turns++;current=name;
+  $$('.face').forEach(e=>{const on=e.dataset.f===name;e.classList.toggle('active',on);e.inert=!on});
+  /* đợi hộp quay xong mới chỉnh hướng chữ mặt trên/đáy để không bị giật */
+  if(leavingCap)setTimeout(orient,300);else orient();
+  $$('[data-go]').forEach(b=>b.classList.toggle('cur',b.dataset.go===name));draw()}
+/* d: hướng ngón tay kéo. Hướng nào cũng ra một mặt mới */
+function swipe(d){
+  const onCap=current==='top'||current==='bottom';
+  if(d==='up'||d==='down'){if(onCap)return go(side);return go(d==='up'?'bottom':'top')}
+  go(SIDES[(SIDES.indexOf(side)+(d==='right'?1:3))%4])}
+let drag=null,swallow=false;
+scene.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button>0)return;swallow=false;drag={x:e.clientX,y:e.clientY,rx,ry,axis:null,t:performance.now(),id:e.pointerId}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.axis){if(Math.hypot(dx,dy)<9)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';cube.classList.add('drag')}
+  const k=90/scene.clientWidth,cap=current==='top'||current==='bottom';
+  if(drag.axis==='x'){rx=drag.rx;ry=drag.ry+Math.max(-90,Math.min(90,dx*k))*(cap?.35:1)}
+  else{ry=drag.ry;rx=Math.max(-90,Math.min(90,drag.rx-dy*k))}
+  queue()},{passive:true});
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const s=drag;drag=null;if(!s.axis)return;
+  cube.classList.remove('drag');swallow=true;setTimeout(()=>swallow=false,60);
+  const d=s.axis==='x'?e.clientX-s.x:e.clientY-s.y,quick=performance.now()-s.t<280;
+  if(e.type!=='pointercancel'&&(Math.abs(d)>32||(quick&&Math.abs(d)>12)))swipe(s.axis==='x'?(d>0?'right':'left'):(d>0?'down':'up'));
+  else{rx=s.rx;ry=s.ry;draw()}}
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+scene.addEventListener('click',e=>{if(swallow){e.stopPropagation();e.preventDefault()}},true);
+scene.addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('keydown',e=>{const d={ArrowLeft:'right',ArrowRight:'left',ArrowUp:'down',ArrowDown:'up'}[e.key];if(d){e.preventDefault();swipe(d)}});
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ===== Khung màn chơi ===== */
+const store={get(){try{return +localStorage.getItem('hopbian.done')||0}catch(e){return 0}},set(v){try{localStorage.setItem('hopbian.done',v)}catch(e){}}};
+let done=store.get(),level=-1,step=0,hintN=0,hintsUsed=0,puzzle=null,gen=0;
+const later=(fn,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)};
+function setFace(name,title,...nodes){const f=face(name);f.innerHTML='';if(title)f.append(el('h2','',title));f.append(...nodes)}
+function clearFaces(){Object.keys(VIEW).forEach(n=>setFace(n,'',el('p','','🔒<br>Chưa mở')))}
+const NAMES=['MÀN 1 · HỘP GỖ','MÀN 2 · HỘP SẮT','MÀN 3 · HỘP VÀNG'],STARS=['Dễ','Vừa','Khó'];
+function menu(){gen++;level=-1;puzzle=null;clearFaces();$('#lamps').innerHTML='';
+  const bs=NAMES.map((n,i)=>{const b=btn(`${i<done?'✅ ':i>done?'🔒 ':''}${n}<br><small>${STARS[i]}</small>`,()=>start(i),'lv');b.disabled=i>done;return b});
+  setFace('front','CHỌN MÀN',...bs);side='front';go('front',true);say('Mở xong một màn thì màn kế mới mở khóa.')}
+function start(i){gen++;level=i;step=0;turns=0;hintsUsed=0;clearFaces();
+  setFace('front',NAMES[i].split(' · ')[1],el('p','','Có 3 ổ khóa.<br>Vuốt trên hộp để xoay,<br>quan sát kỹ từng mặt.'),el('p','','<span style="font-size:3em">📦</span>'));
+  side='front';go('front',true);next()}
+function next(){hintN=0;
+  $('#lamps').innerHTML=[0,1,2].map(i=>`<span class="lamp${i<step?' on':''}">■ Khóa ${i+1}</span>`).join('');
+  if(step===3)return win();
+  puzzle=LEVELS[level][step]();}
+function solve(my,msg){if(my!==step||!puzzle||puzzle.solved)return;puzzle.solved=true;step++;say(msg);next()}
+function win(){puzzle=null;done=Math.max(done,level+1);store.set(done);const l=level;
+  later(()=>{const n=[el('p','','<span style="font-size:3em">🏆</span>'),el('p','',`Số lần xoay: ${turns}<br>Gợi ý đã dùng: ${hintsUsed}`)];
+    if(l<2)n.push(btn('Màn tiếp theo ▶',()=>start(l+1)));else n.push(el('p','','Sếp đã phá đảo!'));
+    n.push(btn('Chơi lại (đáp án mới)',()=>start(l)));
+    setFace('front','MỞ ĐƯỢC RỒI!',...n);side='front';go('front',true)},900)}
+$('#hint').onclick=()=>{if(!puzzle)return say('Chọn một màn để chơi trước đã.');const t=puzzle.hint(hintN);if(hintN<2)hintN++;hintsUsed++;say('💡 '+t)};
+$('#menu').onclick=menu;
+
+/* ===== Thành phần dùng chung ===== */
+function dials(len,min,max){const v=Array(len).fill(min),row=el('div','row');
+  v.forEach((_,i)=>{const d=el('div','dial'),b=el('b','',min);const set=n=>{v[i]=min+(v[i]-min+n+(max-min+1))%(max-min+1);b.textContent=v[i]};
+    d.append(btn('▲',()=>set(1),''),b,btn('▼',()=>set(-1),''));row.append(d)});return{v,row}}
+
+/* Khóa đếm hình (màn 1) */
+function pCount(){const my=step;
+  const shapes=shuffle([['★','#ffd84a','ngôi sao'],['♥','#ff5470','trái tim'],['◆','#5ef2ff','kim cương'],['●','#7dff6a','hình tròn'],['▲','#ff9f43','tam giác']]);
+  const key=shapes.slice(0,3),counts=key.map(()=>2+rnd(5)),code=counts.join('');
+  const cells=shuffle([...Array(30).keys()]),sky=el('div','scatter');let k=0;
+  [...key.map((s,i)=>[s,counts[i]]),[shapes[3],2+rnd(4)],[shapes[4],1+rnd(3)]].forEach(([s,n])=>{for(let i=0;i<n;i++){const c=cells[k++];
+    const p=el('span','',s[0]);p.style.cssText=`left:${(c%5)*19+3+rnd(6)}%;top:${(c/5|0)*16+2+rnd(4)}%;color:${s[1]}`;sky.append(p)}});
+  setFace('left','BẦU TRỜI LẠ',sky);
+  setFace('back','MẢNH GIẤY CŨ',el('p','','"Đếm cho đúng, theo thứ tự này"'),el('p','',`<span style="font-size:2.6em">${key.map(s=>`<span style="color:${s[1]}">${s[0]}</span>`).join(' → ')}</span>`));
+  const d=dials(3,0,9);
+  setFace('right','KHÓA SỐ',d.row,btn('MỞ',()=>d.v.join('')===code?solve(my,'Tách! Ổ 1 mở. Dưới ĐÁY hộp vừa bật nắp...'):say('Cạch... chưa đúng. Đếm lại xem.')));
+  say('Ổ khóa số ở mặt PHẢI. Manh mối nằm ở các mặt khác.');
+  const p={answer:code,d,hint:n=>['Mặt Sau cho thứ tự, mặt Trái cho số lượng.',`Đếm ${key.map(s=>s[2]).join(', rồi ')}. Hình khác chỉ gây nhiễu.`,`Mã là ${counts.join(' ')}.`][n]};return p}
+
+/* Đèn 3x3 (màn 1) */
+function pLights(){const my=step;
+  const sol=shuffle([...Array(9).keys()]).slice(0,4+rnd(2)).sort();let L;
+  const press=i=>{const r=i/3|0,c=i%3;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b;if(y>=0&&y<3&&x>=0&&x<3)L[y*3+x]^=1})};
+  const g=el('div','grid3 lights');const paint=()=>[...g.children].forEach((b,i)=>b.classList.toggle('on',!!L[i]));
+  const reset=()=>{L=Array(9).fill(1);sol.forEach(press);paint()};
+  const p={sol,hint:n=>['Qua mặt ĐÁY. Bấm một đèn sẽ đổi cả các đèn kề nó.','Bấm một đèn hai lần thì như chưa bấm. Mỗi đèn chỉ cần bấm tối đa một lần.',`Bấm Làm lại, rồi bấm ô ${sol.map(i=>i+1).join(', ')} (đếm trái sang, trên xuống).`][n]};
+  for(let i=0;i<9;i++)g.append(btn('',()=>{if(p.solved)return;press(i);paint();if(L.every(Boolean))solve(my,'Điện đã có! Mặt SAU và mặt TRÊN vừa thay đổi...')},''));
+  reset();setFace('bottom','BẬT CẢ 9 ĐÈN',g,btn('Làm lại',()=>{if(!p.solved)reset()}));return p}
+
+/* Robot (màn 1: 4x4, màn 3: 5x5 phải lấy chìa trước) */
+const DIRS={'←':[0,-1],'↑':[-1,0],'↓':[1,0],'→':[0,1]};
+function route(wall,n,from,to){const q=[[from,'']],seen=new Set([from]);
+  while(q.length){const[c,path]=q.shift();if(c===to)return path;
+    for(const[d,[a,b]]of Object.entries(DIRS)){const y=(c/n|0)+a,x=c%n+b,i=y*n+x;if(y<0||y>=n||x<0||x>=n||wall[i]||seen.has(i))continue;seen.add(i);q.push([i,path+d])}}
+  return null}
+function pRobot(n,walls,minLen,needKey){const my=step;
+  let wall,goal,key,sol;
+  for(;;){const free=shuffle([...Array(n*n).keys()].filter(i=>i));wall=Array(n*n).fill(0);free.slice(0,walls).forEach(i=>wall[i]=1);
+    const rest=free.slice(walls);goal=rest[0];key=needKey?rest[1]:null;
+    const a=needKey?route(wall,n,0,key):'',b=route(wall,n,needKey?key:0,goal);
+    if(a!==null&&b!==null&&(a+b).length>=minLen){sol=a+b;break}}
+  const maze=el('div','maze'),size=n===4?13:11;maze.style.cssText=`grid-template-columns:repeat(${n},calc(var(--u)*${size}));grid-auto-rows:calc(var(--u)*${size})`;
+  const paint=(at,got)=>{maze.innerHTML='';wall.forEach((w,i)=>maze.append(el('i',w?'w':'',i===at?'🤖':i===goal?'💎':(i===key&&!got)?'🔑':'')))};
+  paint(0);
+  setFace('back','BẢN ĐỒ',maze,el('p','',needKey?'Lấy 🔑 trước, rồi tới 💎.<br>Ra lệnh ở MẶT TRÊN.':'Dẫn 🤖 tới 💎.<br>Ra lệnh ở MẶT TRÊN.'));
+  let seq=[],running=false;const out=el('p','seq'),show=()=>out.textContent=seq.join(' ');
+  const arrows=el('div','row arrows');Object.keys(DIRS).forEach(d=>arrows.append(btn(d,()=>{if(!running&&seq.length<24){seq.push(d);show()}},'')));
+  const run=()=>{if(running||p.solved)return;if(!seq.length)return say('Chọn mũi tên trước đã.');
+    running=true;let at=0,got=!needKey;const cmds=[...seq];go('back',true);say('Robot đang đi...');
+    const stop=t=>{say(t);later(()=>{running=false;paint(0);go('top',true)},1300)};
+    const walk=()=>{const d=cmds.shift();if(!d)return stop(got?'Chưa tới viên ngọc. Sửa lệnh rồi chạy lại.':'Chưa lấy được chìa. Sửa lệnh rồi chạy lại.');
+      const[a,b]=DIRS[d],y=(at/n|0)+a,x=at%n+b;if(y<0||y>=n||x<0||x>=n||wall[y*n+x])return stop('Bốp! Robot đụng tường.');
+      at=y*n+x;if(at===key)got=true;paint(at,got);if(at===goal&&got)return solve(my,'Robot lấy được ngọc!');later(walk,260)};
+    later(walk,450)};
+  const ctl=el('div','row');ctl.append(btn('CHẠY',run),btn('⌫',()=>{if(!running){seq.pop();show()}}),btn('XÓA',()=>{if(!running){seq=[];show()}}));
+  setFace('top','ĐIỀU KHIỂN',out,arrows,ctl);
+  const p={sol,hint:i=>['Xem bản đồ ở mặt SAU, ra lệnh ở mặt TRÊN.',`Nửa đầu đường đi: ${[...sol.slice(0,Math.ceil(sol.length/2))].join(' ')}`,`Cả đường: ${[...sol].join(' ')}`][i]};return p}
+
+/* Phép tính hình (màn 2) */
+function pMath(){const my=step;
+  const v=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3),S=['<span style="color:#ffd84a">▲</span>','<span style="color:#ff5470">●</span>','<span style="color:#5ef2ff">■</span>'];
+  const[a,b,c]=v,order=shuffle([0,1,2]),code=order.map(i=>v[i]).join('');
+  setFace('left','BẢNG PHẤN',el('p','',`<span style="font-size:2em;line-height:1.7">${S[0]}+${S[0]}+${S[1]} = ${2*a+b}<br>${S[0]}+${S[1]} = ${a+b}<br>${S[1]}×${S[2]}+${S[0]} = ${b*c+a}</span>`));
+  setFace('back','MẢNH GIẤY CŨ',el('p','','"Mỗi hình giấu một số từ 1 đến 9"'),el('p','',`<span style="font-size:2.6em">${order.map(i=>S[i]).join(' → ')}</span>`));
+  const d=dials(3,0,9);
+  setFace('right','KHÓA SỐ',d.row,btn('MỞ',()=>d.v.join('')===code?solve(my,'Ổ 1 mở! Dưới ĐÁY lộ ra mớ dây điện...'):say('Chưa đúng. Tính lại thử.')));
+  say('Giải phép tính ở mặt TRÁI rồi mở khóa ở mặt PHẢI.');
+  return{answer:code,d,hint:n=>['So hai dòng đầu: chúng chỉ chênh nhau đúng một hình.',`Tam giác = ${a}.`,`Mã là ${[...code].join(' ')}.`][n]}}
+
+/* Nối dây điện 4x4 (màn 2). Bit: 1 lên, 2 phải, 4 xuống, 8 trái */
+const rot=m=>((m<<1)|(m>>3))&15;
+function pPipes(){const my=step;
+  const N=4,sol=Array(16).fill(0),seen=new Set([0]),edges=[];
+  const near=i=>[[i>=N,i-N,1,4],[i%N<N-1,i+1,2,8],[i<N*(N-1),i+N,4,1],[i%N>0,i-1,8,2]].filter(e=>e[0]);
+  const add=i=>near(i).forEach(([,j,a,b])=>edges.push([i,j,a,b]));add(0);
+  while(seen.size<16){const[i,j,a,b]=edges.splice(rnd(edges.length),1)[0];if(seen.has(j))continue;seen.add(j);sol[i]|=a;sol[j]|=b;add(j)}
+  let cur;do{cur=sol.map(m=>{for(let k=rnd(4);k--;)m=rot(m);return m})}while(powered(cur).size>5);
+  function powered(c){const on=new Set([0]),q=[0];while(q.length){const i=q.pop();near(i).forEach(([,j,a,b])=>{if(c[i]&a&&c[j]&b&&!on.has(j)){on.add(j);q.push(j)}})}return on}
+  const g=el('div','pipes'),count=el('p','');
+  const paint=()=>{const on=powered(cur);[...g.children].forEach((t,i)=>{const col=on.has(i)?'#4ade80':'#8b86c9',m=cur[i];
+    const line=[[1,50,0],[2,100,50],[4,50,100],[8,0,50]].filter(s=>m&s[0]).map(([,x,y])=>`<path d="M50 50L${x} ${y}" stroke="${col}" stroke-width="18"/>`).join('');
+    t.innerHTML=`<svg viewBox="0 0 100 100">${line}<circle cx="50" cy="50" r="${i?12:26}" fill="${i?col:'#ffd84a'}"/></svg>`});count.textContent=`⚡ Có điện: ${on.size}/16`;return on.size};
+  const check=()=>{if(paint()===16)solve(my,'Đủ điện! Bảng điều khiển ở mặt TRÊN sáng lên.')};
+  for(let i=0;i<16;i++){const t=btn('',()=>{if(p.solved)return;t.classList.remove('tip');cur[i]=rot(cur[i]);check()},'');t.setAttribute('aria-label','ô dây '+(i+1));g.append(t)}
+  const p={sol,cur,turn:i=>g.children[i].click(),hint:n=>{if(n===0)return'Qua mặt ĐÁY. Chạm để xoay dây, đưa điện từ nút vàng tới cả 16 ô.';
+    if(n===1)return'Bắt đầu từ các ô ở góc và mép: dây không được chĩa ra ngoài hộp.';
+    const i=cur.findIndex((m,k)=>m!==sol[k]);if(i<0)return'Gần xong rồi.';cur[i]=sol[i];g.children[i].classList.add('tip');check();return'Em xoay đúng giúp sếp ô viền vàng rồi đó.'}};
+  setFace('bottom','NỐI ĐIỆN',g,count);paint();return p}
+
+/* Nhớ chuỗi đèn (màn 2) */
+function pMemory(){const my=step;
+  const cols=[['#ef4444','Đỏ'],['#22c55e','Lục'],['#3b82f6','Lam'],['#eab308','Vàng']],lens=[4,5,6];
+  let round=0,seq=[],at=0,busy=false;const info=el('p',''),pads=el('div','pads');
+  const flash=(i,ms)=>{const b=pads.children[i];b.classList.add('lit');later(()=>b.classList.remove('lit'),ms)};
+  const label=()=>info.textContent=`Vòng ${round+1}/3 · nhớ ${lens[round]} đèn`;
+  const play=()=>{if(busy||p.solved)return;busy=true;at=0;say('Nhìn kỹ...');seq.forEach((c,i)=>later(()=>flash(c,380),400+i*620));later(()=>{busy=false;say('Tới lượt sếp bấm lại.')},400+seq.length*620)};
+  const fresh=()=>{seq=Array.from({length:lens[round]},()=>rnd(4));p.seq=seq;at=0;label()};
+  cols.forEach(([c,name],i)=>{const b=btn(name,()=>{if(busy||p.solved)return;flash(i,200);
+    if(i!==seq[at]){fresh();return say('Sai rồi. Bấm XEM CHUỖI để thử chuỗi mới.')}
+    if(++at===seq.length){if(++round===3)return solve(my,'Nắp hộp sắt bật mở!');fresh();say('Đúng! Bấm XEM CHUỖI cho vòng kế.')}},'');b.style.background=c;pads.append(b)});
+  const p={hint:n=>n<2?['Mặt TRÊN: bấm XEM CHUỖI rồi lặp lại đúng thứ tự.','Đọc thầm tên màu theo nhịp sẽ dễ nhớ hơn.'][n]:'Chuỗi này: '+seq.map(i=>cols[i][1]).join(', ')};
+  fresh();setFace('top','TRÍ NHỚ',info,pads,btn('XEM CHUỖI',play));
+  setFace('back','BẢNG ĐIỀU KHIỂN',el('p','','Đã có điện.<br>Lên MẶT TRÊN.'));return p}
+
+/* Suy luận mã 4 số (màn 3) */
+function pDeduce(){const my=step;
+  const code=shuffle([1,2,3,4,5,6]).slice(0,4),d=dials(4,1,6),hist=el('div','hist'),all=el('div','hist'),log=[];
+  const open=()=>{const g=d.v;if(new Set(g).size<4)return say('4 số phải khác nhau.');
+    const hit=g.filter((x,i)=>x===code[i]).length,near=g.filter(x=>code.includes(x)).length-hit;
+    if(hit===4)return solve(my,'Giỏi quá! Ổ 1 mở. Xuống ĐÁY hộp.');
+    log.unshift(`${g.join(' ')} → 🟢${hit} 🟡${near}`);hist.innerHTML=log.slice(0,4).join('<br>');all.innerHTML=log.slice(0,10).join('<br>');say(`${hit} số đúng chỗ, ${near} số đúng nhưng sai chỗ.`)};
+  setFace('right','MÃ BÍ MẬT',d.row,btn('THỬ',open),hist);
+  setFace('left','SỔ ĐOÁN',all);
+  setFace('back','LUẬT GIẢI MÃ',el('p','','4 số <b>khác nhau</b>, từ 1 đến 6.<br><br>🟢 đúng số, đúng chỗ<br>🟡 đúng số, sai chỗ<br><br>Thử bao nhiêu lần cũng được.'));
+  say('Đoán mã ở mặt PHẢI. Luật ở mặt SAU.');
+  return{answer:code.join(''),d,hint:n=>[`Số đầu tiên là ${code[0]}.`,`Hai số đầu là ${code[0]} ${code[1]}.`,`Mã là ${code.join(' ')}.`][n]}}
+
+/* Xếp số 3x3 (màn 3) */
+const GOAL='123456780';
+const moves=s=>{const z=s.indexOf('0');return[z-3,z+3,z%3?z-1:-1,z%3<2?z+1:-1].filter(i=>i>=0&&i<9)};
+const swap=(s,i)=>{const a=[...s],z=s.indexOf('0');a[z]=a[i];a[i]='0';return a.join('')};
+function solveSlide(start){const prev=new Map([[start,null]]),q=[start];
+  for(let h=0;h<q.length;h++){const s=q[h];if(s===GOAL){const path=[];for(let c=s;prev.get(c);c=prev.get(c)[0])path.unshift(prev.get(c)[1]);return path}
+    for(const i of moves(s)){const t=swap(s,i);if(!prev.has(t)){prev.set(t,[s,i]);q.push(t)}}}}
+function pSlide(){const my=step;
+  let s;do{s=GOAL;let last=-1;for(let k=0;k<90;k++){const z=s.indexOf('0'),m=moves(s).filter(i=>i!==last);last=z;s=swap(s,m[rnd(m.length)])}}while(solveSlide(s).length<14);
+  const first=s,g=el('div','grid3 slide');
+  const paint=()=>[...g.children].forEach((b,i)=>{b.textContent=s[i];b.className=s[i]==='0'?'gap':''});
+  const tap=i=>{if(p.solved||!moves(s).includes(i))return;s=swap(s,i);paint();if(s===GOAL)solve(my,'Cạch! Ổ 2 mở. Bản đồ hiện ở mặt SAU.')};
+  for(let i=0;i<9;i++)g.append(btn('',()=>tap(i),''));
+  const p={tap,path:()=>solveSlide(s),hint:n=>{if(n===0)return'Mặt ĐÁY: xếp 1 đến 8, ô trống ở góc dưới phải. Làm hàng trên trước.';
+    const i=solveSlide(s)[0];if(i==null)return'Xong rồi.';g.children[i].classList.add('tip');return`Chạm ô số ${s[i]} (viền vàng). Bấm gợi ý tiếp cho bước sau.`}};
+  paint();setFace('bottom','XẾP SỐ',g,btn('Làm lại',()=>{if(!p.solved){s=first;paint()}}));return p}
+
+const LEVELS=[
+  [pCount,pLights,()=>pRobot(4,4,6,false)],
+  [pMath,pPipes,pMemory],
+  [pDeduce,pSlide,()=>pRobot(5,7,12,true)]];
+
+addEventListener('resize',()=>{place();go(current,true)});
+place();menu();
+</script>
+</body>
+</html>
