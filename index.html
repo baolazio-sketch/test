@@ -310,7 +310,7 @@ canvas.p.zoom{z-index:55!important;filter:drop-shadow(0 0 4px #38bdf8) drop-shad
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.6', VDATE = '08/12/2026';
+const VERSION = 'v3.7', VDATE = '08/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -532,6 +532,13 @@ function touchLayout(W, H) {
   const B = Math.floor(Math.min(H - 12, W * .58)), rx = B + 14, rw = W - rx - 6, th = H - y - 6; // điện thoại xoay ngang
   return { mode: 'land', B, bx: 6, by: 6, top: [rx, 6, rw, topH], tray: [rx, y, rw, th], grid: pageGrid(rw, th, 3) };
 }
+// v3.7 màn rộng: đồng hồ thẳng giữa bàn ghép (không phải giữa cả cửa sổ), không đè lên các nút bên phải
+function centerPill(m) {
+  const pill = $('pill');
+  if (m.mode !== 'wide') { pill.style.left = ''; return; }
+  const max = m.top[2] - $('tr').offsetWidth - pill.offsetWidth / 2 - 8;
+  pill.style.left = Math.min(m.bx + m.B / 2 - m.top[0], max) + 'px';
+}
 function layout(anim) {
   const W = app.clientWidth, H = app.clientHeight - ($('sa').offsetHeight || 0), touch = coarse();
   const on = G && G.mode === 'online';
@@ -574,6 +581,7 @@ function layout(anim) {
   if (!G || atHome) app.classList.remove('on');
   put($('top'), m.top); put($('side'), m.side); put($('panel'), m.panel); put($('strip'), m.strip);
   put($('board'), [m.bx, m.by, m.B, m.B]); put($('tray'), m.tray);
+  centerPill(m);
   const g = m.grid, [tx, ty, tw, th] = m.tray;
   Object.assign(L, { paged: false, compact, mode: m.mode, B: m.B, bx: m.bx, by: m.by, cell: m.B / N, tx, ty, tw, th, ...g });
   L.gx = g.scroll ? AR : (tw - g.cols * g.slot) / 2; L.gy = (th - (g.paged ? PAGER : 0) - g.rows * g.slot) / 2;
