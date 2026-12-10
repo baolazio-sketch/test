@@ -8,12 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CMM">
 <title>CMM</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+*,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#000;color:#e5e7eb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 .logo{font-size:64px;font-weight:900;letter-spacing:2px;text-shadow:0 0 18px currentColor}
 .logo span:nth-child(1){color:#a855f7}.logo span:nth-child(2){color:#3b82f6}.logo span:nth-child(3){color:#39ff14}
 p{margin:0;color:#9ca3af;font-size:16px}
@@ -28,7 +31,7 @@ a.btn{display:inline-block;min-height:52px;line-height:52px;padding:0 28px;borde
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 // Mo thang web CMM (khong nhung khung) de dang nhap Google chay binh thuong.
 // Neu quay lai trang nay bang nut Back thi KHONG tu mo lai, de sep bam nut.
-if(!sessionStorage.getItem('cmmGo')){sessionStorage.setItem('cmmGo','1');setTimeout(function(){location.replace(document.getElementById('go').href)},250)}
+if(!sessionStorage.getItem('cmmGo')){sessionStorage.setItem('cmmGo','1');location.replace(document.getElementById('go').href)}
 else{document.querySelector('p').textContent='Bấm nút để mở CMM'}
 </script>
 </body>
