@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Arcade Volleyball 3D</title>
+<style>
+@font-face{font-family:'VT323';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-vietnamese-400-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'VT323';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'VT323';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.3.0/files/vt323-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inconsolata';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Inconsolata';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inconsolata';font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inconsolata';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Inconsolata';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inconsolata';font-weight:800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inconsolata@5.3.0/files/inconsolata-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--pix:'VT323',ui-monospace,monospace;--ui:'Inconsolata',ui-monospace,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html,body,button,input,select,textarea{font-family:var(--ui)!important}
+h1,h2,h3,h4,button,.btn,[class*="title"],[class*="score"],[class*="badge"]{font-family:var(--pix)!important;font-weight:400!important;font-size-adjust:ex-height .5;letter-spacing:.04em}
+</style>
+<link rel="stylesheet" href="./css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="./js/vendor/colyseus.js"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" tabindex="0"></canvas>
+
+  <div id="topbar">
+    <div class="top-group">
+      <button class="pill-btn" id="btn-home-top" type="button" aria-label="Trang chủ game" title="Trang chủ game"><span class="btn-icon">←</span><span class="btn-label">Trang chủ</span></button>
+      <button class="pill-btn" id="btn-pause" type="button" aria-label="Tạm dừng" title="Tạm dừng"><span class="btn-icon">⏸</span><span class="btn-label">Tạm dừng</span></button>
+      <button class="pill-btn" id="btn-restart" type="button" aria-label="Chơi lại" title="Chơi lại"><span class="btn-icon">🔄</span><span class="btn-label">Chơi lại</span></button>
+      <button class="pill-btn" id="btn-reset-ball" type="button" aria-label="Thả bóng" title="Thả bóng"><span class="btn-icon">🏐</span><span class="btn-label">Thả bóng</span></button>
+      <button class="pill-btn" id="btn-practice-combo" type="button" aria-label="Nạp 10 SPIKE" title="Nạp 10 SPIKE"><span class="btn-icon">⚡</span><span class="btn-label">+10 SPIKE</span></button>
+    </div>
+    <div class="top-group">
+      <button class="pill-btn" id="btn-touch-toggle" type="button" aria-label="Nút cảm ứng" title="Nút cảm ứng"><span class="btn-icon">🎮</span><span class="btn-label">Nút cảm ứng</span></button>
+      <button class="pill-btn" id="btn-sound" type="button" aria-label="Âm thanh" title="Âm thanh"><span class="btn-icon">🔊</span><span class="btn-label">Âm thanh</span></button>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="combo-bar-left" class="combo-hud left">
+      <div class="combo-head">
+        <span id="hud-p1-name">Sấm Chớp</span>
+        <span id="hud-p1-energy">0/10</span>
+      </div>
+      <div class="combo-track"><div id="hud-p1-fill" class="combo-fill"></div></div>
+      <div id="hud-p1-ready" class="combo-ready-tag">⚡ SPIKE SẴN SÀNG! (Q)</div>
+    </div>
+
+    <div id="score-group">
+      <div class="score-row">
+        <span id="hud-score-left">0</span>
+        <span class="score-sep">:</span>
+        <span id="hud-score-right">0</span>
+      </div>
+      <div class="hud-sub-row">
+        <span id="hud-mode-badge">1P vs Máy • Mục tiêu 5 điểm</span>
+        <span id="hud-timer">⏱ 00:00</span>
+      </div>
+      <div id="afk-banner">⚠️ Không có thao tác! Thua sau 3s</div>
+    </div>
+
+    <div id="combo-bar-right" class="combo-hud right">
+      <div class="combo-head">
+        <span id="hud-p2-name">Rồng Lửa</span>
+        <span id="hud-p2-energy">0/10</span>
+      </div>
+      <div class="combo-track"><div id="hud-p2-fill" class="combo-fill"></div></div>
+      <div id="hud-p2-ready" class="combo-ready-tag">⚡ SPIKE SẴN SÀNG!</div>
+    </div>
+
+    <div id="hud-phase-banner">GIAO BÓNG</div>
+    <div id="ball-offscreen-indicator" aria-hidden="true">▲ 🏐</div>
+
+    <div id="rotate-hint">
+      <span>📱 Xoay ngang màn hình để chơi rộng hơn</span>
+      <button id="btn-dismiss-rotate" type="button" aria-label="Đóng gợi ý">✕</button>
+    </div>
+  </div>
+
+  <div id="popups"></div>
+
+  <div id="ko-overlay" aria-live="assertive" aria-hidden="true">
+    <div class="ko-sunburst"></div>
+    <div class="ko-card">
+      <div id="ko-title" class="ko-title">K.O.!</div>
+      <div id="ko-sub" class="ko-sub">🏆 CHIẾN THẮNG!</div>
+    </div>
+  </div>
+
+  <div id="touch-controls">
+    <div id="touch-move-zone" class="touch-move-zone" aria-label="Vùng cảm ứng Joykey di chuyển trái phải">
+      <div id="touch-joy-base" class="touch-joy-base" aria-hidden="true">
+        <span class="joy-arrow left">◀</span>
+        <span class="joy-arrow right">▶</span>
+        <div id="touch-move-knob" class="touch-move-knob"></div>
+      </div>
+      <span class="touch-move-hint">◀ Chạm hoặc kéo trái / phải ▶</span>
+    </div>
+    <div class="touch-right">
+      <div class="touch-action-row">
+        <button class="t-btn t-jump" id="btn-touch-jump" data-action="up" type="button" aria-label="Nhảy">
+          <span class="t-confirm-ring" aria-hidden="true"></span>
+          <span class="t-btn-icon">▲</span>
+          <span class="t-btn-label">NHẢY</span>
+        </button>
+        <button class="t-btn t-action" id="btn-touch-action" data-action="action" data-spike-ready="false" data-energy="0" type="button" aria-label="Đánh">
+          <span class="t-confirm-ring" aria-hidden="true"></span>
+          <span class="t-btn-icon" id="touch-action-icon">⚡</span>
+          <span class="t-btn-label" id="touch-action-label">ĐÁNH</span>
+          <span class="t-spike-meter" id="touch-spike-meter" aria-hidden="true">
+            <span class="t-spike-bar"><span class="t-spike-fill" id="touch-spike-fill"></span></span>
+            <span class="t-spike-count" id="touch-spike-count">0/10</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu-overlay" class="overlay">
+    <div class="modal modal-wide">
+      <div class="modal-top-nav">
+        <a class="pill-btn" href="../../">← Về Menu chính</a>
+        <button class="pill-btn" id="btn-open-settings-menu" type="button">⚙️ Cài đặt</button>
+      </div>
+
+      <div class="modal-header">
+        <h1>🏐 Arcade Volleyball 3D</h1>
+        <p>20 nhân vật Chibi • 8 sân đấu • 8 loại bóng • SPIKE tích 10 năng lượng</p>
+      </div>
+
+      <div class="setup-row-2">
+        <div>
+          <span class="section-label">Chế độ chơi</span>
+          <div class="mode-grid mode-grid-4">
+            <button class="option-btn" data-mode="practice" type="button">🎯 Luyện tập</button>
+            <button class="option-btn active" data-mode="ai" type="button">🤖 1P vs Máy</button>
+            <button class="option-btn" data-mode="p2p" type="button">🌐 Online 1v1</button>
+            <button class="option-btn" data-mode="p2p2v2" type="button">🤝 Online 2vs2</button>
+          </div>
+        </div>
+        <div id="ai-diff-section">
+          <span class="section-label">Độ khó AI</span>
+          <div class="mode-grid">
+            <button class="option-btn" data-diff="easy" type="button">Dễ</button>
+            <button class="option-btn active" data-diff="normal" type="button">Vừa</button>
+            <button class="option-btn" data-diff="hard" type="button">Khó</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="p2p-panel" class="p2p-panel hidden">
+        <div class="p2p-row">
+          <button class="option-btn p2p-create-btn" id="btn-p2p-create" type="button">✨ Vào phòng BAONGO</button>
+          <button class="option-btn" id="btn-p2p-copy-code" type="button" style="display:none" disabled>📋 Copy mã phòng</button>
+          <button class="option-btn" id="btn-p2p-copy" type="button" disabled>🔗 Copy Link mời</button>
+        </div>
+        <div class="p2p-row" style="display:none">
+          <input id="p2p-code-input" class="p2p-input" type="text" maxlength="120" placeholder="Nhập mã phòng (vd: AB12CD)">
+          <button class="option-btn" id="btn-p2p-join" type="button">Vào phòng</button>
+        </div>
+        <div id="p2p-status" class="p2p-status">Bấm "Vào phòng BAONGO". Ai vào trước làm chủ phòng và bấm Bắt đầu.</div>
+      </div>
+
+      <div class="setup-row-2">
+        <div id="rally-rule-section">
+          <span class="section-label">Luật chơi</span>
+          <div class="score-pills" style="grid-template-columns:1fr 1fr">
+            <button class="option-btn active" data-rally-rule="classic" type="button">🏐 Chuẩn (Giao lại)</button>
+            <button class="option-btn" data-rally-rule="continuous" type="button">⚡ Liên tục 90s</button>
+          </div>
+        </div>
+        <div id="win-score-section">
+          <span class="section-label">Điểm kết thúc trận</span>
+          <div class="score-pills">
+            <button class="option-btn active" data-win-score="5" type="button">5 điểm</button>
+            <button class="option-btn" data-win-score="10" type="button">10 điểm</button>
+            <button class="option-btn" data-win-score="15" type="button">15 điểm</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="char-section">
+        <div class="char-header-row">
+          <span class="section-label" style="margin:0">Nhân vật (20 mẫu)</span>
+          <div class="section-actions">
+            <button class="mini-tab mini-random" id="btn-random-char" type="button">🎲 Ngẫu nhiên</button>
+            <button class="mini-tab" id="btn-toggle-chars" type="button" aria-expanded="false">👤 Chọn nhân vật ▾</button>
+          </div>
+        </div>
+        <div class="char-summary" id="char-summary">P1: ⚡ Sấm Chớp • P2/Máy: 🔥 Rồng Lửa</div>
+        <div id="char-picker-panel" class="char-picker-panel hidden">
+          <div class="side-switch">
+            <button class="mini-tab active" data-char-side="left" type="button">P1 (Trái)</button>
+            <button class="mini-tab" data-char-side="right" type="button">P2 / Máy (Phải)</button>
+          </div>
+          <div class="filter-row" id="char-filter-row"></div>
+          <div class="char-grid" id="char-grid"></div>
+        </div>
+        <div class="combo-preview" id="char-combo-preview">⚡ Tuyệt chiêu SPIKE: Sét Xuyên Mây</div>
+      </div>
+
+      <div id="arena-section">
+        <div class="char-header-row">
+          <span class="section-label" style="margin:0">Sân đấu (8 sân)</span>
+          <div class="section-actions">
+            <button class="mini-tab mini-random active" id="btn-random-arena" type="button">🎲 Ngẫu nhiên</button>
+            <button class="mini-tab" id="btn-toggle-arenas" type="button" aria-expanded="false">🏟️ Chọn sân ▾</button>
+          </div>
+        </div>
+        <div class="char-summary" id="arena-summary">🎲 Sân ngẫu nhiên (tự đổi mỗi trận)</div>
+        <div id="arena-picker-panel" class="char-picker-panel hidden">
+          <div class="swatch-grid" id="arena-grid"></div>
+        </div>
+      </div>
+
+      <div id="ball-section">
+        <div class="char-header-row">
+          <span class="section-label" style="margin:0">Loại bóng (8 bóng)</span>
+          <div class="section-actions">
+            <button class="mini-tab mini-random" id="btn-random-ball" type="button">🎲 Ngẫu nhiên</button>
+            <button class="mini-tab" id="btn-toggle-balls" type="button" aria-expanded="false">🏐 Chọn bóng ▾</button>
+          </div>
+        </div>
+        <div class="char-summary" id="ball-summary">🏐 Bóng Chuyền Cổ Điển</div>
+        <div id="ball-picker-panel" class="char-picker-panel hidden">
+          <div class="swatch-grid" id="ball-grid"></div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-start" type="button">BẮT ĐẦU TRẬN ĐẤU!</button>
+
+      <div class="controls-legend">
+        <strong>Di chuyển:</strong> A / D hoặc ◀ / ▶ • <strong>Nhảy:</strong> W / ▲ • <strong>Rơi nhanh:</strong> S / ▼ • <strong>Đánh:</strong> Space / F • <strong>SPIKE:</strong> Q / E (đủ 10 điểm) • <strong>ESC / P:</strong> Tạm dừng
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⏸ Tạm dừng</h2>
+        <p>Vật lý, hoạt ảnh và bộ đếm AFK đang được tạm dừng.</p>
+      </div>
+      <button class="primary-btn" id="btn-resume" type="button">TIẾP TỤC</button>
+      <div class="secondary-stack">
+        <button class="secondary-btn" id="btn-pause-restart" type="button">🔄 Chơi lại từ đầu</button>
+        <button class="secondary-btn" id="btn-pause-mode" type="button">⚙️ Đổi Nhân vật / Sân / Chế độ</button>
+        <button class="secondary-btn" id="btn-open-settings-pause" type="button">🎛️ Âm thanh, Điều khiển &amp; Đồ họa</button>
+        <a class="secondary-btn" href="../../">← Về Menu chính</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-overlay" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎛️ Cài đặt</h2>
+        <p>Tùy chọn được lưu tự động trên trình duyệt (không cookie/ID cá nhân).</p>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-row">
+          <label><input type="checkbox" id="chk-bgm" checked> Nhạc nền (BGM)</label>
+          <input type="range" id="rng-bgm" min="0" max="1" step="0.05" value="0.45">
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" id="chk-sfx" checked> Âm thanh (SFX)</label>
+          <input type="range" id="rng-sfx" min="0" max="1" step="0.05" value="0.80">
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="section-label" style="margin-top:0">Điều khiển cảm ứng (Mobile / Tablet)</span>
+        <div class="score-pills" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+          <button class="option-btn active" id="btn-hand-right" type="button">Thuận tay phải</button>
+          <button class="option-btn" id="btn-hand-left" type="button">Thuận tay trái</button>
+        </div>
+        <div class="setting-row">
+          <label for="rng-touch-scale">Kích thước nút</label>
+          <input type="range" id="rng-touch-scale" min="0.8" max="1.25" step="0.05" value="1">
+        </div>
+        <div class="setting-row">
+          <label for="rng-touch-opacity">Độ đậm nút</label>
+          <input type="range" id="rng-touch-opacity" min="0.4" max="1" step="0.05" value="0.85">
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="section-label" style="margin-top:0">Đồ họa &amp; Hiệu năng</span>
+        <div class="score-pills" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+          <button class="option-btn active" id="btn-gfx-high" type="button">Đồ họa Cao</button>
+          <button class="option-btn" id="btn-gfx-low" type="button">Tiết kiệm pin (Thấp)</button>
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" id="chk-bg-fx" checked> Hiệu ứng nền (tuyết/lá/sao)</label>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-settings-close" type="button">XONG</button>
+    </div>
+  </div>
+
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal gameover-modal">
+      <div class="modal-header">
+        <div id="over-badge" class="over-badge">🏆 K.O. CHIẾN THẮNG!</div>
+        <h2 id="over-title">CHIẾN THẮNG!</h2>
+        <p id="over-reason">Đạt 5 điểm</p>
+        <p id="over-score" class="over-score-badge">Tỷ số: 5 - 0</p>
+      </div>
+      <button class="primary-btn" id="btn-over-restart" type="button">🔄 CHƠI LẠI NGAY</button>
+      <div class="secondary-stack">
+        <button class="secondary-btn" id="btn-over-mode" type="button">⚙️ ĐỔI NHÂN VẬT / SÂN</button>
+        <a class="secondary-btn" href="../../">🏠 VỀ MENU CHÍNH</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="howto-overlay" class="overlay hidden">
+    <div class="modal howto-modal">
+      <div class="modal-header">
+        <h2>📖 Hướng dẫn chơi nhanh</h2>
+        <p>Nắm rõ thao tác trong 5 giây để làm chủ sân đấu 3D!</p>
+      </div>
+      <div class="howto-grid">
+        <div class="howto-item">
+          <div class="howto-icon">🕹️</div>
+          <div>
+            <strong>Di chuyển (Trái / Phải)</strong>
+            <p>Cảm ứng: Chạm trái/phải hoặc kéo <b>Joykey</b> ở góc dưới bên trái.<br>Bàn phím: <b>A / D</b> hoặc <b>◀ / ▶</b>.</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-icon">🦘</div>
+          <div>
+            <strong>Nhảy &amp; Đập bóng mạnh hơn</strong>
+            <p>Cảm ứng: Bấm <b>▲ NHẢY</b>, rồi bấm <b>⚡ ĐÁNH</b> ngay trên không (hoặc trong 150ms sau khi nhảy) để đập mạnh!<br>Bàn phím: <b>W / ▲</b> nhảy, <b>Space</b> đánh.</p>
+          </div>
+        </div>
+        <div class="howto-item">
+          <div class="howto-icon">🔥</div>
+          <div>
+            <strong>Tuyệt chiêu SPIKE</strong>
+            <p>Chạm bóng để tích đủ <b>10 năng lượng</b> — nút <b>ĐÁNH</b> sẽ chuyển thành <b>🔥 SPIKE</b>; bấm trực tiếp nút đó (hoặc phím <b>Q / E</b>) để tung chiêu đặc biệt!</p>
+          </div>
+        </div>
+      </div>
+      <label class="howto-skip-label">
+        <input type="checkbox" id="chk-skip-howto">
+        <span>Không hiển thị hướng dẫn này vào lần sau</span>
+      </label>
+      <button class="primary-btn" id="btn-howto-go" type="button">VÀO TRẬN NGAY! 🏐</button>
+    </div>
+  </div>
+
+  <div id="nogl">Trình duyệt của bạn chưa hỗ trợ WebGL nên không thể chạy game 3D này.</div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

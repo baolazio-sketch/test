@@ -324,7 +324,7 @@ html,body{overscroll-behavior-y:none}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.8-test', VDATE = '10/12/2026';
+const VERSION = 'v3.8.1-test', VDATE = '10/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -1264,6 +1264,7 @@ const REASON = {
   time: { win: 'Hết giờ, bạn ghép được nhiều hơn.', lose: 'Hết giờ, đối thủ ghép được nhiều hơn.', draw: 'Hết giờ, hai bên ghép bằng nhau.' },
   left: { win: 'Đối thủ đã rời phòng.', lose: 'Bạn đã rời phòng.' }
 };
+let cdRound = null, cdT = 0; // bộ đếm ngược đang chạy (chống chồng bộ đếm)
 async function onState(s) {
   if (s.t === 'full') { leave(); return modal('<h2 class="d3">Phòng đầy</h2><p class="mut">Phòng chỉ cho 2 người.</p>', [['Về màn hình chính', home, true]]); }
   if (s.t !== 'state') return;
@@ -1288,7 +1289,18 @@ async function onState(s) {
       s = online;
     }
     const left = s.startsAt - s.now;
-    if (s.phase === 'play' && left > 0) { busy = true; let n = Math.ceil(left / 1000); const t = () => { if (n > 0) { modal(`<div class="cd d3">${n--}</div>`); setTimeout(t, 1000); } else { busy = false; close(); } }; t(); }
+    // đếm ngược 3-2-1: mỗi ván chỉ chạy MỘT bộ đếm (server gửi nhiều tin trong 3 giây cũng không tạo thêm bộ đếm chồng nhau)
+    if (s.phase === 'play' && left > 0 && cdRound !== s.round) {
+      cdRound = s.round; clearTimeout(cdT); busy = true;
+      const end = Date.now() + left; let shown = 0;
+      const t = () => {
+        if (!online || online.round !== cdRound || online.phase !== 'play') { cdT = 0; return; } // ván bị huỷ giữa chừng
+        const n = Math.ceil((end - Date.now()) / 1000);
+        if (n > 0) { if (n !== shown) { shown = n; modal(`<div class="cd d3">${n}</div>`); } cdT = setTimeout(t, 100); }
+        else { cdT = 0; busy = false; close(); }
+      };
+      t();
+    }
     if (s.phase === 'over' && !G.over) {
       const kind = s.winner === 'draw' ? 'draw' : s.winner === 'you' ? 'win' : 'lose';
       finish(kind, (REASON[s.reason] || {})[kind]);

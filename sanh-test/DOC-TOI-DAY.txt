@@ -1,0 +1,5 @@
+Ban test sanh + Bong chuyen (10/12/2026). Chua dua len repo chinh Game-Link-Ting.
+Da sua: (1) sanh tren laptop 13-14" thay ngay hang game dau; (2) chip cam ket khong cat chu o Fold gap;
+(3) Bong chuyen: nut BAT DAU luon nam trong man hinh; (4) mo ta Bong chuyen dung che do that.
+File doi so voi repo chinh: hub/hub.css, hub/games-registry.js, games/volleyball/css/style.css.
+Ban test da bo service worker de khong bi cache ban cu.

@@ -105,6 +105,7 @@ export function createServer(port = process.env.PORT || 2567) {
       last = Date.now();
       if (m?.t === 'join' && !me) {
         const id = String(m.id || '').slice(0, 40);
+        if (!/^[a-z0-9]{4,40}$/i.test(id)) return ws.close(); // chặn id rỗng / lạ (game thật luôn gửi id ngẫu nhiên)
         R = rooms[m.game === 'rot' ? 'rot' : 'xep'];
         me = R.players.find(p => p.id === id);
         if (me) { clearTimeout(me.drop); me.ws = ws; }

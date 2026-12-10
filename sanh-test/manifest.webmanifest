@@ -1,0 +1,17 @@
+{
+  "name": "Tạp Hóa Game Link Ting",
+  "short_name": "Game Link Ting",
+  "description": "Các game giải trí cá nhân, chơi ngay trên trình duyệt",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140a3f",
+  "theme_color": "#140a3f",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
