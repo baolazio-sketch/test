@@ -267,6 +267,10 @@ canvas.p.zoom{z-index:55!important;filter:drop-shadow(0 0 4px #38bdf8) drop-shad
 /* v3.8: chặn vuốt kéo xuống để tải lại trang */
 #home,#modal,#card,#app{overscroll-behavior:none}
 html,body{overscroll-behavior-y:none}
+/* v4.0: tay nắm kéo mép trái/phải bàn ghép để chỉnh độ lớn */
+.szh{z-index:70;border-radius:10px;background:#13305add;border:1.5px solid #2ab7e6;box-shadow:0 0 10px #22d3ee55;touch-action:none;cursor:ew-resize;display:flex;align-items:center;justify-content:center;padding:0}
+.szh::before{content:'';width:4px;height:30px;border-radius:2px;background:repeating-linear-gradient(#7dd3fc 0 5px,transparent 5px 9px)}
+.szh.on{background:#0e3b6f;box-shadow:0 0 16px #22d3eeaa}
 </style>
 </head>
 <body>
@@ -287,6 +291,7 @@ html,body{overscroll-behavior-y:none}
       <li>Đặt mảnh tự do, kể cả đè lên nhau. Chỉ ghép đúng mới dính, hiện viền xanh lá.</li>
       <li>Kéo một mảnh trong cụm để dời cả cụm.</li>
       <li>Thả mảnh lẻ xuống khay để cất lại.</li>
+      <li>Kéo <b>tay nắm ở mép trái/phải</b> bàn ghép để chỉnh to nhỏ. Chạm 2 lần để về mặc định.</li>
       <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền <b>cam</b> 3 giây. Mỗi ván 2 lần.</li>
     </ul></div>
   </div>
@@ -302,6 +307,7 @@ html,body{overscroll-behavior-y:none}
   <canvas id="fx2"></canvas>
   <button id="aL" class="ui abs tarr" aria-label="Cuộn trái">◀</button><button id="aR" class="ui abs tarr" aria-label="Cuộn phải">▶</button>
   <div id="pg" class="ui abs"></div>
+  <div id="szL" class="ui abs szh" role="slider" aria-label="Kéo để chỉnh độ lớn bàn ghép"></div><div id="szR" class="ui abs szh" role="slider" aria-label="Kéo để chỉnh độ lớn bàn ghép"></div>
   <div id="hint" class="ui abs">📱 Xoay dọc để mảnh to hơn <button id="hintX" aria-label="Ẩn">✕</button></div>
 </div>
 <div id="sa" style="position:fixed;bottom:0;width:0;height:env(safe-area-inset-bottom,0px)"></div>
@@ -324,7 +330,7 @@ html,body{overscroll-behavior-y:none}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.9-test', VDATE = '10/12/2026';
+const VERSION = 'v4.0-test', VDATE = '10/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -560,6 +566,54 @@ function centerPill(m) {
   const max = m.top[2] - $('tr').offsetWidth - pill.offsetWidth / 2 - 8;
   pill.style.left = Math.min(m.bx + m.B / 2 - m.top[0], max) + 'px';
 }
+// v4.0: người chơi kéo mép trái/phải của bàn ghép để chỉnh độ lớn (kéo ra = bàn to, khay nhỏ lại; kéo vào = ngược lại).
+// Có mức nhỏ nhất (60%) và lớn nhất (tới khi khay còn vừa dùng), mỗi máy tự chỉnh. Chỉ lưu 1 con số tỉ lệ trên máy, không thông tin cá nhân.
+let BR = (() => { const v = parseFloat(store('xephinh_bsize')); return v >= .6 && v <= 1.6 ? v : 1; })();
+function applySize(m, H) {
+  const [tx, ty, tw, th] = m.tray, B0 = m.B, wide = m.mode === 'wide', V = ty >= m.by + B0 - 1; // V: khay nằm dưới bàn; ngược lại khay nằm bên phải
+  m.B0 = B0; m.stack = V ? 'V' : 'H';
+  let room;
+  if (V) room = Math.min(th - 130, 2 * (m.bx - (wide ? m.strip[0] : 4)), (wide ? 924 : 900) - B0);
+  else {
+    const vmin = wide ? m.strip[1] + m.strip[3] + 8 : 6, vmax = wide ? m.panel[1] + m.panel[3] - 10 : H - 6;
+    room = Math.min(tw - 150, 2 * (m.by - vmin), 2 * (vmax - (m.by + B0)), 900 - B0);
+  }
+  const B = Math.round(Math.max(B0 * .6, Math.min(B0 + Math.max(0, room), B0 * BR))), d = B - B0;
+  if (Math.abs(d) < 2) return m;
+  m.B = B;
+  if (V) { m.bx = Math.round(m.bx - d / 2); m.tray = [tx, ty + d, tw, th - d]; }
+  else {
+    m.by = Math.round(m.by - d / 2);
+    m.tray = wide ? [tx + d, m.by, tw - d, B] : [tx + d, ty, tw - d, th];
+  }
+  const t = m.tray;
+  m.grid = trayGrid(t[2], t[3], wide ? 36 : coarse() ? 44 : 38, wide ? 120 : 90, m.grid && m.grid.pad || 6);
+  return m;
+}
+let szd = null, szRaf = 0, szTap = 0;
+function szStart(e, side) {
+  if (!G || G.over || busy || drag || szd) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = e.currentTarget; try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  szd = { pid: e.pointerId, x0: e.clientX, B: L.B, side, el, moved: false }; el.classList.add('on');
+}
+function szMove(e) {
+  if (!szd || e.pointerId !== szd.pid) return;
+  const dx = (e.clientX - szd.x0) * szd.side; if (Math.abs(dx) > 3) szd.moved = true;
+  BR = Math.max(.6, Math.min(1.6, (szd.B + dx * (L.stack === 'V' ? 2 : 1)) / L.B0));
+  if (!szRaf) szRaf = requestAnimationFrame(() => { szRaf = 0; layout(false); BR = L.B / L.B0; });
+}
+function szEnd(e) {
+  if (!szd || e.pointerId !== szd.pid) return;
+  const d = szd; szd = null; d.el.classList.remove('on');
+  if (!d.moved) { const t = performance.now(); if (t - szTap < 450) { BR = 1; layout(false); szTap = 0; } else szTap = t; } // chạm 2 lần vào mép = về mặc định
+  store('xephinh_bsize', Math.abs(BR - 1) < .005 ? null : BR.toFixed(3));
+}
+[['szL', -1], ['szR', 1]].forEach(([id, side]) => {
+  const h = document.getElementById(id);
+  h.addEventListener('pointerdown', e => szStart(e, side)); h.addEventListener('pointermove', szMove);
+  h.addEventListener('pointerup', szEnd); h.addEventListener('pointercancel', szEnd);
+});
 function layout(anim) {
   const W = app.clientWidth, H = app.clientHeight - ($('sa').offsetHeight || 0), touch = coarse();
   const on = G && G.mode === 'online';
@@ -617,13 +671,15 @@ function layout(anim) {
     m = { mode: 'land', B, bx: 8, by: 8, top: [rx, 8, rw, topH], strip: [rx, sy, rw, stripH], tray: [rx, ty, rw, H - ty - 8],
       grid: trayGrid(rw, H - ty - 8, touch ? 44 : 40, 80, 6) };
   }
+  m = applySize(m, H);
   app.className = 'on m-' + m.mode + (compact ? ' compact' : '') + (anim ? ' anim' : '');
   if (!G || atHome) app.classList.remove('on');
   put($('top'), m.top); put($('side'), m.side); put($('panel'), m.panel); put($('strip'), m.strip);
   put($('board'), [m.bx, m.by, m.B, m.B]); put($('tray'), m.tray);
+  { const hy = m.by + m.B / 2 - 36; put($('szR'), [Math.min(W - 22, m.bx + m.B - 8), hy, 22, 72]); put($('szL'), m.stack === 'V' ? [Math.max(0, m.bx - 14), hy, 22, 72] : null); }
   centerPill(m);
   const g = m.grid, [tx, ty, tw, th] = m.tray;
-  Object.assign(L, { paged: false, compact, mode: m.mode, B: m.B, bx: m.bx, by: m.by, cell: m.B / N, tx, ty, tw, th, ...g });
+  Object.assign(L, { paged: false, compact, mode: m.mode, stack: m.stack, B0: m.B0, B: m.B, bx: m.bx, by: m.by, cell: m.B / N, tx, ty, tw, th, ...g });
   L.gx = g.scroll ? AR : (tw - g.cols * g.slot) / 2; L.gy = (th - (g.paged ? PAGER : 0) - g.rows * g.slot) / 2;
   L.per = g.cols * g.rows; L.pages = g.paged ? Math.ceil(TOTAL / L.per) : 1; page = Math.min(page, L.pages - 1);
   L.maxScroll = g.scroll ? Math.max(0, g.cols * g.slot + 2 * AR - tw) : 0;
