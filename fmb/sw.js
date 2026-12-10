@@ -1,5 +1,5 @@
 // FMB: uu tien mang, mat mang thi dung ban da luu (doc offline duoc tin lan truoc).
-const C = 'fmb-v1';
+const C = 'fmb-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
