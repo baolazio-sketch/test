@@ -1,0 +1,4 @@
+File index.js trong thu muc nay la server online co chon co ban 7x7 / 8x8 / 9x9 (nguoi tao phong chon).
+CHUA duoc dung: server dang chay tren Render van la server/index.js cu.
+Khi sep cho phep: chep file nay de len server/index.js roi commit, Render se tu deploy.
+Game moi van choi online duoc voi server cu (chi co 7x7, phan chon co ban se tu an).

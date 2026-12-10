@@ -255,6 +255,18 @@ button.share{background:linear-gradient(180deg,#16a34a,#15803d)!important;border
 .compact #pg{display:flex;align-items:center;justify-content:center;font:400 20px/1 var(--pix);color:#cfe3ff;z-index:30;pointer-events:none;white-space:nowrap}
 @media (max-width:360px){.compact #bMenu,.compact #bHint{min-width:42px}.compact #pctTop{min-width:40px;font-size:20px}.compact #time{font-size:28px!important}}
 canvas.p.zoom{z-index:55!important;filter:drop-shadow(0 0 4px #38bdf8) drop-shadow(0 0 10px #22d3ee) drop-shadow(0 8px 10px #000a)}
+/* v3.8: chọn cỡ bàn */
+.szrow{display:flex;gap:8px;width:100%;max-width:420px;margin:2px auto 0}
+.szrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 6px;border-radius:12px;background:#0c2555;border:2px solid #234a80;color:#cfe3ff;font:400 24px/1 var(--pix);letter-spacing:.5px}
+.szrow button small{font:400 15px/1 var(--pix);opacity:.8}
+.szrow button.on{border-color:var(--cyan);background:#0e3b6f;box-shadow:0 0 12px #22d3ee66;color:#fff}
+.szrow button.sm{opacity:.45}
+.sznote{min-height:20px;max-width:420px;margin:6px auto 2px;text-align:center;font:400 16px/1.15 var(--pix);color:#9fb7d9}
+.sznote.warn{color:#fbbf24}
+.lobby .szrow{margin:10px auto 4px}.lobby .szrow button{padding:6px 4px 5px;font-size:21px}
+/* v3.8: chặn vuốt kéo xuống để tải lại trang */
+#home,#modal,#card,#app{overscroll-behavior:none}
+html,body{overscroll-behavior-y:none}
 </style>
 </head>
 <body>
@@ -262,7 +274,7 @@ canvas.p.zoom{z-index:55!important;filter:drop-shadow(0 0 4px #38bdf8) drop-shad
   <div class="box" id="panel"></div>
   <div id="top" class="ui abs">
     <div id="tl"><span id="badge" class="badge">CHƠI ĐƠN</span><b class="d3">XẾP HÌNH</b></div>
-    <div id="pill"><span id="time">15:00</span><div class="tbar"><i id="tbar"></i></div></div>
+    <div id="pill"><span id="time">10:00</span><div class="tbar"><i id="tbar"></i></div></div>
     <div id="pctTop"></div>
     <div id="tr"><button id="bNew" aria-label="Đổi ảnh"><span class="lbl">Đổi ảnh</span><span class="ico">🖼</span></button><button id="bHint" aria-label="Gợi ý">💡2</button><button id="bSound" aria-label="Âm thanh">🔊</button><button id="bHelp" aria-label="Hướng dẫn">?</button><button id="bMenu" aria-label="Menu">☰</button></div>
   </div>
@@ -297,8 +309,10 @@ canvas.p.zoom{z-index:55!important;filter:drop-shadow(0 0 4px #38bdf8) drop-shad
   <div class="htop"><button id="hHub" class="ghost">← Sảnh game</button><button id="hSound" class="ghost" aria-label="Âm thanh">🔊</button></div>
   <div class="pz" id="pz"></div>
   <div class="hlogo d3"><span>XẾP</span> <span style="animation-delay:.25s">HÌNH</span></div>
-  <div class="say"><svg class="robot" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f43f5e"/><rect x="5" y="1" width="1" height="1" fill="#94a3b8"/><rect x="1" y="2" width="9" height="7" fill="#cbd5e1"/><rect x="0" y="4" width="1" height="3" fill="#94a3b8"/><rect x="10" y="4" width="1" height="3" fill="#94a3b8"/><rect x="2" y="3" width="7" height="5" fill="#1e293b"/><rect class="eye" x="3" y="4" width="2" height="2" fill="#22d3ee"/><rect class="eye" x="6" y="4" width="2" height="2" fill="#22d3ee"/><rect x="4" y="7" width="3" height="1" fill="#22c55e"/><rect x="3" y="9" width="5" height="2" fill="#64748b"/><rect x="2" y="11" width="2" height="1" fill="#475569"/><rect x="7" y="11" width="2" height="1" fill="#475569"/></svg><div class="bub">“Tấm bản đồ đã bị xé toạc thành 49 mảnh, mình chỉ còn 15 phút. Bạn giúp mình tìm lại từng mảnh và ghép về như cũ nhé!”</div></div>
-  <div class="chips"><button data-info="pieces">🧩 7×7 mảnh <i>ⓘ</i></button><button data-info="time">⏱ 15 phút <i>ⓘ</i></button><button data-info="image">🖼 Ảnh mới mỗi ván <i>ⓘ</i></button><button data-info="duel">⚔️ Đấu 1 vs 1 <i>ⓘ</i></button></div>
+  <div class="say"><svg class="robot" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#f43f5e"/><rect x="5" y="1" width="1" height="1" fill="#94a3b8"/><rect x="1" y="2" width="9" height="7" fill="#cbd5e1"/><rect x="0" y="4" width="1" height="3" fill="#94a3b8"/><rect x="10" y="4" width="1" height="3" fill="#94a3b8"/><rect x="2" y="3" width="7" height="5" fill="#1e293b"/><rect class="eye" x="3" y="4" width="2" height="2" fill="#22d3ee"/><rect class="eye" x="6" y="4" width="2" height="2" fill="#22d3ee"/><rect x="4" y="7" width="3" height="1" fill="#22c55e"/><rect x="3" y="9" width="5" height="2" fill="#64748b"/><rect x="2" y="11" width="2" height="1" fill="#475569"/><rect x="7" y="11" width="2" height="1" fill="#475569"/></svg><div class="bub">“Tấm bản đồ đã bị xé toạc thành 49 mảnh, mình chỉ còn 10 phút. Bạn giúp mình tìm lại từng mảnh và ghép về như cũ nhé!”</div></div>
+  <div class="chips"><button data-info="pieces">🧩 7×7 mảnh <i>ⓘ</i></button><button data-info="time">⏱ 10 phút <i>ⓘ</i></button><button data-info="image">🖼 Ảnh mới mỗi ván <i>ⓘ</i></button><button data-info="duel">⚔️ Đấu 1 vs 1 <i>ⓘ</i></button></div>
+  <div class="szrow" id="szRow"><button data-n="7">7×7<small>Dễ</small></button><button data-n="8">8×8<small>Khó</small></button><button data-n="9">9×9<small>Rất khó</small></button></div>
+  <div class="sznote" id="szNote"></div>
   <div class="hrec" id="hRec"></div>
   <div class="hbtns">
     <button id="hCont" class="big gold">▶ Chơi tiếp<small id="hContT"></small></button>
@@ -315,11 +329,17 @@ const VERSION = 'v3.8-test', VDATE = '10/12/2026';
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
 const SERVER = 'wss://xep-hinh-test.onrender.com';
-const N = 7, TOTAL = N * N, JOINS = TOTAL - 1, LIMIT = 15 * 60e3, OT = 5 * 60e3, KEY = 'xephinh_test_v1', U = 140, M = 36, S = U + 2 * M;
+let N = 7, TOTAL = 49, JOINS = 48, LIMIT = 10 * 60e3, PICK = 7;
+const OT = 5 * 60e3, KEY = 'xephinh_test_v1', U = 140, M = 36, S = U + 2 * M;
 const $ = id => document.getElementById(id);
 const app = $('app'), fx0 = $('fx0'), fx = $('fx'), fx2 = $('fx2'), AR = 30;
 let G = null, els = [], L = { mode: '' }, drag = null, scrollX = 0, page = 0, sound = true, ac, ws = null, online = null, skew = 0, busy = false;
 let opp = null; // { pct, online }
+// v3.8: cỡ bàn 7×7 / 8×8 / 9×9. Thời gian tăng theo số mảnh (7×7: 10 phút, 8×8: 13, 9×9: 17; online 15 / 20 / 25)
+function setSize(n, on) {
+  N = n; TOTAL = n * n; JOINS = TOTAL - 1; LIMIT = Math.round((on ? 15 : 10) * TOTAL / 49) * 60e3;
+  const e = $('sM'); if (e) e.textContent = n + '×' + n;
+}
 let atHome = false, pre = null;
 
 /* ---------- Hình mảnh ghép ---------- */
@@ -370,7 +390,7 @@ function tooPlain(img) {
     for (let k = 0; k < d.length; k += 4) { const l = .3 * d[k] + .6 * d[k + 1] + .1 * d[k + 2]; s += l; q += l * l; }
     const n = d.length / 4; if (q / n - (s / n) ** 2 < 25) flat++;
   }
-  return flat > 9;
+  return flat > TOTAL * .18;
 }
 async function randomImage(prog = () => {}) {
   prog('Đang tìm ảnh ngẫu nhiên...', 18);
@@ -458,23 +478,24 @@ function paintLd() {
   if (!$('ldF')) modal(`<div class="ld"><h2 class="d3">Đang chuẩn bị ván mới</h2>
     <div class="track"><div class="fillb" id="ldF"></div><div class="capy" id="ldC">${CAPY}</div></div>
     <div class="ldstep" id="ldS"></div>
-    <div class="tipbox"><b>Cách chơi nhanh</b><ol><li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li><li>Lồi khớp lõm, đúng chỗ là tự dính, hiện viền xanh lá.</li><li>Ghép đủ 48 mối nối trước khi hết 15 phút (có thêm 5 phút bù giờ).</li></ol></div></div>`);
+    <div class="tipbox"><b>Cách chơi nhanh</b><ol><li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li><li>Lồi khớp lõm, đúng chỗ là tự dính, hiện viền xanh lá.</li><li>Ghép đủ mọi mối nối trước khi hết giờ.</li></ol></div></div>`);
   $('ldF').style.width = p + '%'; $('ldC').style.left = `calc(${Math.max(p, 6)}% - 40px)`; $('ldS').textContent = step; painting = false;
 }
 
 /* ---------- Lưu trữ ---------- */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }
 const save = () => store(KEY, G && !G.over ? JSON.stringify(G) : null);
-const bests = () => { try { return JSON.parse(store(KEY + '_best') || '[]'); } catch (e) { return []; } };
+const bKey = n => KEY + '_best' + (n === 7 ? '' : n);
+const bests = (n = (atHome || !G) ? PICK : N) => { try { return JSON.parse(store(bKey(n)) || '[]'); } catch (e) { return []; } };
 function addBest(t) {
-  const b = bests(), rec = { t, d: Date.now() }; b.push(rec); b.sort((x, y) => x.t - y.t);
-  const top = b.slice(0, 5); store(KEY + '_best', JSON.stringify(top)); return top.indexOf(rec);
+  const b = bests(N), rec = { t, d: Date.now() }; b.push(rec); b.sort((x, y) => x.t - y.t);
+  const top = b.slice(0, 5); store(bKey(N), JSON.stringify(top)); return top.indexOf(rec);
 }
 
 /* ---------- Ván chơi ---------- */
 // G.pos[i] = [x, y] tính theo ô (số thực, đặt tự do) trên bàn hoặc null nếu ở khay; G.cl[i] = mã cụm
 function newGame(meta, seed, extra) {
-  return { meta, seed, pos: Array(TOTAL).fill(null), tp: Array(TOTAL).fill(null), tz: Array(TOTAL).fill(0), cl: [...Array(TOTAL).keys()], end: Date.now() + LIMIT, swaps: 0, hints: 0, over: false, mode: 'solo', ...extra };
+  return { n: N, meta, seed, pos: Array(TOTAL).fill(null), tp: Array(TOTAL).fill(null), tz: Array(TOTAL).fill(0), cl: [...Array(TOTAL).keys()], end: Date.now() + LIMIT, swaps: 0, hints: 0, over: false, mode: 'solo', ...extra };
 }
 function build(img) {
   els.forEach(e => e.remove());
@@ -1003,11 +1024,13 @@ function hud() {
   const html = on ? raceRows() : bestRows(-1);
   if (html !== lastSide) { lastSide = html; $('list').innerHTML = html; fill($('list')); }
 }
+let lastRep = 0;
 function tick() {
   if (!G) return;
+  if (G.mode === 'online' && !G.over && online && online.phase === 'play' && Date.now() - lastRep > 2000) { lastRep = Date.now(); report(); }
   const solo = G.mode === 'solo', left = G.over ? 0 : G.end - now(), pill = $('pill');
   const ot = solo && !G.over && left <= 0, otLeft = G.end + OT - now(); // bù giờ 5 phút (chỉ chơi 1 mình)
-  if (ot && !G.otNote) { G.otNote = true; save(); toast('Hết 15 phút! Bù giờ thêm 5 phút'); }
+  if (ot && !G.otNote) { G.otNote = true; save(); toast('Hết ' + Math.round(LIMIT / 60e3) + ' phút! Bù giờ thêm 5 phút'); }
   if (!G.over) $('time').textContent = ot ? 'BÙ ' + fmt(otLeft) : fmt(left);
   $('tbar').style.width = Math.max(0, Math.min(100, ot ? otLeft / OT * 100 : left / LIMIT * 100)) + '%';
   pill.className = ot ? 'danger' : left > 5 * 60e3 ? '' : left > 2 * 60e3 ? 'warn' : 'danger';
@@ -1033,7 +1056,7 @@ function finish(kind, sub, btns) {
   const rank = kind === 'win' && !on ? addBest(used) : -1;
   save(); hud(); tick(); showHint();
   const K = { win: on ? ['CHIẾN THẮNG', 'y', 'BẠN THẮNG!'] : ['HOÀN THÀNH', 'g', 'HOÀN THÀNH!'], lose: ['BỊ LOẠI', 'r', 'BẠN ĐÃ DỪNG BƯỚC!'], draw: ['HÒA', 'c', 'HÒA!'] }[kind];
-  if (!sub) sub = kind === 'win' ? 'Bạn đã ghép xong bức ảnh.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong ' + (on ? '15 phút.' : '15 phút và 5 phút bù giờ.');
+  if (!sub) sub = kind === 'win' ? 'Bạn đã ghép xong bức ảnh.' : 'Rất tiếc, bạn chưa kịp hoàn thành trong ' + (Math.round(LIMIT / 60e3) + (on ? ' phút.' : ' phút và 5 phút bù giờ.'));
   const link = /^https:\/\//.test(m.page || '') ? m.page : '';
   const html = `<div class="rtop k-${K[1]}"><span class="b2">${K[0]}</span><h2 class="d3">${K[2]}</h2><p>${esc(sub)}</p><div class="btns"></div></div>
   <div class="rcard"><div class="rhead"><b>THỐNG KÊ VÁN</b><span class="tag">KẾT THÚC VÁN</span></div>
@@ -1051,10 +1074,10 @@ function finish(kind, sub, btns) {
     : [['Chơi ván mới', () => solo(0), true], ['Màn hình chính', home]]), true);
 }
 async function solo(swaps) {
-  leave(); busy = true; opp = null; close(); loading('Đang tìm ảnh ngẫu nhiên...', 8);
+  leave(); busy = true; opp = null; close(); setSize(PICK); loading('Đang tìm ảnh ngẫu nhiên...', 8);
   try {
     const { meta, img } = await nextImage(loading);
-    loading('Đang cắt 49 mảnh ghép...', 92);
+    loading(`Đang cắt ${TOTAL} mảnh ghép...`, 92);
     G = newGame(meta, Math.random() * 1e9 | 0, { swaps }); build(img); save();
     if (ldOn) { loading('Xong! Bắt đầu nào', 100); await new Promise(r => setTimeout(r, 250)); }
     close();
@@ -1071,7 +1094,7 @@ function home() {
   const playing = G && !G.over && G.mode === 'solo';
   $('hCont').style.display = playing ? '' : 'none';
   if (playing) $('hContT').textContent = (G.end - now() > 0 ? 'Còn ' + fmt(G.end - now()) : 'Bù giờ ' + fmt(G.end + OT - now())) + ' · đã ghép ' + pct(joined()) + '%';
-  const b = bests(); $('hRec').innerHTML = b.length ? '🏆 Kỷ lục của bạn: ' + fmt(b[0].t) : '';
+  const b = bests(PICK); $('hRec').innerHTML = b.length ? '🏆 Kỷ lục ' + PICK + '×' + PICK + ': ' + fmt(b[0].t) : ''; syncHome();
   $('hVer').textContent = 'Phiên bản ' + VERSION + ' · cập nhật ' + VDATE;
   setTimeout(prefetch, 1200);
 }
@@ -1107,8 +1130,8 @@ function help() {
     <li>Chạm vào mảnh trong khay để phóng to. Khay nhiều mảnh: bấm ◀ ▶ hoặc vuốt vào khoảng trống để lật trang.</li>
     <li>Kéo một mảnh trong cụm để dời cả cụm. Thả mảnh lẻ xuống khay để cất lại.</li>
     <li>Bị kẹt? Bấm 💡: mảnh đặt nhầm viền cam 3 giây. Mỗi ván có 2 lần.</li>
-    <li>Có 15 phút, hết giờ được bù thêm 5 phút. Ghép đủ ${JOINS} mối nối là hoàn thành.</li>
-    <li>Chơi 1 mình: "Đổi ảnh" (trên điện thoại nằm trong ☰) đổi sang ảnh khác, đồng hồ về 15:00.</li>
+    <li>Thời gian tùy cỡ bàn (7×7: 10 phút, 8×8: 13 phút, 9×9: 17 phút), hết giờ được bù thêm 5 phút. Ghép đủ mọi mối nối là hoàn thành.</li>
+    <li>Chơi 1 mình: "Đổi ảnh" (trên điện thoại nằm trong ☰) đổi sang ảnh khác, đồng hồ chạy lại từ đầu.</li>
     <li>Online: 2 người cùng một ảnh, ai ghép xong trước thắng. Hết giờ thì ai nhiều % hơn thắng.</li>
     <li>Lỡ tải lại trang (F5) hay đóng rồi mở lại link vẫn chơi tiếp được. Ván đã kết thúc thì về màn hình chính.</li>
     <li>Nút ☰: tạm dừng, về màn hình chính (giữ ván), chịu thua hoặc thoát game.</li></ul>`, [['Đóng', close, true]]);
@@ -1116,20 +1139,33 @@ function help() {
 }
 $('bMenu').onclick = gmenu;
 $('hCont').onclick = resume;
+PICK = +store(KEY + '_size') || 7; if (![7, 8, 9].includes(PICK)) PICK = 7;
+const bigScreen = () => !(coarse() && Math.min(screen.width, screen.height) < 600);
+function syncHome() {
+  const mins = Math.round(10 * PICK * PICK / 49), tot = PICK * PICK;
+  document.querySelectorAll('#szRow button').forEach(b => { b.classList.toggle('on', +b.dataset.n === PICK); b.classList.toggle('sm', +b.dataset.n === 9 && !bigScreen() && +b.dataset.n !== PICK); });
+  const nt = $('szNote'); nt.className = 'sznote';
+  nt.textContent = PICK === 9 ? (bigScreen() ? '9×9: nên chơi trên PC, laptop hoặc máy tính bảng. ' + mins + ' phút.' : '⚠ Màn hình này nhỏ, mảnh 9×9 rất bé và khó chạm. Nên chơi 9×9 trên PC, laptop hoặc máy tính bảng.') : PICK + '×' + PICK + ': ' + tot + ' mảnh, ' + mins + ' phút.';
+  if (PICK === 9 && !bigScreen()) nt.classList.add('warn');
+  const ch = document.querySelector('.chips [data-info=pieces]'); if (ch) ch.innerHTML = `🧩 ${PICK}×${PICK} mảnh <i>ⓘ</i>`;
+  const ct = document.querySelector('.chips [data-info=time]'); if (ct) ct.innerHTML = `⏱ ${mins} phút <i>ⓘ</i>`;
+  const bub = document.querySelector('.say .bub'); if (bub) bub.textContent = `“Tấm bản đồ đã bị xé toạc thành ${tot} mảnh, mình chỉ còn ${mins} phút. Bạn giúp mình tìm lại từng mảnh và ghép về như cũ nhé!”`;
+}
+document.querySelectorAll('#szRow button').forEach(b => b.onclick = () => { PICK = +b.dataset.n; store(KEY + '_size', PICK); $('hRec').textContent = ''; const bb = bests(PICK); $('hRec').innerHTML = bb.length ? '🏆 Kỷ lục ' + PICK + '×' + PICK + ': ' + fmt(bb[0].t) : ''; syncHome(); });
 $('hSolo').onclick = () => dropFirst(() => solo(0));
 $('hOnline').onclick = () => dropFirst(() => { G = null; opp = null; store(KEY, null); join(); });
 $('hHelp').onclick = help;
-const INFO = {
-  pieces: ['🧩 7×7 mảnh', `<p>Bức ảnh bị cắt thành <b>49 mảnh</b> (7 hàng × 7 cột), mỗi mảnh có khớp lồi lõm như xếp hình thật. Mảnh không xoay.</p><ul>
+const INFO = () => { const n = PICK, tot = n * n, joins = tot - 1, mins = Math.round(10 * tot / 49); return {
+  pieces: [`🧩 ${n}×${n} mảnh`, `<p>Bức ảnh bị cắt thành <b>${tot} mảnh</b> (${n} hàng × ${n} cột), mỗi mảnh có khớp lồi lõm như xếp hình thật. Mảnh không xoay.</p><ul>
     <li>Chạm vào mảnh trong khay, kéo lên bàn ghép.</li>
     <li>Đang cầm: <b class="neo">viền xanh neon</b>.</li>
     <li>Đặt đúng chỗ cạnh mảnh hàng xóm: tự dính, hiện <b class="ok">viền xanh lá</b>.</li>
     <li>Đặt sai hoặc đè lên mảnh khác: mảnh vẫn nằm đó, không báo lỗi, không dính.</li>
     <li>Khớp hình nhưng sai chỗ: mảnh nằm đó nhưng không dính.</li>
-    <li>Ghép đủ <b>48 mối nối</b> là hoàn thành.</li></ul>`],
-  time: ['⏱ 15 phút', `<p>Đồng hồ đếm ngược <b>15:00</b> ngay khi vào ván, vẫn chạy khi mở menu hoặc tải lại trang.</p><ul>
+    <li>Ghép đủ <b>${joins} mối nối</b> là hoàn thành.</li><li>Chọn cỡ bàn 7×7, 8×8 hoặc 9×9 ngay ở màn hình chính. 9×9 nên chơi trên PC, laptop hoặc máy tính bảng.</li></ul>`],
+  time: [`⏱ ${mins} phút`, `<p>Đồng hồ đếm ngược <b>${mins}:00</b> ngay khi vào ván, vẫn chạy khi mở menu hoặc tải lại trang.</p><ul>
     <li><b class="ok">Xanh</b>: còn trên 5 phút. <b class="yel">Vàng</b>: 2 đến 5 phút. <b class="no">Đỏ nhấp nháy</b>: dưới 2 phút.</li>
-    <li>Hết 15 phút được <b>bù giờ 5 phút</b> (đồng hồ hiện chữ BÙ). Hết cả bù giờ mà chưa ghép xong là thua.</li>
+    <li>Hết ${mins} phút được <b>bù giờ 5 phút</b> (đồng hồ hiện chữ BÙ). Hết cả bù giờ mà chưa ghép xong là thua.</li>
     <li>Kết thúc ván hiện bảng tổng hợp: thời gian, % hoàn thành, số mối nối, số lần đổi ảnh, tên ảnh, tác giả, chủ đề, mô tả và link ảnh gốc.</li>
     <li>Ván thắng được lưu vào 🏆 Kỷ lục (5 ván nhanh nhất).</li></ul>`],
   image: ['🖼 Ảnh mới mỗi ván', `<p>Ảnh <b>không do AI vẽ hay AI chọn</b>. Game tự bốc ngẫu nhiên từ kho <b>“Ảnh chọn lọc” của Wikimedia Commons</b>: những bức được cộng đồng bình chọn là đẹp và chất lượng cao, được phép dùng miễn phí.</p><ul>
@@ -1139,13 +1175,14 @@ const INFO = {
     <li>Cuối ván có tên ảnh, tác giả và link xem ảnh gốc.</li></ul><small>Nguồn: commons.wikimedia.org</small>`],
   duel: ['⚔️ Đấu 1 vs 1', `<p>Hai người cùng ghép <b>một bức ảnh</b>, mảnh cắt giống hệt nhau, ai nhanh hơn thắng.</p><ul>
     <li><b>Cách vào:</b> bấm “Online 1 vs 1” → bấm <b>📤 Mời bạn</b> gửi link → bạn mở link, bấm “Online 1 vs 1” → cùng bấm “Sẵn sàng” → đếm 3-2-1 rồi bắt đầu.</li>
-    <li><b>Thời gian:</b> 15 phút, không có bù giờ.</li>
+    <li><b>Cỡ bàn:</b> người tạo phòng chọn 7×7, 8×8 hoặc 9×9 trong phòng chờ.</li>
+    <li><b>Thời gian:</b> 7×7: 15 phút, 8×8: 20 phút, 9×9: 25 phút, không có bù giờ.</li>
     <li>Ai ghép xong trước là thắng. Hết giờ thì ai nhiều % hơn thắng, bằng nhau là hòa.</li>
     <li>Luôn thấy thanh % của đối thủ trong lúc chơi.</li>
     <li>Rớt mạng có 60 giây để vào lại. Phòng chỉ cho 2 người.</li></ul><small>Lần đầu vào có thể chờ khoảng 1 phút để server thức dậy.</small>`]
-};
-document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const [t, h] = INFO[b.dataset.info]; modal(`<h2 class="d3">${t}</h2><div class="info">${h}</div>`, [['Đã hiểu', close, true]]); });
-$('hBest').onclick = () => modal('<h2 class="d3">🏆 Kỷ lục của bạn</h2><p class="mut">5 ván chơi 1 mình nhanh nhất, lưu trên máy này.</p><div style="text-align:left">' + bestRows(-1) + '</div>', [['Đóng', close, true]]);
+}; };
+document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { const [t, h] = INFO()[b.dataset.info]; modal(`<h2 class="d3">${t}</h2><div class="info">${h}</div>`, [['Đã hiểu', close, true]]); });
+$('hBest').onclick = () => modal('<h2 class="d3">🏆 Kỷ lục ' + PICK + '×' + PICK + '</h2><p class="mut">5 ván chơi 1 mình nhanh nhất ở cỡ bàn này, lưu trên máy này.</p><div style="text-align:left">' + bestRows(-1) + '</div>', [['Đóng', close, true]]);
 $('hSound').onclick = toggleSound;
 $('hHub').onclick = () => HUB ? location.href = HUB : modal('<h2 class="d3">Sảnh game</h2><p class="mut">Nút này sẽ đưa về trang chọn game khi game được đưa vào bộ Game giải trí.</p>', [['Đóng', close, true]]);
 $('pz').innerHTML = [...Array(9)].map((_, k) => { const a = Math.random() * 6.28, d = 28 + Math.random() * 26; return `<i style="--x:${Math.cos(a) * d | 0}px;--y:${Math.sin(a) * d | 0}px;--r:${(Math.random() * 80 - 40) | 0}deg;background-position:${-(k % 3) * 43}px ${-(k / 3 | 0) * 43}px;animation-delay:${k * .12}s"></i>`; }).join('');
@@ -1154,8 +1191,16 @@ $('bSound').onclick = toggleSound;
 $('bNew').onclick = () => {
   if (busy || !G) return;
   const go = () => solo(G.swaps + (G.over ? 0 : 1));
-  G.pos.some(Boolean) && !G.over ? modal('<h2 class="d3">Đổi ảnh khác?</h2><p class="mut">Bàn đang ghép sẽ mất, đồng hồ về 15:00.</p>', [['Đổi ảnh', go, true], ['Ghép tiếp', close]]) : go();
+  G.pos.some(Boolean) && !G.over ? modal('<h2 class="d3">Đổi ảnh khác?</h2><p class="mut">Bàn đang ghép sẽ mất, đồng hồ chạy lại từ đầu.</p>', [['Đổi ảnh', go, true], ['Ghép tiếp', close]]) : go();
 };
+// chặn kéo xuống ở đầu trang để không bị tải lại (Chrome Android, Safari cũ không hiểu overscroll-behavior)
+let ptrY = 0;
+document.addEventListener('touchstart', e => { ptrY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (e.touches.length !== 1 || e.touches[0].clientY <= ptrY) return;
+  let el = e.target; while (el && el !== document.body) { if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return; el = el.parentElement; }
+  e.preventDefault();
+}, { passive: false });
 ['gesturestart', 'contextmenu', 'dragstart'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 
 /* ---------- Online ---------- */
@@ -1206,6 +1251,12 @@ function lobby(me, op) {
     [...(op ? [] : [['📤 Mời bạn', invite, false, 'share']]),
      ...(me.ready ? [] : [['✓ Sẵn sàng', () => send({ t: 'ready' }), true]]),
      ['Thoát', () => { leave(); G = null; home(); }]]);
+  if (online && online.n) { // server mới có chọn cỡ bàn; server cũ không gửi n thì ẩn phần này
+    const host = online.players[0] && online.players[0].you, n = online.n, big = bigScreen();
+    $('card').querySelector('.lobby').insertAdjacentHTML('beforeend', `<div class="szrow">${[7, 8, 9].map(k => `<button data-n="${k}" class="${k === n ? 'on' : ''}" ${host ? '' : 'disabled'}>${k}×${k}<small>${Math.round(15 * k * k / 49)} phút</small></button>`).join('')}</div>
+      <p class="mut" style="text-align:center;margin:4px 0 0">${host ? 'Bạn là người tạo phòng, bạn chọn cỡ bàn.' : 'Người tạo phòng chọn cỡ bàn.'}${n === 9 ? (big ? ' 9×9 nên chơi trên PC, laptop hoặc máy tính bảng.' : ' ⚠ 9×9 rất nhỏ trên màn hình này, nên chơi trên PC hoặc máy tính bảng.') : ''}</p>`);
+    if (host) $('card').querySelectorAll('.lobby .szrow button').forEach(b => b.onclick = () => send({ t: 'size', n: +b.dataset.n }));
+  }
   if (me.ready) $('card').insertAdjacentHTML('beforeend', `<p class="mut" style="text-align:center">Đã sẵn sàng${op ? ', chờ đối thủ bấm Sẵn sàng…' : ', chờ đối thủ vào phòng…'}</p>`);
 }
 const REASON = {
@@ -1229,7 +1280,8 @@ async function onState(s) {
       if (busy) return;
       busy = true;
       loading('Đang tải ảnh của ván đấu...', 55);
-      let img; try { img = await loadImg(s.img.url); loading('Đang cắt 49 mảnh ghép...', 92); } catch (e) { busy = false; leave(); return modal('<h2 class="d3">Không tải được ảnh</h2>', [['Màn hình chính', home, true]]); }
+      setSize(s.n || 7, true);
+      let img; try { img = await loadImg(s.img.url); loading(`Đang cắt ${TOTAL} mảnh ghép...`, 92); } catch (e) { busy = false; leave(); return modal('<h2 class="d3">Không tải được ảnh</h2>', [['Màn hình chính', home, true]]); }
       const old = JSON.parse(store(KEY) || 'null');
       G = old && old.round === s.round ? old : newGame(s.img, s.seed, { mode: 'online', round: s.round });
       G.end = s.endsAt; busy = false; build(img); close(); report(); save();
@@ -1250,6 +1302,7 @@ layout();
   let on; try { on = sessionStorage.getItem(KEY + '_on'); } catch (e) {}
   if (on && serverUrl()) return join();
   let old = null; try { old = JSON.parse(store(KEY) || 'null'); } catch (e) {}
+  if (old && old.mode === 'solo' && old.pos) setSize(old.n || 7);
   if (old && old.mode === 'solo' && old.pos && old.pos.length === TOTAL) {
     if (old.end + OT <= Date.now()) { store(KEY, null); return home(); }
     try { const img = await loadImg(old.meta.url); G = old; build(img); return; } catch (e) { store(KEY, null); }
