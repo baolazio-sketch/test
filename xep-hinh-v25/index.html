@@ -324,7 +324,7 @@ html,body{overscroll-behavior-y:none}
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v3.8.1-test', VDATE = '10/12/2026';
+const VERSION = 'v3.9-test', VDATE = '10/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -585,6 +585,25 @@ function layout(anim) {
       const B = best.B, GAP = best.GAP, y0 = cy + 10, by = y0 + sh + 8 + Math.max(0, Math.floor((avail - GAP - B - best.th) / 2)), grid = { slot: best.slot, cols: best.cols, rows: best.rows, scroll: false, pad };
       m = { mode: 'wide', B, by, top: [14, 10, W - 28, 50], side: [12, cy, sideW, H - 12 - cy], panel: [pL, cy, pW, pH], strip: [cx, y0, cw, sh], grid,
         bx: cx + (cw - B) / 2, tray: [cx + (cw - best.tw) / 2, by + B + GAP, best.tw, best.th] };
+    }
+    // v3.9: laptop / màn 1080p (rộng nhưng thấp): đặt khay mảnh DỌC BÊN PHẢI bàn ghép để bàn to gần gấp đôi.
+    // Chỉ dùng khi bàn to hơn bố cục cũ từ 15% trở lên; màn 2K/4K (cao từ 1100px) giữ nguyên bố cục cũ.
+    if (H < 1100) {
+      let side = null;
+      for (let B2 = Math.floor(Math.min(avail, BMAX, cw * .66)); B2 >= 46 * N; B2 -= 4) {
+        const GAP2 = gapOf(B2), tw2 = Math.min(cw - B2 - GAP2, Math.round(B2 * 1.15)), th2 = B2;
+        let pick = null;
+        for (let cols = 2; cols <= 12; cols++) {
+          const rows = Math.ceil(TOTAL / cols), slot = Math.min((tw2 - 2 * pad) / cols, (th2 - 2 * pad) / rows, 120);
+          if (!pick || slot > pick.slot) pick = { rows, cols, slot };
+        }
+        if (pick.slot >= Math.max(44, .7 * B2 / N)) { side = { ...pick, B: B2, GAP: GAP2, tw: tw2 }; break; }
+      }
+      if (side && (!m || side.B >= m.B * 1.15)) {
+        const B = side.B, y0 = cy + 10, by = y0 + sh + 8 + Math.max(0, Math.floor((avail - B) / 2)), gx = cx + Math.floor((cw - B - side.GAP - side.tw) / 2);
+        m = { mode: 'wide', B, by, top: [14, 10, W - 28, 50], side: [12, cy, sideW, H - 12 - cy], panel: [pL, cy, pW, pH], strip: [cx, y0, cw, sh],
+          grid: { slot: side.slot, cols: side.cols, rows: side.rows, scroll: false, pad }, bx: gx, tray: [gx + B + side.GAP, by, side.tw, B] };
+      }
     }
   }
   if (!m && (H >= W * .9 || keepPortrait(W))) { // màn dọc
