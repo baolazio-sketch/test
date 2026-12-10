@@ -2,6 +2,7 @@
 > Dạng: ngày: nội dung. Giữ ~3 ngày gần nhất. Mỗi lần đẩy bản mới PHẢI thêm 1 dòng ở đây.
 
 ## Trạng thái
+- 2026-12-10 18:50: sếp bảo BỎ game này, dừng phát triển. File vẫn còn trong repo test, chờ sếp quyết xóa hay giữ.
 - Bản test: https://baolazio-sketch.github.io/test/xe-don-hoc-sinh/ (v0.1-test). CHƯA đăng ký vào sảnh test hay sảnh chính; nút "← Sảnh game" trỏ ../sanh-test/.
 - Một file index.html, không thư viện ngoài, chỉ tải font VT323 từ cdn.jsdelivr.net (không có font thì dùng font hệ thống). Không lưu dữ liệu nào (kể cả số màn), không cookie.
 
