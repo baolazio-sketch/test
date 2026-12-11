@@ -347,7 +347,7 @@ function typing(on,voice){$('mic').hidden=true;$('f').hidden=!on;$('f').classLis
 function show(on){chat.hidden=!on;if(!on){stopRec(true);return}
   if(micOK&&paired()){showMic();startRec()}else typing(true)}
 document.getElementById('bot').onclick=function(){show(true)};
-$('mb').onclick=function(){if(R&&R.on)stopRec(false);else if(!R)startRec()};
+$('mb').onclick=function(){if($('mb').classList.contains('busy'))return;if(R&&R.on)stopRec(false);else if(!R)startRec()};
 $('totype').onclick=function(){stopRec(true);typing(true)};
 $('again').onclick=function(){input.value='';showMic();startRec()};
 function startRec(){
@@ -379,7 +379,7 @@ function stopRec(discard){
     if(chat.hidden||R)return;var t=String(d&&d.nghe||'').trim();
     if(!t){showMic();mstate('idle','Em chưa nghe rõ, sếp nói lại giúp em');return}
     input.value=t;typing(true,true)
-  }).withFailureHandler(function(e){if(chat.hidden)return;showMic();mstate('idle','Chưa nghe được: '+e.message+'. Sếp chạm để thử lại hoặc gõ nhé.')}).apiGiong('audio/wav',b64)}
+  }).withFailureHandler(function(e){if(chat.hidden||R)return;var m=String(e&&e.message||'').replace(/[.\s]+$/,'');if(/^Không hỗ trợ/.test(m))m='bot chưa bật tính năng nghe';showMic();mstate('idle','Chưa nghe được: '+m+'. Sếp chạm để thử lại hoặc gõ nhé.')}).apiGiong('audio/wav',b64)}
 function wav(chunks,sr){var n=0,o=0;chunks.forEach(function(c){n+=c.length});var all=new Float32Array(n);chunks.forEach(function(c){all.set(c,o);o+=c.length});
   var ratio=sr/16000,m=Math.floor(n/ratio),buf=new ArrayBuffer(44+m*2),dv=new DataView(buf),pcm=new Int16Array(buf,44,m);
   for(var i=0;i<m;i++){var a=Math.floor(i*ratio),b=Math.max(a+1,Math.min(n,Math.floor((i+1)*ratio))),sum=0;for(var j=a;j<b;j++)sum+=all[j];var v=sum/(b-a);v=Math.max(-1,Math.min(1,v));pcm[i]=v<0?v*32768:v*32767}
