@@ -1,0 +1,34 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CMM - robot đang viết (xem thử)</title>
+<style>body{margin:0;min-height:100vh;background:#1f1f1f;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:#262626;border-radius:28px 28px 0 0;padding:22px 20px 40px;color:#f1f5f3;text-align:center}
+h3{margin:0 0 14px;text-align:left;font-size:19px}.card{background:#f3f6f4;border-radius:20px;padding:12px 0;margin:0 auto 14px;max-width:260px}
+p{margin:0;font-weight:700;font-size:17px}.wr{display:block;margin:0 auto;overflow:visible}
+.wr-hand{animation:wrw 1.6s ease-in-out infinite;transform-box:view-box}
+@keyframes wrw{0%{transform:translate(-14px,-4px)}12%{transform:translate(-10px,-5px)}25%{transform:translate(-6px,-4px)}37%{transform:translate(-2px,-5px)}50%{transform:translate(0,-4px)}62%{transform:translate(-13px,0)}75%{transform:translate(-8px,1px)}87%{transform:translate(-3px,0)}100%{transform:translate(-14px,-4px)}}
+.wr-ln{stroke-dasharray:20;stroke-dashoffset:20;animation:wrl 4.8s linear infinite}
+.wr-ln.l2{animation-delay:1.6s}.wr-ln.l3{animation-delay:3.2s}
+@keyframes wrl{0%{stroke-dashoffset:20}30%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.wr-bub .d1,.wr-bub .d2,.wr-bub .d3{animation:wrd 1.2s ease-in-out infinite;opacity:.25}
+.wr-bub .d2{animation-delay:.2s}.wr-bub .d3{animation-delay:.4s}
+@keyframes wrd{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+.wr-head{animation:wrh 3.2s ease-in-out infinite;transform-origin:80px 88px;transform-box:view-box}
+@keyframes wrh{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(1.5deg)}}
+.wr-eye{animation:wrb 4s infinite;transform-origin:80px 60px;transform-box:view-box}
+@keyframes wrb{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.2)}}
+.wr-ant{animation:wra 1.2s ease-in-out infinite}@keyframes wra{50%{fill:#4ade80}}
+@media(prefers-reduced-motion:reduce){.wr *{animation:none!important}.wr-ln{stroke-dashoffset:0}}
+</style></head><body>
+<div class="sheet"><h3>Sếp cần em nhớ việc gì?</h3><div class="card"><svg class="wr" viewBox="0 0 180 140" width="168" height="131" aria-hidden="true">
+<g class="wr-bub"><circle cx="121" cy="23" r="2.6" fill="#fff" stroke="#0f172a" stroke-width="2.5"/><circle cx="127" cy="15" r="3.6" fill="#fff" stroke="#0f172a" stroke-width="2.5"/><rect x="128" y="1" width="48" height="22" rx="11" fill="#fff" stroke="#0f172a" stroke-width="3"/><circle class="d1" cx="141" cy="12" r="3" fill="#0f172a"/><circle class="d2" cx="152" cy="12" r="3" fill="#0f172a"/><circle class="d3" cx="163" cy="12" r="3" fill="#0f172a"/></g>
+<path d="M80 24V12" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><circle class="wr-ant" cx="80" cy="10" r="6" fill="#059652" stroke="#0f172a" stroke-width="2.5"/>
+<rect x="52" y="84" width="56" height="34" rx="13" fill="#dfe7e3" stroke="#0f172a" stroke-width="3.5"/>
+<rect x="33" y="44" width="11" height="22" rx="5.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/><rect x="116" y="44" width="11" height="22" rx="5.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/>
+<g class="wr-head"><rect x="40" y="22" width="80" height="66" rx="27" fill="#f1f5f3" stroke="#0f172a" stroke-width="3.5"/><rect x="50" y="37" width="60" height="35" rx="16" fill="#0f172a"/><g class="wr-eye"><ellipse cx="68" cy="62" rx="5.5" ry="4.5" fill="#4ade80"/><ellipse cx="92" cy="62" rx="5.5" ry="4.5" fill="#4ade80"/><path d="M61 55q7-3 14 0M85 55q7-3 14 0" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/></g><path d="M76 68.5q4 2 8 0" stroke="#86efac" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+
+<path d="M55 100L44 114L66 93" stroke="#0f172a" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 100L44 114L66 93" stroke="#cbd5e1" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="89" r="7.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/><rect x="0" y="114" width="180" height="26" rx="4" fill="#e9e1d1" stroke="#0f172a" stroke-width="3"/>
+<path d="M62 103H118L126 121H54Z" fill="#fff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><path d="M90 103V121" stroke="#0f172a" stroke-width="2"/>
+<path d="M67 108h17M66 112h18M65 116h15" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+<path class="wr-ln l1" d="M96 108h17" stroke="#059652" stroke-width="1.8" stroke-linecap="round"/><path class="wr-ln l2" d="M97 112h18" stroke="#059652" stroke-width="1.8" stroke-linecap="round"/><path class="wr-ln l3" d="M98 116h14" stroke="#059652" stroke-width="1.8" stroke-linecap="round"/>
+<g class="wr-hand"><path d="M106 98L112 109" stroke="#0f172a" stroke-width="12" stroke-linecap="round"/><path d="M106 98L112 109" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><path d="M117 103L108 117" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><path d="M117 103L110.5 113" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/><circle cx="113" cy="109" r="6.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/></g>
+</svg>
+</div><p>Em đang nghe lại và chép vào sổ…</p></div></body></html>
