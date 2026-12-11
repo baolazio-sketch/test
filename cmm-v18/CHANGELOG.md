@@ -1,3 +1,12 @@
+# CMM - TÌNH TRẠNG THẬT (cập nhật 11/12/2026 09:45, do phiên có quyền vào Apps Script ghi)
+
+ĐỌC PHẦN NÀY TRƯỚC. Phiên voice không vào được code bot nên các đoán bên dưới có chỗ sai.
+- Bot Telegram CHẠY TRÊN Google Apps Script của sếp (project "CMM"), dữ liệu ở Google Sheet. Code bot KHÔNG nằm trong repo này.
+- Bản đang chạy: Version 17 "gọn nhẹ" (11/12 09:42): cổng có khoá (triển khai "Anyone"), Telegram tự đẩy tin vào bot (webhook, có khoá riêng, chống tin trùng, tự quay về cách cũ nếu trục trặc), app tại cmm-v17/, ghép máy bằng /ghep.
+- Tên khoá thật trong Script properties KHÁC với file apps-script-gemini.gs (bot dùng TOKEN, GEMINI_KEY, CHAT...). File apps-script-gemini.gs KHÔNG được dán: nó định nghĩa lại biến TZ (làm hỏng giờ), gọi AI 2 lần, gửi 2 tin xác nhận.
+- Bot đã có sẵn: Gemini tách việc + hiểu ngữ cảnh + nghe ghi âm Telegram, nút xác nhận/hoàn tác, đổi giờ nhắc, báo trùng.
+- Kế hoạch: Version 18 = gộp phần tốt của v18 (mic ghi âm gửi Gemini trong app, hàng chờ mất mạng, Google Calendar 2 chiều, chọn kênh báo, mức quan trọng) VÀO code bot thật. Làm ở phiên có quyền Apps Script, không dán file rời.
+
 # CMM (Clean My Memory) - CHANGELOG và ghi chú cho AI đọc trước khi làm tiếp
 
 Chủ repo (sếp Bảo) KHÔNG phải dev: giải thích tiếng Việt đơn giản, xưng "em", gọi "sếp". Chỗ nào chưa rõ thì hỏi lại, không tự ý sửa.
