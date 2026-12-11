@@ -357,7 +357,7 @@ function startRec(){
   try{ctx=new AC();if(ctx.resume)ctx.resume()}catch(e){typing(true);return}
   R={on:false,ctx:ctx,chunks:[],t0:0,dead:false};var me=R;
   mstate('idle','Chờ sếp cho phép micro…');
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(function(st){
+  xinMic().then(function(st){
     if(me.dead){st.getTracks().forEach(function(t){t.stop()});return}
     me.st=st;me.src=ctx.createMediaStreamSource(st);me.pr=ctx.createScriptProcessor(4096,1,1);
     me.pr.onaudioprocess=function(ev){if(!me.on)return;var d=ev.inputBuffer.getChannelData(0),c=new Float32Array(d),s=0,pk=0;me.chunks.push(c);
@@ -366,7 +366,14 @@ function startRec(){
     var mute=ctx.createGain();mute.gain.value=0;me.src.connect(me.pr);me.pr.connect(mute);mute.connect(ctx.destination);
     me.on=true;me.t0=Date.now();mstate('rec','Đang nghe… chạm để dừng');
     me.tick=setInterval(function(){var s=Math.floor((Date.now()-me.t0)/1000);$('mt').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)+' / 1:00';if(s>=MAXS)stopRec(false)},250)
-  }).catch(function(){R=null;try{ctx.close()}catch(e){}typing(true);$('say').textContent='Sếp ơi, em chưa dùng được micro. Sếp cho phép micro cho trang này hoặc gõ giúp em nhé.'})}
+  }).catch(function(e){R=null;try{ctx.close()}catch(x){}showMic();mstate('idle',loiMic(e))})}
+// mot so trinh duyet tu choi yeu cau micro chi tiet -> thu lai yeu cau don gian
+function xinMic(){var md=navigator.mediaDevices;return md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).catch(function(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e;return md.getUserMedia({audio:true})})}
+function loiMic(e){var n=e&&e.name||'';
+  if(n==='NotAllowedError'||n==='SecurityError')return /iPhone|iPad/.test(navigator.userAgent)?'Trình duyệt đang chặn micro. Sếp bấm nút "aA" (hoặc ⋯) cạnh địa chỉ web → Cài đặt trang web → Micro → Cho phép, rồi chạm lại nút mic.':'Trình duyệt đang chặn micro. Sếp bấm biểu tượng ⓘ hoặc ổ khoá cạnh địa chỉ web → Quyền → Micro → Cho phép, rồi chạm lại nút mic.';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'Máy không thấy micro, sếp gõ giúp em nhé.';
+  if(n==='NotReadableError'||n==='AbortError')return 'Micro đang bị app khác dùng (cuộc gọi, ghi âm). Sếp tắt app đó rồi chạm lại nút mic.';
+  return 'Em chưa mở được micro ('+(n||'lỗi lạ')+'). Sếp chạm lại hoặc gõ giúp em nhé.'}
 function stopRec(discard){
   var me=R;if(!me)return;R=null;me.dead=true;me.on=false;clearInterval(me.tick);
   try{me.pr&&me.pr.disconnect();me.src&&me.src.disconnect();me.st&&me.st.getTracks().forEach(function(t){t.stop()})}catch(e){}
