@@ -1,5 +1,7 @@
 # HANDOFF: Game xếp hình (cập nhật 2026-12-06 03:00, giờ VN)
 
+> CMM (Clean My Memory) là dự án khác, nằm ở thư mục `cmm-v18/`. AI làm CMM đọc `cmm-v18/CHANGELOG.md` trước.
+
 ## Trạng thái: phiên bản v2.4 (06/12/2026)
 - Link: https://baolazio-sketch.github.io/test/ (Pages: main, root). Menu và Hướng dẫn hiện dòng "Phiên bản v2.4 · cập nhật 06/12/2026" để biết đã lên bản mới chưa.
 - File: index.html (toàn bộ game), server/index.js (online, thư viện ws), server/package.json.
