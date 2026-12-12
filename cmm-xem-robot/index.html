@@ -4,7 +4,7 @@ body{margin:0;background:#dff3e8;font-family:system-ui,-apple-system,"Segoe UI",
 h1{font-size:19px;margin:0 0 4px}p.s{margin:0 0 14px;font-size:14px;line-height:1.4}
 .box{background:#fff;border:3px solid #0f172a;border-radius:22px;padding:14px 10px 16px;margin:0 auto 16px;max-width:420px;text-align:center}
 .box h2{font-size:15px;margin:0 0 6px}
-.rb{background:#f3f6f4;border-radius:22px;padding:6px 0 10px;max-width:300px;margin:0 auto}
+.rb{background:transparent;padding:6px 0 10px;max-width:300px;margin:0 auto}
 svg.r{display:block;margin:0 auto;overflow:visible}
 .x{display:block;margin:12px auto 0;min-height:46px;min-width:140px;border-radius:14px;border:3px solid #0f172a;background:#fff;font:inherit;font-weight:800;font-size:16px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row .rb{max-width:190px;flex:1 1 160px}.row small{display:block;font-size:12px;margin-top:2px}
@@ -36,7 +36,7 @@ svg.r{display:block;margin:0 auto;overflow:visible}
 <div class="box"><h2>2. Không có việc để xếp: robot lắc đầu, nói trong bóng</h2>
 <div class="rb" id="b"></div><button class="x">Đóng</button></div>
 
-<div class="box"><h2>3. Các màn chờ khác dùng chung robot viết (thay chữ trong bóng)</h2>
+<div class="box"><h2>3. Các màn chờ khác: cùng robot, chữ trong bóng đều mở đầu “Em đang…”</h2>
 <div class="row" id="c"></div></div>
 
 <script>
@@ -64,8 +64,8 @@ function lac(lines,w){lines.dots=false;var B=bubble(lines,w);
  '<path d="M106 104L130 108L134 90" stroke="'+INK+'" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 104L130 108L134 90" stroke="#cbd5e1" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="135" cy="84" r="7.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/></g>'+
  '<g class="hl">'+HEADY(false)+'</g>'+
  '<rect x="0" y="118" width="160" height="22" rx="4" fill="#e9e1d1" stroke="'+INK+'" stroke-width="3"/></g></svg>'}
-document.getElementById('a').innerHTML=viet(['Em đang xem việc'],150,true);
+document.getElementById('a').innerHTML=viet(['Em đang xem việc'],156,true);
 document.getElementById('b').innerHTML=lac(['Sếp ơi, hôm nay không','có việc nào để xếp'],186);
-var o=[['Đang tải việc',120],['Em đang nghe',118],['Đang ghi việc',120]];
+var o=[['Em đang nghe',126],['Em đang tải việc',146],['Em đang ghi việc',148],['Em đang xếp lịch',150]];
 document.getElementById('c').innerHTML=o.map(function(x){return '<div class="rb">'+viet([x[0]],x[1],true).replace('width="220" height="202"','width="170" height="156"')+'</div>'}).join('');
 </script></body></html>
