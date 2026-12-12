@@ -1,0 +1,71 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>CMM - xem thử robot</title>
+<style>
+body{margin:0;background:#dff3e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;padding:16px 14px 40px}
+h1{font-size:19px;margin:0 0 4px}p.s{margin:0 0 14px;font-size:14px;line-height:1.4}
+.box{background:#fff;border:3px solid #0f172a;border-radius:22px;padding:14px 10px 16px;margin:0 auto 16px;max-width:420px;text-align:center}
+.box h2{font-size:15px;margin:0 0 6px}
+.rb{background:#f3f6f4;border-radius:22px;padding:6px 0 10px;max-width:300px;margin:0 auto}
+svg.r{display:block;margin:0 auto;overflow:visible}
+.x{display:block;margin:12px auto 0;min-height:46px;min-width:140px;border-radius:14px;border:3px solid #0f172a;background:#fff;font:inherit;font-weight:800;font-size:16px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row .rb{max-width:190px;flex:1 1 160px}.row small{display:block;font-size:12px;margin-top:2px}
+/* viet */
+.hand{animation:wrw 1.6s ease-in-out infinite;transform-box:view-box}
+@keyframes wrw{0%{transform:translate(-14px,-4px)}12%{transform:translate(-10px,-5px)}25%{transform:translate(-6px,-4px)}37%{transform:translate(-2px,-5px)}50%{transform:translate(0,-4px)}62%{transform:translate(-13px,0)}75%{transform:translate(-8px,1px)}87%{transform:translate(-3px,0)}100%{transform:translate(-14px,-4px)}}
+.ln{stroke-dasharray:20;stroke-dashoffset:20;animation:wrl 4.8s linear infinite}.ln.l2{animation-delay:1.6s}.ln.l3{animation-delay:3.2s}
+@keyframes wrl{0%{stroke-dashoffset:20}30%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.d1,.d2,.d3{animation:wrd 1.2s ease-in-out infinite;opacity:.25}.d2{animation-delay:.2s}.d3{animation-delay:.4s}
+@keyframes wrd{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.hv{transform:rotate(-14deg);transform-origin:46px 92px;transform-box:view-box;animation:wrh 3.6s ease-in-out infinite}
+@keyframes wrh{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-12deg)}}
+.eye{animation:wrb 4s infinite;transform-origin:80px 60px;transform-box:view-box}
+@keyframes wrb{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.2)}}
+.ant{animation:wra 1.2s ease-in-out infinite}@keyframes wra{50%{fill:#4ade80}}
+.bub{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2px)}}
+/* lac dau */
+.hl{transform-origin:80px 88px;transform-box:view-box;animation:lac 2.4s ease-in-out infinite}
+@keyframes lac{0%,100%{transform:rotate(0)}8%{transform:rotate(-13deg)}22%{transform:rotate(13deg)}36%{transform:rotate(-11deg)}50%{transform:rotate(10deg)}62%{transform:rotate(0)}}
+.ar{animation:ar 2.4s ease-in-out infinite;transform-box:view-box}@keyframes ar{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){svg.r *{animation:none!important}.hv{transform:rotate(-14deg)}.ln{stroke-dashoffset:0}}
+</style></head><body>
+<h1>🤖 Xem thử robot (chưa gắn vào app)</h1>
+<p class="s">Bản xem trước, app chính chưa đổi gì. Sếp xem rồi báo chốt hay sửa.</p>
+
+<div class="box"><h2>1. Bấm “Sắp xếp hôm nay”: robot viết, chữ nằm trong bóng suy nghĩ</h2>
+<div class="rb" id="a"></div></div>
+
+<div class="box"><h2>2. Không có việc để xếp: robot lắc đầu, nói trong bóng</h2>
+<div class="rb" id="b"></div><button class="x">Đóng</button></div>
+
+<div class="box"><h2>3. Các màn chờ khác dùng chung robot viết (thay chữ trong bóng)</h2>
+<div class="row" id="c"></div></div>
+
+<script>
+var INK='#0f172a';
+function bubble(lines,w){var h=lines.length>1?46:34,x=(200-w)/2,t='';
+ lines.forEach(function(s,i){t+='<text x="100" y="'+(lines.length>1?(19+i*16):22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="'+INK+'" font-family="system-ui,sans-serif">'+s+(i==lines.length-1&&lines.dots?'<tspan class="d1">.</tspan><tspan class="d2">.</tspan><tspan class="d3">.</tspan>':'')+'</text>'});
+ var by=2,tail=by+h;
+ return '<g class="bub"><rect x="'+x+'" y="'+by+'" width="'+w+'" height="'+h+'" rx="'+(h/2>18?18:h/2)+'" fill="#fff" stroke="'+INK+'" stroke-width="3"/>'+
+ '<circle cx="118" cy="'+(tail+9)+'" r="4" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/><circle cx="112" cy="'+(tail+17)+'" r="2.6" fill="#fff" stroke="'+INK+'" stroke-width="2.2"/>'+t+'</g>'}
+var HEADY=function(sad){return '<path d="M80 24V12" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/><circle class="ant" cx="80" cy="10" r="6" fill="#059652" stroke="'+INK+'" stroke-width="2.5"/><rect x="33" y="44" width="11" height="22" rx="5.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="2.5"/><rect x="116" y="44" width="11" height="22" rx="5.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="2.5"/><rect x="40" y="22" width="80" height="66" rx="27" fill="#f1f5f3" stroke="'+INK+'" stroke-width="3.5"/><rect x="50" y="37" width="60" height="35" rx="16" fill="'+INK+'"/>'+
+ '<g class="eye"><ellipse cx="68" cy="62" rx="5.5" ry="4.5" fill="#4ade80"/><ellipse cx="92" cy="62" rx="5.5" ry="4.5" fill="#4ade80"/>'+(sad?'<path d="M60 53l14 -3M100 53l-14 -3" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>':'<path d="M61 55q7-3 14 0M85 55q7-3 14 0" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/>')+'</g>'+
+ (sad?'<path d="M73 70q7-4 14 0" stroke="#86efac" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M76 68.5q4 2 8 0" stroke="#86efac" stroke-width="3" fill="none" stroke-linecap="round"/>')};
+function viet(lines,w,dots){lines.dots=dots;var B=bubble(lines,w);
+ return '<svg class="r" viewBox="0 0 200 '+(lines.length>1?196:184)+'" width="220" height="'+(lines.length>1?216:202)+'" role="img" aria-label="Robot đang chép"><g>'+B+'</g><g transform="translate(10,'+(lines.length>1?58:46)+')">'+
+ '<rect x="54" y="84" width="58" height="34" rx="13" fill="#dfe7e3" stroke="'+INK+'" stroke-width="3.5"/><rect x="71" y="78" width="22" height="12" rx="4" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/>'+
+ '<path d="M58 105L28 112L44 95" stroke="'+INK+'" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 105L28 112L44 95" stroke="#cbd5e1" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+ '<g class="hv">'+HEADY(false)+'</g><circle cx="45" cy="92" r="8.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/>'+
+ '<rect x="0" y="114" width="180" height="26" rx="4" fill="#e9e1d1" stroke="'+INK+'" stroke-width="3"/><path d="M64 103H120L128 121H56Z" fill="#fff" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><path d="M92 103V121" stroke="'+INK+'" stroke-width="2"/><path d="M69 108h17M68 112h18M67 116h15" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>'+
+ '<path class="ln l1" d="M98 108h17" stroke="#059652" stroke-width="1.8" stroke-linecap="round"/><path class="ln l2" d="M99 112h18" stroke="#059652" stroke-width="1.8" stroke-linecap="round"/><path class="ln l3" d="M100 116h14" stroke="#059652" stroke-width="1.8" stroke-linecap="round"/>'+
+ '<g class="hand"><path d="M108 98L114 109" stroke="'+INK+'" stroke-width="12" stroke-linecap="round"/><path d="M108 98L114 109" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><path d="M119 103L110 117" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/><path d="M119 103L112.5 113" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/><circle cx="115" cy="109" r="6.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/></g></g></svg>'}
+function lac(lines,w){lines.dots=false;var B=bubble(lines,w);
+ return '<svg class="r" viewBox="0 0 200 196" width="220" height="216" role="img" aria-label="Robot lắc đầu"><g>'+B+'</g><g transform="translate(20,58)">'+
+ '<rect x="51" y="84" width="58" height="40" rx="13" fill="#dfe7e3" stroke="'+INK+'" stroke-width="3.5"/><rect x="69" y="78" width="22" height="12" rx="4" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/>'+
+ '<g class="ar"><path d="M54 104L30 108L26 90" stroke="'+INK+'" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 104L30 108L26 90" stroke="#cbd5e1" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="84" r="7.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/>'+
+ '<path d="M106 104L130 108L134 90" stroke="'+INK+'" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 104L130 108L134 90" stroke="#cbd5e1" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="135" cy="84" r="7.5" fill="#cbd5e1" stroke="'+INK+'" stroke-width="3"/></g>'+
+ '<g class="hl">'+HEADY(true)+'</g>'+
+ '<rect x="0" y="118" width="160" height="22" rx="4" fill="#e9e1d1" stroke="'+INK+'" stroke-width="3"/></g></svg>'}
+document.getElementById('a').innerHTML=viet(['Em đang xem việc'],150,true);
+document.getElementById('b').innerHTML=lac(['Sếp ơi, hôm nay không','có việc nào để xếp'],186);
+var o=[['Đang tải việc',120],['Em đang nghe',118],['Đang ghi việc',120]];
+document.getElementById('c').innerHTML=o.map(function(x){return '<div class="rb">'+viet([x[0]],x[1],true).replace('width="220" height="202"','width="170" height="156"')+'</div>'}).join('');
+</script></body></html>
