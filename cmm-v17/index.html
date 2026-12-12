@@ -155,7 +155,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 .rt{display:flex;align-items:center;gap:10px}.frm label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}.frm input,.frm select{width:100%;min-height:48px;font:inherit;font-size:17px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#f8faf9;color:var(--ink)}.frm{text-align:left}.frm .dh>div{min-width:0}.frm input[type=date],.frm input[type=time]{display:block;-webkit-appearance:none;appearance:none;text-align:left}.frm .dh{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style></head><body>
 <main>
 <header><div class="cal2" aria-label="Ngày hôm nay"><div class="m" id="cm"></div><div class="n" id="cd">–</div><div class="w" id="wk"></div></div>
-<div class="rt"><button type="button" class="logo" id="logo" aria-label="CMM, Clean My Memory. Chạm để làm mới"><div><i style="background:#e08a5a">C</i><i style="background:#8fb3c4">M</i><i style="background:#e6bd57">M</i></div><small id="lsm">Clean My Memory</small></button></div></header>
+<div class="rt"><button type="button" class="logo" id="logo" aria-label="CMM, Clean My Memory. Chạm để làm mới"><div><i style="background:#e08a5a">C</i><i style="background:#8fb3c4">M</i><i style="background:#e6bd57">M</i></div><small id="lsm">Clean My Memory · v19.0</small></button></div></header>
 <div class="tabs" id="cats"></div>
 <button type="button" class="hero" id="bot" aria-label="Giao việc cho em"><svg width="84" height="84" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 26V12" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle class="ant" cx="60" cy="11" r="8" fill="#059652" stroke="#0f172a" stroke-width="3"/><rect x="8" y="50" width="14" height="28" rx="7" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/><rect x="98" y="50" width="14" height="28" rx="7" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/><rect x="17" y="25" width="86" height="78" rx="32" fill="#f1f5f3" stroke="#0f172a" stroke-width="4"/><rect x="29" y="43" width="62" height="40" rx="19" fill="#0f172a"/><path class="eyes" d="M39 63q7-11 14 0M67 63q7-11 14 0" stroke="#4ade80" stroke-width="5" fill="none" stroke-linecap="round"/><path class="mouth" d="M52 72q8 7 16 0" stroke="#86efac" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span class="talk" aria-live="polite"><span id="say">Sếp ơi, em đang mở sổ việc...</span></span></button>
 <div class="stats" id="stats"></div>
@@ -202,6 +202,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);bor
 })();
 </script>
 <script>
+var APP_VER='19.0';
 var data, cat='all', view='', open='', fresh='', note='';
 var COL={work:'#0e7490',home:'#ea580c',me:'#7c6bd6'};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -400,6 +401,7 @@ function stopRec(discard){
   var b64;try{b64=b64wav(wav(me.chunks,sr))}catch(e){showMic();mstate('idle','Em xử lý âm thanh chưa được, sếp gõ giúp em nhé');return}
   google.script.run.withSuccessHandler(function(r){
     if(chat.hidden||R)return;
+    if(r&&r.trung){show(false);if(r.d)setData(r.d);note='Sếp ơi, '+r.msg;draw();setTimeout(function(){note='';draw()},20000);return}
     if(!r||!r.ids||!r.ids.length){showMic();mstate('idle',(r&&r.msg||'Em chưa nghe rõ việc nào')+', sếp nói lại giúp em');return}
     show(false);setData(r.d);cat='all';view='';fresh=r.ids[0];draw();
     var e=document.querySelector('.card.new');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
@@ -468,7 +470,8 @@ function lam(force){if(document.hidden||pending)return;if(!force&&Date.now()-las
 setInterval(function(){lam(false)},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)lam(false)});
 window.addEventListener('focus',function(){lam(false)});
-(function(){var lg=document.getElementById('logo'),sm=document.getElementById('lsm'),T0='Clean My Memory',busy=0,tm;
+(function(){try{var v=localStorage.getItem('cmmV');if(v!==APP_VER){localStorage.setItem('cmmV',APP_VER);note='Sếp ơi, app đã cập nhật lên bản '+APP_VER+' ạ.';setTimeout(function(){if(/cập nhật lên bản/.test(note)){note='';draw()}},10000)}}catch(e){}})();
+(function(){var lg=document.getElementById('logo'),sm=document.getElementById('lsm'),T0='Clean My Memory · v'+APP_VER,busy=0,tm;
 function back(){clearTimeout(tm);tm=setTimeout(function(){lg.classList.remove('ok');sm.textContent=T0;busy=0},1600)}
 lg.onclick=function(){if(busy)return;busy=1;clearTimeout(tm);lg.classList.remove('ok');lg.classList.add('spin');sm.textContent='Đang làm mới…';
   rfCb=function(ok){lg.classList.remove('spin');if(ok){lg.classList.add('ok');sm.textContent='Đã cập nhật ✓'}else sm.textContent='Chưa làm mới được';back()};
