@@ -326,11 +326,12 @@ html,body{overscroll-behavior-y:none}
     <button id="hOnline" class="big alt">⚔️ Online 1 vs 1<small>Gửi link, đua ghép cùng một bức ảnh</small></button>
   </div>
   <div class="hrow"><button id="hHelp">📖 Cách chơi</button><button id="hBest">🏆 Kỷ lục</button></div>
+  <div class="hrow"><button id="hOff">📥 Tải ảnh chơi offline</button></div>
   <div class="ver" id="hVer"></div>
 </div></div>
 <div id="modal"><div id="card"></div></div>
 <script>
-const VERSION = 'v4.0-test', VDATE = '10/12/2026';
+const VERSION = 'v4.1-test', VDATE = '16/12/2026';
 // Trang sảnh chọn game (điền khi đưa vào Game-giai-tri)
 const HUB = '';
 // Địa chỉ server online (wss://...). Để trống = chưa có server. Có thể thử bằng ?server=
@@ -463,6 +464,40 @@ async function fillPool() {
     }
   } catch (e) {}
   filling = false;
+}
+
+// v4.1: bấm 1 lần lúc có mạng để tải sẵn đủ OFF_TARGET ảnh vào máy. Cắt ảnh làm ở trong máy nên đủ cho cả 7×7, 8×8, 9×9.
+const OFF_TARGET = 30;
+let offBusy = false;
+function syncOff() {
+  const b = $('hOff'); if (!b) return; const n = pool().length;
+  b.textContent = offBusy ? '⏳ Đang tải ' + n + '/' + OFF_TARGET + '...' : n >= OFF_TARGET ? '✅ Đã có ' + n + ' ảnh offline' : '📥 Tải ảnh offline (' + n + '/' + OFF_TARGET + ')';
+}
+async function downloadOffline() {
+  if (offBusy) return;
+  if (pool().length >= OFF_TARGET) return toast('Đã đủ ' + pool().length + ' ảnh, chơi offline được rồi');
+  if (navigator.onLine === false) return toast('Cần có mạng để tải ảnh');
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return modal('<h2 class="d3">Tải lại trang 1 lần</h2><p class="mut">Game cần chuẩn bị bộ nhớ trên máy. Tải lại trang (kéo xuống hoặc F5) rồi bấm lại nút này.</p>', [['Đã hiểu', close, true]]);
+  offBusy = true; syncOff(); let fails = 0;
+  try {
+    while (pool().length < OFF_TARGET && fails < 6 && navigator.onLine !== false) {
+      const before = pool().length;
+      try {
+        const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search', gsrnamespace: 6, gsrlimit: 12, gsrsort: 'random', gsrsearch: 'incategory:"Featured pictures on Wikimedia Commons" filetype:bitmap', prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: 960, iiextmetadatalanguage: 'vi' });
+        const j = await (await fetch('https://commons.wikimedia.org/w/api.php?' + q)).json();
+        for (const pg of Object.values(j.query.pages)) {
+          if (pool().length >= OFF_TARGET) break;
+          const i = pg.imageinfo && pg.imageinfo[0]; if (!i) continue;
+          const ar = i.width / i.height, x = i.extmetadata || {}, cats = (x.Categories && x.Categories.value) || '';
+          if (ar < .7 || ar > 1.7 || /nude|nudity|erotic|corpse|execution/i.test(cats + pg.title)) continue;
+          const meta = { url: i.thumburl, page: i.descriptionurl, name: pg.title.replace(/^File:|\.\w+$/g, ''), author: strip(x.Artist && x.Artist.value).slice(0, 80) || 'Không rõ', license: strip(x.LicenseShortName && x.LicenseShortName.value), topic: pickTopic(cats), desc: words(strip(x.ImageDescription && x.ImageDescription.value)) };
+          try { const img = await loadImg(meta.url); if (tooPlain(img)) continue; poolAdd(meta); syncOff(); } catch (e) {}
+        }
+      } catch (e) {}
+      fails = pool().length === before ? fails + 1 : 0;
+    }
+  } finally { offBusy = false; syncOff(); }
+  toast(pool().length >= OFF_TARGET ? 'Đã lưu ' + pool().length + ' ảnh, chơi offline được' : 'Mới lưu ' + pool().length + ' ảnh, bấm lại để tải thêm');
 }
 
 /* ---------- Màn chờ tải ---------- */
@@ -1222,10 +1257,11 @@ function syncHome() {
   const nt = $('szNote'); nt.className = 'sznote';
   nt.textContent = PICK === 9 ? (bigScreen() ? '9×9: nên chơi trên PC, laptop hoặc máy tính bảng. ' + mins + ' phút.' : '⚠ Màn hình này nhỏ, mảnh 9×9 rất bé và khó chạm. Nên chơi 9×9 trên PC, laptop hoặc máy tính bảng.') : PICK + '×' + PICK + ': ' + tot + ' mảnh, ' + mins + ' phút.';
   if (PICK === 9 && !bigScreen()) nt.classList.add('warn');
-  const ch = document.querySelector('.chips [data-info=pieces]'); if (ch) ch.innerHTML = `🧩 ${PICK}×${PICK} mảnh <i>ⓘ</i>`;
+  syncOff(); const ch = document.querySelector('.chips [data-info=pieces]'); if (ch) ch.innerHTML = `🧩 ${PICK}×${PICK} mảnh <i>ⓘ</i>`;
   const ct = document.querySelector('.chips [data-info=time]'); if (ct) ct.innerHTML = `⏱ ${mins} phút <i>ⓘ</i>`;
   const bub = document.querySelector('.say .bub'); if (bub) bub.textContent = `“Tấm bản đồ đã bị xé toạc thành ${tot} mảnh, mình chỉ còn ${mins} phút. Bạn giúp mình tìm lại từng mảnh và ghép về như cũ nhé!”`;
 }
+$('hOff').onclick = downloadOffline;
 document.querySelectorAll('#szRow button').forEach(b => b.onclick = () => { PICK = +b.dataset.n; store(KEY + '_size', PICK); $('hRec').textContent = ''; const bb = bests(PICK); $('hRec').innerHTML = bb.length ? '🏆 Kỷ lục ' + PICK + '×' + PICK + ': ' + fmt(bb[0].t) : ''; syncHome(); });
 $('hSolo').onclick = () => dropFirst(() => solo(0));
 $('hOnline').onclick = () => dropFirst(() => { G = null; opp = null; store(KEY, null); join(); });

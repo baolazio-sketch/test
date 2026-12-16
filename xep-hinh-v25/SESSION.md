@@ -3,8 +3,8 @@
 > Mỗi lần đẩy bản mới (repo test hoặc sảnh chính) PHẢI thêm 1 dòng ở đây.
 
 ## Trạng thái hiện tại
-- Bản test mới nhất: **v4.0-test** — https://baolazio-sketch.github.io/test/xep-hinh-v25/
-- Sảnh chính (Game-Link-Ting, games/xep-hinh/): **v4.0** (đẩy 10/12 18:50 theo lệnh duyệt của sếp; trước đó v3.9), đẩy 10/12 theo lệnh sếp (client giống v3.9-test, HUB='../../'). Online vẫn dùng server cũ nên chỉ 7×7.
+- Bản test mới nhất: **v4.1-test** — https://baolazio-sketch.github.io/test/xep-hinh-v25/
+- Sảnh chính (Game-Link-Ting, games/xep-hinh/): **v4.1** (đẩy 16/12 theo lệnh sếp; trước đó v4.0 đẩy 10/12 18:50 theo lệnh duyệt của sếp; trước đó v3.9), đẩy 10/12 theo lệnh sếp (client giống v3.9-test, HUB='../../'). Online vẫn dùng server cũ nên chỉ 7×7.
 - Server online trên Render: vẫn chạy server cũ `server/index.js` (chỉ 7×7). Server mới nằm ở `xep-hinh-v25/server-moi/index.js` — CHƯA deploy, chờ sếp cho phép.
 - Dữ liệu: chỉ lưu trên máy (localStorage). Sếp đã chốt KHÔNG làm database / Google Sheet.
 
@@ -16,6 +16,7 @@
 
 - 2026-12-10 18:40: v4.0-test — kéo tay nắm ở mép trái/phải bàn ghép để chỉnh to nhỏ (min 60%, max theo chỗ còn lại của khay; chạm 2 lần = mặc định; lưu 1 con số tỉ lệ trên máy, key xephinh_bsize). Đã thử 6 cỡ màn hình × 2 cỡ bàn bằng giả lập: không chồng, không tràn, không lỗi JS. Chưa thử cảm ứng thật. Giờ 7×7 10 phút + bù giờ 5 phút + đếm ngược đã có từ v3.8, không đổi.
 - 2026-12-10 18:50: sếp duyệt v4.0 → đã đẩy lên sảnh chính (HUB='../../'). Game Xe đón học sinh: sếp bảo BỎ, đã dừng.
+- 2026-12-16 13:05: v4.1 (đẩy thẳng sảnh chính theo lệnh sếp, sau đó đồng bộ repo test) — thêm nút "Tải ảnh offline" ở màn hình chính: bấm 1 lần lúc có mạng để lưu 30 ảnh Wikimedia vào máy (dùng được cho 7×7, 8×8, 9×9). Không bỏ ảnh vào repo (mạng sandbox không tải được Wikimedia, và tránh phình repo). Test giả lập có ảnh giả, chưa thử Wikimedia thật.
 
 ## Việc còn chờ
 - Sếp chơi thử v3.9 trên laptop thật, nhất là 9×9.
