@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Chốt Chặn Cuối">
+<meta name="robots" content="noindex">
+  <link rel="apple-touch-icon" href="./ui/icon_180.png">
+  <meta name="theme-color" content="#252b3d">
+  <title>Chốt Chặn Cuối (bản thử)</title>
+  <meta name="claude:search" content="Top-down 3D wuxia action and wave defense game in Vietnamese. Pick one of 12 martial heroes, a martial path and one of 4 maps, then defend the spirit stone from 4 gates, or climb a 10-floor tower with two bosses and 10 difficulty tiers. Plays with keyboard and mouse, or thumb controls on a phone.">
+  <link rel="icon" href="./ui/lang_van.webp">
+  <script type="module" crossorigin src="./assets/index-CSqKMaN9.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DH6VSwpk.css">
+</head>
+<body data-state="load">
+  <canvas id="stage" aria-label="Sân đấu"></canvas>
+  <div id="nums" aria-hidden="true"></div>
+  <div id="pain" aria-hidden="true"></div>
+
+  <section id="load" role="status">
+    <picture><source media="(orientation: portrait)" srcset="ui/bia_doc.jpg"><img src="./ui/bia.jpg" alt="" fetchpriority="high"></picture><span id="ver"></span>
+    <script>/* xoay ngang ngay tu man nap, phan con lai o src/size.js */ if (matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth) { const r = document.documentElement; r.style.setProperty('--gw', innerHeight + 'px'); r.style.setProperty('--gh', innerWidth + 'px'); r.classList.add('turn'); document.querySelector('#load source').remove(); }</script>
+    <h1><span>Chốt Chặn</span> <b>Cuối</b></h1>
+    <div class="foot"><p><span id="doing">Tải nhân vật và quái</span><b id="pct">0%</b></p><div class="track" role="progressbar" aria-label="Đang tải" aria-valuemin="0" aria-valuemax="100"><i class="run"></i></div></div>
+  </section>
+
+  <div class="play">
+    <div class="me"><img id="face" alt=""><span id="lv" aria-label="Cấp">1</span><strong id="name"></strong><span id="gold" aria-label="Xu"></span><div><div id="hp" class="bar" role="img" aria-label="Máu"><i></i><b></b></div><i id="xp"></i></div></div>
+    <div id="chain" aria-hidden="true"><b></b><span></span><i></i></div>
+    <div class="mid">
+      <p><strong id="wave"></strong> <span id="lives"></span> <span id="left"></span></p>
+      <div id="core" class="bar" role="img" aria-label="Máu mục tiêu cần giữ"><i></i><b></b></div>
+      <div id="boss" hidden><span>Hỏa Diêm Vương</span><div class="bar"><i></i></div></div>
+    </div>
+    <div class="side"><canvas id="map" width="308" height="238" aria-label="Bản đồ nhỏ"></canvas><button type="button" id="pause" aria-label="Tạm dừng"></button></div>
+    <div class="acts"><button type="button" id="dash" class="skill"><kbd>Space</kbd><b>Lướt</b></button><div id="skills"></div><div id="fire" role="img" aria-label="Đánh"><i></i></div></div>
+    <div id="drop" hidden><b></b><span>Kéo vào đây để hủy</span></div>
+    <div id="doors"></div>
+    <div id="says" role="status"></div>
+    <p id="down" role="status" hidden></p>
+  </div>
+
+  <section id="menu" hidden>
+    <header class="brand"><h1><span>Chốt Chặn</span> <b>Cuối</b></h1><div class="tools"><button type="button" id="hub" hidden>Về sảnh</button><button type="button" id="install" hidden>Cài game</button><button type="button" id="whatsnew"></button><button type="button" data-snd="music"></button><button type="button" data-snd="sfx"></button></div><p class="lead">Leo 10 tầng tháp, hạ hai Diêm Vương, mở bậc khó mới và rèn sức mạnh giữ mãi.</p><p class="hint">Phím mũi tên đi, chuột trái đánh, Space lướt, Q W E R dùng chiêu, lăn chuột để phóng to</p></header>
+    <div class="where"><h3>Chọn bản đồ</h3><div id="maps" role="group" aria-label="Chọn map"></div><div id="tier" hidden><button type="button" id="easier" aria-label="Giảm bậc khó"></button><p><b></b><small></small></p><button type="button" id="harder" aria-label="Tăng bậc khó"></button><button type="button" id="toforge"></button></div><button type="button" id="climb" hidden></button></div>
+    <div class="hero">
+      <h2 id="who"></h2><button type="button" id="gun" title="Xem đòn đánh thường"></button>
+      <div id="meters"></div>
+      <div id="types" role="group" aria-label="Chọn thể loại"></div>
+      <ul id="list"></ul>
+      <div id="brief" role="status"><b></b><p></p><small></small></div>
+    </div>
+    <p id="demo" hidden><b></b><small>Chạm để bỏ qua</small></p>
+    <div class="roster"><nav id="picks" aria-label="Chọn nhân vật"></nav></div>
+    <button type="button" id="play" class="go">Vào trận</button>
+  </section>
+
+  <section id="cards" class="veil" hidden><h2></h2><p id="vital"></p><div id="deck"></div><div id="ranks" hidden></div><div id="shop"><p><b>Quầy hàng</b> <span id="purse"></span></p><div id="wares"></div></div><div id="more"><button type="button" data-go="luyen"></button><button type="button" data-go="hang"></button><button type="button" data-go="">Về chọn bí kíp</button></div></section>
+
+  <section id="paused" class="veil" hidden>
+    <h2>Tạm dừng</h2>
+    <div class="col">
+      <button type="button" id="resume" class="go">Chơi tiếp</button>
+      <button type="button" id="auto" aria-pressed="false">Tự ngắm và đánh</button>
+      <div class="pair"><button type="button" data-snd="music"></button><button type="button" data-snd="sfx"></button></div>
+      <div id="looks" role="group" aria-label="Hình ảnh"></div>
+      <details class="how"><summary>Cách chơi</summary><p><span class="t"><b>Nửa trái màn hình:</b> chạm và kéo để đi.<br><b>Nút đánh:</b> giữ là tự ngắm, kéo để chọn hướng.<br><b>Skill:</b> chạm là tự ngắm, giữ và kéo để tự chọn chỗ.<br></span><span class="k"><b>Phím mũi tên</b> đi, <b>chuột trái</b> đánh, <b>Space</b> lướt, <b>Q W E R</b> dùng chiêu.<br></span><b>Quái lóe đỏ:</b> nhân vật đánh gần lướt ngay lúc đó thì quái chậm lại và đòn sau mạnh gấp 3.<br><b>Lên cấp 2, 3, 4:</b> mở thêm một chiêu.</p></details>
+      <ul id="bag" aria-label="Kỳ vật đang có"></ul>
+      <button type="button" id="speed">Đo độ mượt máy này</button>
+      <button type="button" data-again>Chơi lại từ đầu</button>
+      <button type="button" data-home>Đổi nhân vật hoặc map</button>
+    </div>
+  </section>
+
+  <section id="over" class="veil" hidden>
+    <h2></h2>
+    <dl id="stats"></dl>
+    <ul id="share" aria-label="Sát thương theo skill"></ul>
+    <p id="loot"></p><p id="got"></p>
+    <div class="col"><button type="button" class="go" data-again>Chơi lại</button><button type="button" data-home>Đổi nhân vật, map</button></div>
+  </section>
+
+  <section id="forge" class="veil" role="dialog" aria-label="Lò rèn" hidden><h2>Lò rèn</h2><p><b id="gems"></b> <span>Qua tầng nào được ngọc tầng đó, thua vẫn giữ. Chỉ dùng cho Leo Tháp.</span></p><h3>Việc hôm nay</h3><ul id="today"></ul><h3>Rèn</h3><div id="anvil"></div><button type="button" class="go">Xong</button></section>
+
+  <section id="news" class="veil" role="dialog" aria-label="Có gì mới" hidden><h2></h2><div id="log"></div><button type="button" class="go">Đã hiểu</button></section>
+
+  <section id="howto" class="veil" role="dialog" aria-label="Cài game" hidden><h2>Cài game vào máy</h2><ol><li>Bấm nút <b>Chia sẻ</b> của Safari (ô vuông có mũi tên lên)</li><li>Chọn <b>Thêm vào Màn hình chính</b>, rồi bấm <b>Thêm</b></li><li>Mở game từ biểu tượng mới: toàn màn hình, không có mạng vẫn chơi được</li></ol><button type="button" class="go">Đã hiểu</button></section>
+  <section id="tested" class="veil" role="dialog" aria-label="Kết quả đo" hidden><h2>Độ mượt máy này</h2><pre></pre><button type="button" class="go">Đóng</button></section>
+
+  <div id="warp"><h2></h2><b></b><span></span><div id="guide" hidden>
+    <div class="how2"><svg class="t" viewBox="0 0 300 138" role="img" aria-label="Kéo nửa trái để đi, giữ nút lớn để đánh, nút nhỏ là chiêu và lướt"><rect x="2" y="2" width="296" height="134" rx="18" class="f"/><path d="M150 14v110" class="d"/><circle cx="66" cy="66" r="27" class="r"/><circle cx="76" cy="58" r="12" class="s"/><path d="M66 28v-8m-4 4l4-5 4 5M66 104v8m-4-4l4 5 4-5M28 66h-8m4-4l-5 4 5 4M104 66h8m-4-4l5 4-5 4" class="r"/><text x="75" y="130">Kéo để đi</text><circle cx="262" cy="98" r="22" class="s"/><text x="262" y="102" class="in">Đánh</text><circle cx="222" cy="106" r="11" class="r"/><text x="222" y="110">1</text><circle cx="226" cy="78" r="11" class="r"/><text x="226" y="82">2</text><circle cx="244" cy="56" r="11" class="r"/><text x="244" y="60">3</text><circle cx="270" cy="50" r="13" class="u"/><text x="270" y="54">R</text><circle cx="188" cy="106" r="13" class="d2"/><text x="188" y="110">Lướt</text><text x="222" y="26">Chạm chiêu: tự ngắm</text></svg>
+      <dl class="k"><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>đi</dd><dt>Chuột trái</dt><dd>giữ để đánh</dd><dt><kbd>Space</kbd></dt><dd>lướt né</dd><dt><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></dt><dd>dùng chiêu</dd><dt class="robo"><kbd>T</kbd></dt><dd class="robo">bật tắt Auto</dd></dl>
+      <p><span class="t">Giữ rồi kéo nút chiêu để tự chọn hướng.</span> Quái lóe đỏ thì lướt né. Lên cấp bấm dấu + để nâng chiêu.</p></div>
+    <ul></ul><p class="wait"><i></i><em></em></p></div></div>
+  <p id="note" role="status" hidden></p>
+<div id="rotate" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.8h2"/></svg><b>Xoay ngang máy để chơi</b><p>Máy không tự xoay thì tắt khóa xoay màn hình trước.</p></div>
+  <p id="fps"></p>
+</body>
+</html>
