@@ -1,0 +1,27 @@
+{
+ "name": "Chốt Chặn Cuối",
+ "short_name": "Chốt Chặn",
+ "id": "/chot-chan-cuoi/",
+ "lang": "vi",
+ "description": "Giữ lõi năng lượng trước bầy quái",
+ "categories": ["games"],
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "landscape",
+ "display_override": ["fullscreen", "standalone"],
+ "background_color": "#141a2b",
+ "theme_color": "#252b3d",
+ "icons": [
+  {
+   "src": "ui/icon_180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "ui/icon_512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
