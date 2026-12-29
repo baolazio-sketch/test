@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Chốt Chặn Cuối">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/ui/icon_180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./ui/icon_180.png">
   <meta name="theme-color" content="#252b3d">
   <title>Chốt Chặn Cuối</title>
   <meta name="claude:search" content="Top-down 3D wuxia action and wave defense game in Vietnamese. Pick one of 14 martial heroes, a martial path and one of 4 maps, then defend the spirit stone from 4 gates, climb a 10-floor tower with two bosses and 10 difficulty tiers, or duel the 13 other heroes one by one in the arena. Plays with keyboard and mouse, or thumb controls on a phone.">
-  <link rel="icon" href="/ui/lang_van.webp">
+  <link rel="icon" href="./ui/lang_van.webp">
 <script>/* đếm lượt chơi ẩn danh, chỉ chạy trong Game Link Ting */(function(){if(/\/games\//.test(location.pathname)){var d=document.createElement('script');d.src='../../hub/dem.js';document.head.appendChild(d)}})()</script>
-  <script type="module" crossorigin src="/assets/index-UxvC-q7E.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-D2WGsooE.css">
+  <script type="module" crossorigin src="./assets/index-DSh17xoE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BvWTbX46.css">
 </head>
 <body data-state="load">
   <canvas id="stage" aria-label="Sân đấu"></canvas>
@@ -23,7 +23,7 @@
   <div id="pain" aria-hidden="true"></div>
 
   <section id="load" role="status">
-    <picture><source media="(orientation: portrait)" srcset="/ui/bia_doc.jpg"><img src="/ui/bia.jpg" alt="" fetchpriority="high"></picture><span id="ver"></span>
+    <picture><source media="(orientation: portrait)" srcset="ui/bia_doc.jpg"><img src="./ui/bia.jpg" alt="" fetchpriority="high"></picture><span id="ver"></span>
     <script>/* xoay ngang ngay tu man nap, phan con lai o src/size.js */ if (matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth) { const r = document.documentElement; r.style.setProperty('--gw', innerHeight + 'px'); r.style.setProperty('--gh', innerWidth + 'px'); r.classList.add('turn'); document.querySelector('#load source').remove(); }</script>
     <h1><span>Chốt Chặn</span> <b>Cuối</b></h1>
     <div class="foot"><p><span id="doing">Tải nhân vật và quái</span><b id="pct">0%</b></p><div class="track" role="progressbar" aria-label="Đang tải" aria-valuemin="0" aria-valuemax="100"><i class="run"></i></div></div>
@@ -89,7 +89,7 @@
 
   <section id="news" class="veil" role="dialog" aria-label="Có gì mới" hidden><h2></h2><div id="log"></div><button type="button" class="go">Đã hiểu</button></section>
 
-  <section id="howto" class="veil" role="dialog" aria-label="Cài game thành app" hidden><img src="/ui/icon_180.png" alt="" width="72" height="72"><h2>Cài thành app để chơi</h2><p>Toàn màn hình, không còn thanh địa chỉ che nút, mất mạng vẫn chơi được. Miễn phí, không cần kho ứng dụng.</p><button type="button" class="chinh" data-now hidden>Cài app ngay</button><ol></ol><button type="button" class="chinh" data-copy hidden>Chép link</button><p><small>Cài trước rồi hãy chơi: tiến trình trong app lưu riêng với trình duyệt.</small></p><button type="button" class="phu">Vẫn chơi trên web</button></section>
+  <section id="howto" class="veil" role="dialog" aria-label="Cài game thành app" hidden><img src="./ui/icon_180.png" alt="" width="72" height="72"><h2>Cài thành app để chơi</h2><p>Toàn màn hình, không còn thanh địa chỉ che nút, mất mạng vẫn chơi được. Miễn phí, không cần kho ứng dụng.</p><button type="button" class="chinh" data-now hidden>Cài app ngay</button><ol></ol><button type="button" class="chinh" data-copy hidden>Chép link</button><p><small>Cài trước rồi hãy chơi: tiến trình trong app lưu riêng với trình duyệt.</small></p><button type="button" class="phu">Vẫn chơi trên web</button></section>
   <section id="tested" class="veil" role="dialog" aria-label="Kết quả đo" hidden><h2>Độ mượt máy này</h2><pre></pre><button type="button" class="go">Đóng</button></section>
 
   <div id="warp"><h2></h2><b></b><span></span><div id="guide" hidden>
@@ -98,7 +98,7 @@
       <p><span class="t">Giữ rồi kéo nút chiêu để tự chọn hướng.</span> Quái lóe đỏ thì lướt né. Lên cấp thì chiêu tự nâng: chiêu hay dùng lên trước, chiêu cuối tới lượt là lên.</p></div>
     <ul></ul><p class="wait"><i></i><em></em></p></div></div>
   <p id="note" role="status" hidden></p>
-<div id="rotate" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.8h2"/></svg><b>Xoay ngang máy để chơi</b><p>Máy không tự xoay thì tắt khóa xoay màn hình trước.</p><div id="moi" hidden><img src="/ui/icon_180.png" alt="" width="96" height="96"><b>Cài thành app để chơi</b><p>Toàn màn hình, không còn thanh địa chỉ che nút, mất mạng vẫn chơi được.</p><button type="button" class="chinh" data-how>Cài app</button><button type="button" class="phu" data-full hidden>Chơi trên web, toàn màn hình</button><small>Hoặc xoay ngang máy để chơi trên web</small></div></div>
+<div id="rotate" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.8h2"/></svg><b>Xoay ngang máy để chơi</b><p>Máy không tự xoay thì tắt khóa xoay màn hình trước.</p><div id="moi" hidden><img src="./ui/icon_180.png" alt="" width="96" height="96"><b>Cài thành app để chơi</b><p>Toàn màn hình, không còn thanh địa chỉ che nút, mất mạng vẫn chơi được.</p><button type="button" class="chinh" data-how>Cài app</button><button type="button" class="phu" data-full hidden>Chơi trên web, toàn màn hình</button><small>Hoặc xoay ngang máy để chơi trên web</small></div></div>
   <p id="fps"></p>
 </body>
 </html>
