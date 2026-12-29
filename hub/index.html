@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#140a3f">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./anh/app-192.png">
+<link rel="apple-touch-icon" href="./anh/app-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ting TEST">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.getRegistration('../chot-chan-cuoi-thu/').then(function(r){return r&&r.update()}).catch(function(){})});</script>
+<title>Game Link Ting TEST</title>
+<link rel="stylesheet" href="./hub.css">
+<link rel="stylesheet" href="./cai-dat.css">
+<script src="./games-registry.js" defer></script>
+<script src="./hub.js" defer></script>
+<script src="./cai-dat.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <button class="cai goc" id="cai" type="button" hidden><svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M6 1v7M3 5.5l3 3 3-3M1 12h10"/></svg>CÀI APP</button>
+  <h1 class="logo"><span class="l1 d3 pk"><span>BẢN</span> <span style="animation-delay:.2s">TEST</span></span><span class="l2 d3"><span style="animation-delay:.4s">GAME</span> <span style="animation-delay:.6s">LINK</span> <span style="animation-delay:.8s">TING</span></span></h1>
+  <div class="perks" aria-label="Về sảnh thử">
+    <div class="perk-main"><span class="blink">▶</span> SẢNH CHƠI THỬ</div>
+    <ul class="perk-list">
+      <li style="--i:1"><b>✓</b>Bản mới nhất</li>
+      <li style="--i:2"><b>✓</b>Không tính thống kê</li>
+      <li style="--i:3"><b>✓</b>Điểm lưu riêng</li>
+      <li style="--i:4"><b>✓</b>Có thể còn lỗi</li>
+    </ul>
+  </div>
+  <div class="bar"><h2 class="d3">ĐANG THỬ</h2><span class="count" id="count"></span></div>
+  <main class="grid" id="game-grid" aria-label="Danh sách trò chơi"></main>
+  <footer class="foot">bản thử, không phải bản chính</footer>
+</div>
+<dialog class="cb" id="cai-bang" aria-labelledby="cai-ten"><div class="cb-trong">
+  <div class="cb-dau"><h2 id="cai-ten" tabindex="-1">CÀI VỀ MÁY</h2><button class="cb-dong" type="button" aria-label="Đóng">✕</button></div>
+  <div class="cb-may"><button type="button" data-may="iphone">iPhone</button><button type="button" data-may="android">Android</button></div>
+  <div class="cb-chan" hidden><p></p><button class="cb-chep" type="button">SAO CHÉP LINK</button><span class="cb-link" hidden></span></div>
+  <button class="cb-ngay" type="button" hidden>CÀI NGAY</button>
+  <ol class="cb-buoc"></ol>
+  <p class="cb-ghi"></p>
+</div></dialog>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "Game Link Ting TEST",
+  "short_name": "Ting TEST",
+  "id": "/test/hub/",
+  "description": "Sảnh chơi thử",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1326",
+  "theme_color": "#140a3f",
+  "icons": [
+    {
+      "src": "anh/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "anh/app-tron-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "anh/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "anh/app-tron-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
