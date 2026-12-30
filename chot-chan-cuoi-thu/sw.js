@@ -4,10 +4,21 @@ const BOX = 'chot-chan-cuoi', HERE = new URL('./', self.location).href;
 const key = (n) => HERE + n + '?h=' + FILES[n];
 // Cloudflare chuyen huong index.html ve './'. Safari khong mo trang tu ban luu co dau chuyen huong, nen luu ban sao sach.
 const clean = (r) => r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+// Luc may chu dang phat ban moi thi co the tra lan file cu: chi luu khi dung ma bam. Sai thi cho roi tai lai, van sai thi giu ban cu, lan mo sau thu tiep.
+const wait = (t) => new Promise((ok) => setTimeout(ok, t));
+const good = async (r, n) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 10) === FILES[n];
+const take = async (n) => {
+  for (let i = 0; i < 6; i++) {
+    if (i) await wait(5000);
+    const r = await fetch(HERE + n + (i ? '?h=' + FILES[n] + '-' + i : ''), { cache: i ? 'reload' : 'no-cache' }).catch(() => null);
+    if (r && r.ok && await good(r, n)) return r;
+  }
+  throw new Error('chua dung ban: ' + n);
+};
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const box = await caches.open(BOX), need = [];
-  for (const n of Object.keys(FILES)) { const old = await box.match(key(n)); if (!old || old.redirected) need.push(n); }
-  const one = async () => { while (need.length) { const n = need.shift(), r = await fetch(HERE + n, { cache: 'no-cache' }); if (!r.ok) throw new Error(n + ' ' + r.status); await box.put(key(n), clean(r)); } };
+  for (const n of Object.keys(FILES)) { const old = await box.match(key(n)); if (!old || old.redirected || !(await good(old, n))) need.push(n); }
+  const one = async () => { while (need.length) { const n = need.shift(); await box.put(key(n), clean(await take(n))); } };
   await Promise.all([one(), one(), one(), one()]);
   await self.skipWaiting();
 })()));
