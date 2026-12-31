@@ -14,8 +14,8 @@
   <meta name="claude:search" content="Top-down 3D wuxia action and wave defense game in Vietnamese. Pick one of 14 martial heroes, a martial path and one of 4 maps, then defend the spirit stone from 4 gates, climb a 10-floor tower with two bosses and 10 difficulty tiers, or duel the 13 other heroes one by one in the arena. Plays with keyboard and mouse, or thumb controls on a phone.">
   <link rel="icon" href="./ui/lang_van.webp">
 <script>/* đếm lượt chơi ẩn danh, chỉ chạy trong Game Link Ting */(function(){if(/\/games\//.test(location.pathname)){var d=document.createElement('script');d.src='../../hub/dem.js';document.head.appendChild(d)}})()</script>
-  <script type="module" crossorigin src="./assets/index-BAUPevQJ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bn4UDGE9.css">
+  <script type="module" crossorigin src="./assets/index-CSjNWS5U.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C44kOZAa.css">
 </head>
 <body data-state="load">
   <canvas id="stage" aria-label="Sân đấu"></canvas>
@@ -24,7 +24,7 @@
 
   <section id="load" role="status">
     <span id="ver"></span>
-    <script>{ const BASE = './ui/'; /* xoay ngang ngay tu man nap, phan con lai o src/size.js */ if (matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth) { const r = document.documentElement; r.style.setProperty('--gw', innerHeight + 'px'); r.style.setProperty('--gh', innerWidth + 'px'); r.classList.add('turn'); } /* moi lan mo hien mot tuong */ const n = ['', '_2', '_3'][Math.floor(Math.random() * 3)], doc = document.documentElement.classList.contains('turn') ? '' : `<source media="(orientation: portrait)" srcset="${BASE}bia${n}_doc.jpg">`; document.querySelector('#load').insertAdjacentHTML('afterbegin', `<picture>${doc}<img src="${BASE}bia${n}.jpg" alt="" fetchpriority="high"></picture>`); }</script>
+    <script>{ const BASE = './ui/'; /* xoay ngang ngay tu man nap, phan con lai o src/size.js */ if (matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth) { const r = document.documentElement; r.style.setProperty('--gw', innerHeight + 'px'); r.style.setProperty('--gh', innerWidth + 'px'); r.classList.add('turn'); } const doc = document.documentElement.classList.contains('turn') ? '' : `<source media="(orientation: portrait)" srcset="${BASE}bia_doc.jpg">`; document.querySelector('#load').insertAdjacentHTML('afterbegin', `<picture>${doc}<img src="${BASE}bia.jpg" alt="" fetchpriority="high"></picture>`); }</script>
     <div class="foot"><h1><img src="./ui/ten_game.webp" width="1400" height="245" alt="Chốt Chặn Cuối"></h1><div class="track" role="progressbar" aria-label="Đang tải" aria-valuemin="0" aria-valuemax="100"><i class="run"></i><i class="da"></i></div><p><span id="doing">Tải nhân vật và quái</span><b id="pct">0%</b></p></div>
   </section>
 
